@@ -50,4 +50,4 @@ All contributors should follow the development guidelines documented in CONTRIBU
 
 ## Disclaimer
 
-SHIORI does not host, distribute or stream movies. Streaming availability information is provided for discovery purposes. All payments in the academic version are simulated.
+SHIORI does not host, distribute or stream movies. Streaming availability information is provided for discovery purposes. All payments in the academic version are simulationed.
