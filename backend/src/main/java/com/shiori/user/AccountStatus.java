@@ -1,4 +1,4 @@
-package com.shiori.identity;
+package com.shiori.user;
 
 public enum AccountStatus {
     ACTIVE,

@@ -1,4 +1,4 @@
-package com.shiori.identity;
+package com.shiori.user;
 
 import java.time.Instant;
 
@@ -30,11 +30,11 @@ public class User {
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 10)
     private Role role = Role.USER;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 10)
     private AccountStatus status = AccountStatus.ACTIVE;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -50,22 +50,12 @@ public class User {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
-        this.role = Role.USER;
-        this.status = AccountStatus.ACTIVE;
     }
 
     @PrePersist
     protected void prepareForInsert() {
         if (createdAt == null) {
             createdAt = Instant.now();
-        }
-
-        if (role == null) {
-            role = Role.USER;
-        }
-
-        if (status == null) {
-            status = AccountStatus.ACTIVE;
         }
     }
 
