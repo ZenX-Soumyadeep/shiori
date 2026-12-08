@@ -1,0 +1,179 @@
+@property --intro-count {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+.intro-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--obsidian);
+}
+
+.intro-grid {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+
+.intro-panel {
+  --panel-delay: var(--desktop-delay);
+
+  background: var(--amber);
+
+  animation: shiori-panel-exit 650ms cubic-bezier(0.55, 0, 0.15, 1)
+    calc(1550ms + var(--panel-delay) * 45ms) forwards;
+}
+
+.intro-face {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  animation: shiori-face-exit 400ms var(--ease-cinematic) 1250ms forwards;
+}
+
+.intro-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro-symbol {
+  font-size: clamp(64px, 9vw, 110px);
+  font-weight: 500;
+  line-height: 1;
+
+  animation: shiori-logo-enter 900ms var(--ease-cinematic) both;
+}
+
+.intro-brand {
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.65em;
+  padding-left: 0.65em;
+}
+
+.intro-status {
+  position: absolute;
+  left: clamp(20px, 4vw, 64px);
+  right: clamp(20px, 4vw, 64px);
+  bottom: 32px;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.intro-track {
+  flex: 1;
+  height: 1px;
+  background: rgb(9 13 17 / 20%);
+}
+
+.intro-progress {
+  height: 100%;
+  background: var(--obsidian);
+  transform-origin: left;
+
+  animation: shiori-progress 1200ms ease-in-out both;
+}
+
+.intro-counter {
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  counter-reset: intro var(--intro-count);
+
+  animation: shiori-counter 1200ms ease-in-out forwards;
+}
+
+.intro-counter::after {
+  content: counter(intro, decimal-leading-zero);
+}
+
+/* Animation definitions */
+
+@keyframes shiori-panel-exit {
+  to {
+    transform: rotate(-24deg) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes shiori-face-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes shiori-logo-enter {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+@keyframes shiori-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shiori-counter {
+  to {
+    --intro-count: 100;
+  }
+}
+
+/* Mobile adaptation */
+
+@media (max-width: 809px) {
+  .intro-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+  }
+
+  .intro-panel {
+    --panel-delay: var(--mobile-delay);
+  }
+
+  .intro-panel:nth-child(n + 33) {
+    display: none;
+  }
+
+  .intro-status {
+    gap: 10px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader {
+    display: none;
+  }
+}

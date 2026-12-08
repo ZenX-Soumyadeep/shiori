@@ -1,0 +1,687 @@
+import type { FocusEvent, FormEvent, InputHTMLAttributes } from "react";
+import { useId, useRef, useState } from "react";
+
+import type { AuthNotice } from "./auth.hooks";
+import { useAuthAction, useDebouncedValue } from "./auth.hooks";
+import {
+  AuthProblem,
+  finishAuthentication,
+  getAuthAdapter,
+  getResetContext,
+  requireAuthAdapter,
+  resumeMemberSession,
+} from "./auth.service";
+import type { AuthDraft, AuthFormMode } from "./auth.types";
+import type { FieldErrors } from "./auth.validation";
+import {
+  COUNTRY_OPTIONS,
+  DEFAULT_PASSWORD_POLICY,
+  hasErrors,
+  identify,
+  normalizePhone,
+  text,
+  validateForm,
+} from "./auth.validation";
+
+interface FormProps {
+  mode: AuthFormMode;
+  active: boolean;
+  draft: AuthDraft;
+  onDraftChange: (patch: Partial<AuthDraft>) => void;
+  onForgot: () => void;
+  onQr: () => void;
+}
+
+interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  name: string;
+  error?: string | undefined;
+  secret?: boolean;
+}
+
+function Field({
+  label,
+  name,
+  error,
+  secret = false,
+  type = "text",
+  ...props
+}: FieldProps) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const describedBy =
+    [props["aria-describedby"], error ? `${id}-error` : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  return (
+    <div className="prism-field">
+      <label htmlFor={id}>{label}</label>
+
+      <div className="prism-input-wrap">
+        <input
+          {...props}
+          id={id}
+          name={name}
+          type={secret ? (visible ? "text" : "password") : type}
+          data-secret={secret ? "" : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+        />
+
+        {secret && (
+          <button
+            type="button"
+            className="prism-eye"
+            aria-controls={id}
+            aria-pressed={visible}
+            aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            disabled={props.disabled}
+            onClick={() => setVisible((value) => !value)}
+          >
+            {visible ? "Hide" : "Show"}
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <span id={`${id}-error`} className="prism-field-error">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function Notice({ notice }: { notice: AuthNotice | null }) {
+  if (!notice) return null;
+
+  return (
+    <p
+      className="prism-notice"
+      data-error={notice.kind === "error"}
+      role={notice.kind === "error" ? "alert" : "status"}
+    >
+      {notice.text}
+    </p>
+  );
+}
+
+export function AuthForm({
+  mode,
+  active,
+  draft,
+  onDraftChange,
+  onForgot,
+  onQr,
+}: FormProps) {
+  const form = useRef<HTMLFormElement>(null);
+  const touched = useRef(new Set<string>());
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
+  const action = useAuthAction(active);
+
+  const countryId = useId();
+  const identifierHintId = useId();
+  const termsErrorId = useId();
+
+  const policy = getAuthAdapter()?.passwordPolicy ?? DEFAULT_PASSWORD_POLICY;
+
+  const delayedIdentifier = useDebouncedValue(draft.identifier);
+  const detected = identify(delayedIdentifier, draft.country);
+
+  const newPassword = mode === "signup" || mode === "reset";
+  const isAdmin = mode === "admin";
+
+  function currentErrors(): FieldErrors {
+    return form.current
+      ? validateForm(new FormData(form.current), mode, draft.country, policy)
+      : {};
+  }
+
+  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+    if (action.pending) return;
+
+    const target = event.target;
+
+    if (
+      !(target instanceof HTMLInputElement) &&
+      !(target instanceof HTMLSelectElement)
+    ) {
+      return;
+    }
+
+    if (!target.name) return;
+
+    touched.current.add(target.name);
+    const next = currentErrors();
+
+    setErrors((previous) => ({
+      ...previous,
+      [target.name]: next[target.name],
+    }));
+  }
+
+  function handleInput(event: FormEvent<HTMLFormElement>) {
+    action.clearNotice();
+
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+
+    if (
+      touched.current.has(target.name) ||
+      errors[target.name] ||
+      (target.name === "password" && touched.current.has("confirmation"))
+    ) {
+      const next = currentErrors();
+
+      setErrors((previous) => ({
+        ...previous,
+        [target.name]: next[target.name],
+        ...(target.name === "password"
+          ? { confirmation: next.confirmation }
+          : {}),
+      }));
+    }
+  }
+
+  function clearSecrets(node: HTMLFormElement) {
+    node
+      .querySelectorAll<HTMLInputElement>("input[data-secret]")
+      .forEach((input) => {
+        input.value = "";
+      });
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!active || action.pending) return;
+
+    const node = event.currentTarget;
+    const data = new FormData(node);
+
+    const nextErrors = validateForm(data, mode, draft.country, policy);
+
+    setErrors(nextErrors);
+
+    if (hasErrors(nextErrors)) {
+      Object.keys(nextErrors).forEach((key) => {
+        touched.current.add(key);
+      });
+
+      requestAnimationFrame(() => {
+        node.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
+
+      return;
+    }
+
+    void action.run(async (signal) => {
+      try {
+        const adapter = requireAuthAdapter();
+
+        if (mode === "signin") {
+          const identifier = identify(text(data, "identifier"), draft.country);
+
+          if (!identifier) {
+            throw new AuthProblem(
+              "Enter a valid email address or phone number.",
+            );
+          }
+
+          await adapter.memberSignIn(
+            {
+              identifier,
+              password: text(data, "password"),
+            },
+            signal,
+          );
+
+          await finishAuthentication("member", signal);
+          return;
+        }
+
+        if (mode === "signup") {
+          const phoneE164 = normalizePhone(text(data, "phone"), draft.country);
+
+          if (!phoneE164 || data.get("terms") !== "on") {
+            throw new AuthProblem("Check your details and accept the terms.");
+          }
+
+          await adapter.register(
+            {
+              fullName: text(data, "fullName").trim(),
+              email: text(data, "email").trim(),
+              phoneE164,
+              password: text(data, "password"),
+              acceptedTerms: true,
+            },
+            signal,
+          );
+
+          return (
+            "Check your email for the next step. " +
+            "Phone sign-in becomes available after ownership verification."
+          );
+        }
+
+        if (mode === "forgot") {
+          await adapter.requestPasswordReset(
+            { email: text(data, "email").trim() },
+            signal,
+          );
+
+          return (
+            "If an account matches that email, " +
+            "you’ll receive password-reset instructions."
+          );
+        }
+
+        if (mode === "reset") {
+          const context = getResetContext();
+
+          if (!context) {
+            throw new AuthProblem(
+              "This reset link is unavailable. Request a new reset link.",
+            );
+          }
+
+          await adapter.resetPassword(
+            {
+              context,
+              newPassword: text(data, "password"),
+            },
+            signal,
+          );
+
+          return "Password updated. Sign in with your new password.";
+        }
+
+        const result = await adapter.adminSignIn(
+          {
+            email: text(data, "email").trim(),
+            password: text(data, "password"),
+          },
+          signal,
+        );
+
+        if (signal.aborted) return;
+
+        if (result.next === "mfa") {
+          if (!result.challengeId) {
+            throw new AuthProblem("Your security check could not be started.");
+          }
+
+          setMfaChallenge(result.challengeId);
+          return;
+        }
+
+        if (result.next !== "session") {
+          throw new AuthProblem(
+            "Administrator sign-in could not be confirmed.",
+          );
+        }
+
+        await finishAuthentication("admin", signal);
+      } finally {
+        clearSecrets(node);
+      }
+    });
+  }
+
+  if (isAdmin && mfaChallenge) {
+    const canContinue = Boolean(getAuthAdapter()?.continueAdminMfa);
+
+    return (
+      <section className="prism-mfa" aria-label="Administrator verification">
+        <p role="status">
+          An additional security check is required. Access remains locked until
+          it is completed.
+        </p>
+
+        <button
+          type="button"
+          className="prism-submit"
+          disabled={!canContinue || action.pending}
+          onClick={() => {
+            void action.run(async (signal) => {
+              const adapter = requireAuthAdapter();
+
+              if (!adapter.continueAdminMfa) {
+                throw new AuthProblem(
+                  "Additional verification is currently unavailable.",
+                );
+              }
+
+              await adapter.continueAdminMfa(mfaChallenge, signal);
+
+              await finishAuthentication("admin", signal);
+            });
+          }}
+        >
+          {action.pending ? "Verifying…" : "Continue verification"}
+        </button>
+
+        {!canContinue && (
+          <p className="prism-help">
+            Additional verification is currently unavailable. Contact your
+            administrator.
+          </p>
+        )}
+
+        <button
+          type="button"
+          className="prism-text-button"
+          disabled={action.pending}
+          onClick={() => {
+            setMfaChallenge(null);
+            action.clearNotice();
+          }}
+        >
+          Back to administrator sign-in
+        </button>
+
+        <Notice notice={action.notice} />
+      </section>
+    );
+  }
+
+  const submitLabel = {
+    signin: "Sign in",
+    signup: "Create account",
+    forgot: "Send reset instructions",
+    reset: "Update password",
+    admin: "Sign in as administrator",
+  }[mode];
+
+  const countrySelector = (
+    <div className="prism-field prism-country">
+      <label htmlFor={countryId}>Country code</label>
+
+      <select
+        id={countryId}
+        name="country"
+        value={draft.country}
+        onChange={(event) => {
+          const country = COUNTRY_OPTIONS.find(
+            (option) => option.country === event.currentTarget.value,
+          )?.country;
+
+          if (country) {
+            onDraftChange({ country });
+            setErrors((previous) => ({
+              ...previous,
+              phone: undefined,
+              identifier: undefined,
+            }));
+          }
+        }}
+      >
+        {COUNTRY_OPTIONS.map((option) => (
+          <option key={option.country} value={option.country}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  return (
+    <>
+      <form
+        ref={form}
+        className="prism-form"
+        noValidate
+        aria-label={submitLabel}
+        aria-busy={action.pending}
+        onSubmit={submit}
+        onBlur={handleBlur}
+        onInput={handleInput}
+      >
+        <fieldset disabled={action.pending}>
+          {mode === "signup" && (
+            <Field
+              label="Full name"
+              name="fullName"
+              autoComplete="name"
+              autoCapitalize="words"
+              required
+              value={draft.fullName}
+              error={errors.fullName}
+              onChange={(event) => {
+                onDraftChange({
+                  fullName: event.currentTarget.value,
+                });
+              }}
+            />
+          )}
+
+          {mode === "signin" && (
+            <>
+              <Field
+                label="Email or phone number"
+                name="identifier"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                value={draft.identifier}
+                aria-describedby={identifierHintId}
+                error={errors.identifier}
+                onChange={(event) => {
+                  onDraftChange({
+                    identifier: event.currentTarget.value,
+                  });
+                }}
+              />
+
+              <p
+                id={identifierHintId}
+                className="prism-help prism-live-hint"
+                aria-live="polite"
+              >
+                {detected
+                  ? detected.kind === "email"
+                    ? "Email address detected."
+                    : "Phone number detected."
+                  : "Use your email or a verified phone number."}
+              </p>
+
+              {countrySelector}
+
+              <p className="prism-help">
+                Country applies to numbers without an international + prefix.
+              </p>
+            </>
+          )}
+
+          {(mode === "signup" || mode === "forgot" || isAdmin) && (
+            <Field
+              label={isAdmin ? "Administrator email" : "Email address"}
+              name="email"
+              type="email"
+              autoComplete={isAdmin ? "username" : "email"}
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              value={draft.email}
+              error={errors.email}
+              onChange={(event) => {
+                onDraftChange({ email: event.currentTarget.value });
+              }}
+            />
+          )}
+
+          {mode === "signup" && (
+            <>
+              <div className="prism-phone-row">
+                {countrySelector}
+
+                <Field
+                  label="Phone number"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  required
+                  value={draft.phone}
+                  error={errors.phone}
+                  onChange={(event) => {
+                    onDraftChange({
+                      phone: event.currentTarget.value,
+                    });
+                  }}
+                />
+              </div>
+
+              <p className="prism-help">
+                India (+91) is selected initially. An international + prefix
+                overrides the selected country.
+              </p>
+            </>
+          )}
+
+          {mode !== "forgot" && (
+            <div className={newPassword ? "prism-pair" : undefined}>
+              <Field
+                label={newPassword ? "New password" : "Password"}
+                name="password"
+                secret
+                required
+                autoComplete={newPassword ? "new-password" : "current-password"}
+                error={errors.password}
+              />
+
+              {newPassword && (
+                <Field
+                  label="Confirm password"
+                  name="confirmation"
+                  secret
+                  required
+                  autoComplete="new-password"
+                  error={errors.confirmation}
+                />
+              )}
+            </div>
+          )}
+
+          {newPassword && (
+            <p className="prism-help">
+              {policy.minLength}–{policy.maxLength} characters. Spaces and
+              Unicode are allowed.
+            </p>
+          )}
+
+          {mode === "signin" && (
+            <div className="prism-options">
+              <span className="prism-help">
+                Your account. Either identifier.
+              </span>
+
+              <button
+                type="button"
+                className="prism-text-button"
+                onClick={onForgot}
+              >
+                Forgot password?
+              </button>
+            </div>
+          )}
+
+          {mode === "signup" && (
+            <div>
+              <label className="prism-check">
+                <input
+                  type="checkbox"
+                  name="terms"
+                  required
+                  aria-invalid={errors.terms ? true : undefined}
+                  aria-describedby={errors.terms ? termsErrorId : undefined}
+                />
+
+                <span>
+                  I accept the{" "}
+                  {getAuthAdapter() ? (
+                    <a
+                      href={getAuthAdapter()?.termsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      terms of use
+                    </a>
+                  ) : (
+                    "terms of use"
+                  )}
+                  .
+                </span>
+              </label>
+
+              {errors.terms && (
+                <p id={termsErrorId} className="prism-field-error">
+                  {errors.terms}
+                </p>
+              )}
+
+              {!getAuthAdapter() && (
+                <p className="prism-help">
+                  Account creation and published terms are not available yet.
+                </p>
+              )}
+            </div>
+          )}
+
+          {mode === "reset" && !getResetContext() && (
+            <p className="prism-help">
+              Open a valid password-reset link from your email to continue.
+            </p>
+          )}
+
+          <button type="submit" className="prism-submit">
+            <span>{action.pending ? "Please wait…" : submitLabel}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </fieldset>
+      </form>
+
+      <Notice notice={action.notice} />
+
+      {mode === "signin" && (
+        <>
+          <div className="prism-divider">or continue with</div>
+
+          <button
+            type="button"
+            className="prism-secondary"
+            disabled={action.pending}
+            onClick={() => {
+              void action.run(async (signal) => {
+                await requireAuthAdapter().beginGoogle(signal);
+
+                const resumed = await resumeMemberSession(signal);
+
+                if (!resumed) {
+                  return "Complete sign-in with Google, then return here.";
+                }
+              });
+            }}
+          >
+            Continue with Google
+          </button>
+
+          <button
+            type="button"
+            className="prism-text-button prism-qr-entry"
+            onClick={onQr}
+          >
+            Scan a QR code instead <span aria-hidden="true">↗</span>
+          </button>
+        </>
+      )}
+    </>
+  );
+}
+
+export function AdminAuthForm(props: Omit<FormProps, "mode">) {
+  return <AuthForm {...props} mode="admin" />;
+}
