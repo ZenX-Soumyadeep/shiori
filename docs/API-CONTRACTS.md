@@ -1,8 +1,22 @@
 # API contracts
 
-Status: 2026-12-08. **No production HTTP API contract or live authentication integration is verified.** The following methods are existing frontend TypeScript boundaries, not agreed REST endpoints or implemented backend capabilities.
+Frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **No production HTTP contract or live React authentication integration is verified.** Frontend methods below remain internal TypeScript boundaries; separate branch endpoint source is recorded explicitly rather than presented as integrated functionality.
 
-ATLAS inspected the Java bootstrap and configuration without modifying them. Legacy datasource/JPA properties have no matching persistence/driver dependencies, controllers or migrations; see [backend limitations](../backend/README.md#configuration-and-database-limitations). Root documentation tooling adds no API endpoint or production integration.
+The merged checkout contains no backend implementation. Original ATLAS bootstrap observations are historical; origin/backend at 1f16fe8 now contains PostgreSQL/JPA/Flyway and security/auth source. See [branch status](../backend/README.md). Root documentation tooling adds no endpoint or production integration.
+
+## Backend branch observations
+
+Read-only inspection of [AuthController](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/auth/AuthController.java) and [SecurityConfig](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/security/SecurityConfig.java) at pinned origin/backend **1f16fe8** establishes source declarations only:
+
+| Branch source | Observed shape; not runtime-verified |
+|---|---|
+| `GET /api/auth/csrf` | Returns Spring CSRF token object |
+| `POST /api/auth/register` | Username/email/password request, user response with numeric id, role/status and creation timestamp; 201 declared |
+| `POST /api/auth/login` | `usernameOrEmail`/password; creates/persists a security context in the HTTP session and returns message/username/role |
+| `GET /api/auth/me` | Returns message/username/role; no immutable userId or onboarding-completion field in this response |
+| `/api/auth/logout` security configuration | Invalidates session, clears authentication and deletes JSESSIONID; method/CSRF/client behavior still requires agreement and runtime verification |
+
+These declarations are **not a ratified production contract**. Registration lacks PRISM's full-name/phone/terms fields; branch login accepts username/email rather than verified phone. Branch registration validates password length 8–72, while the current frontend default policy is 15–128 codepoints. Member/admin mapping, stable identity/onboarding status, CSRF/cookie/CORS behavior and error handling need coordinated fixtures. QR approval, OAuth, recovery, verification/OTP, separate admin/MFA, preference and personal-action contracts are not supplied by this branch inspection. Do not wire adapters or infer server authorization from these docs. No backend build, migration, security audit or live endpoint test was run.
 
 ## Current authentication boundary
 

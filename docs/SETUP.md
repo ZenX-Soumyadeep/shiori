@@ -8,8 +8,8 @@ This guide owns repository-wide setup. [Frontend](../frontend/README.md) and [ba
 |---|---|
 | Bun | Approved manager; 1.4.5 used locally; `frontend/bun.lock` is authoritative |
 | Node.js | Installed Vite 7.3.8 declares `^20.19.0 \|\| >=22.12.0`; local checks used 26.13.0. No project engine pin exists. |
-| Java | Backend POM targets Java 21; local JDK 21 is available |
-| Maven | Backend POM uses Maven; local 3.10.0 is available; no wrapper exists |
+| Java | Separate origin/backend POM at 1f16fe8 targets **25**; the earlier local JDK 21 observation is not sufficient for that branch. No Java implementation exists in this checkout. |
+| Maven | Required for the separate backend branch; prior local observation was 3.10.0. No backend build or wrapper exists here. |
 
 No exact Bun/Maven minimum has been approved or pinned. Observed versions are not a guarantee for every platform.
 
@@ -42,11 +42,11 @@ Restart development after local configuration changes. No token is required for 
 | `/app/discover`, `/app/arena`, `/app/social`, `/app/planner`, `/app/library` | Guarded boundaries, not complete modules |
 | `/dev/onboarding`, `/dev/app/home`, sibling `/dev/app/*` modules, `/dev/optics` | Development only; no production session is created |
 
-Production needs configured AuthAdapter, OnboardingPreferenceAdapter, MovieCatalogAdapter and account/personal-action adapters. No approved Spring endpoints are implemented here. Host SPA history rewrites remain unverified. See [API Contracts](API-CONTRACTS.md).
+Production needs configured AuthAdapter, OnboardingPreferenceAdapter, MovieCatalogAdapter and account/personal-action adapters. Separate backend endpoint source exists but is not wired or an agreed complete PRISM contract. Host SPA history rewrites remain unverified. See [API Contracts](API-CONTRACTS.md).
 
 ## Backend
 
-The [backend guide](../backend/README.md) records Maven startup/test commands and the actual dependency/configuration mismatch. The bootstrap is not an authentication API or working database integration. ATLAS changes none of its implementation or generated output.
+The [backend guide](../backend/README.md) distinguishes this documentation-only directory from origin/backend at 1f16fe8: Java 25 / Boot 4.2.0, PostgreSQL/JPA/Flyway and session-auth source. Do not run Maven here or restore a bootstrap. Removal at 08a9949 has an unconfirmed reason; backend build, database connectivity and frontend integration remain unverified. Backend-team coordination and any Git operations remain owner-controlled.
 
 ## Repository documentation
 

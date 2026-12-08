@@ -12,6 +12,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Changed
 
+- Reconciled documentation after owner merge bf3dee2: absent local backend implementation is distinguished from pinned origin/backend 1f16fe8 (Java 25 / Boot 4.2.0, PostgreSQL/session-auth source); replaced stale local source links, retained Samriddha Dey and recorded committed artwork/fallback limitations. No backend or frontend application source restored or modified.
+
 - Condensed the contributor handbook while preserving useful team/issue/review guidance; unverified automation and new conventions are explicitly labelled.
 - Reconciled documentation with the actual AURA shell, catalogue, incomplete Spring Boot bootstrap and legacy database configuration.
 

@@ -1,6 +1,6 @@
 ![SHIORI 栞. Your Cinema. Your People. A collaborative cinema experience.](docs/assets/shiori-banner.svg)
 
-![React](docs/assets/badge-react.svg) ![TypeScript](docs/assets/badge-typescript.svg) ![Vite](docs/assets/badge-vite.svg) ![Bun](docs/assets/badge-bun.svg) ![Java 21](docs/assets/badge-java.svg) ![Spring Boot](docs/assets/badge-spring.svg) ![TMDB](docs/assets/badge-tmdb.svg)
+![React](docs/assets/badge-react.svg) ![TypeScript](docs/assets/badge-typescript.svg) ![Vite](docs/assets/badge-vite.svg) ![Bun](docs/assets/badge-bun.svg) ![Java 25, backend branch](docs/assets/badge-java.svg) ![Spring Boot](docs/assets/badge-spring.svg) ![TMDB](docs/assets/badge-tmdb.svg)
 
 **[Overview](#overview) · [Architecture](#architecture) · [Structure](#structure) · [Setup](#setup) · [Roadmap](#roadmap) · [Team](#team)**
 
@@ -47,11 +47,11 @@ flowchart LR
 **Frontend:** React, TypeScript, Vite, Bun, React Router, Poppins and centralized CSS tokens.
 Three.js and React Three Fiber power the public hero; application optics use native CSS, SVG, Canvas and RAF.
 
-**Backend today:** Java 21 / Spring Boot / Maven bootstrap with Web MVC, Actuator and Validation.
-No application controllers, production auth service, database driver or migration implementation is present.
+**This checkout:** frontend implementation and a backend status guide; no local backend build.
+**Separate backend branch:** `origin/backend` at `1f16fe8` declares **Java 25 / Spring Boot 4.2.0**, PostgreSQL/JPA, Flyway and session-authentication source. Java/Spring badges refer to that branch, not a running service here.
 
 **Production direction:** Spring Security and Neon PostgreSQL with pgvector, Flyway and Caffeine.
-These are approved targets, not verified working integrations. Legacy MySQL configuration remains unresolved.
+The backend branch contains part of that direction; production connectivity and React integration remain unverified. Main's backend removal at `08a9949` has an unconfirmed rationale. See [branch status](backend/README.md).
 
 See [current and target architecture](docs/ARCHITECTURE.md) and [API boundaries](docs/API-CONTRACTS.md).
 
@@ -60,7 +60,7 @@ See [current and target architecture](docs/ARCHITECTURE.md) and [API boundaries]
 | Location | Responsibility |
 |---|---|
 | [frontend/](frontend/README.md) | Landing, PRISM, Cinema DNA, AURA, catalogue adapter and automated tests |
-| [backend/](backend/README.md) | Spring Boot foundation; implementation inspected separately from future services |
+| [backend/](backend/README.md) | Documentation-only directory in this checkout; pinned source/progress on the separate backend branch |
 | [docs/](docs/README.md) | Product specifications, design system, decisions, setup and evidence |
 | [scripts/](scripts/check-docs.ts) | Dependency-free documentation link, source-inventory and SVG checks |
 
@@ -90,7 +90,7 @@ Never give that variable a `VITE_` prefix or commit its value.
 | `/dev/optics` | Optical material playground |
 
 Development previews are excluded from production routing. Real `/onboarding` and `/app/*` access requires server-confirmed member state.
-Backend startup and testing instructions are [documented separately](backend/README.md); running the frontend does not connect real authentication.
+Backend branch prerequisites/validation limits are [documented separately](backend/README.md); there is no backend build here and running the frontend does not connect real authentication.
 
 ### Validate a change
 
@@ -123,7 +123,7 @@ Membership plans and production Arena ranking/acceptance/tie rules remain unreso
 
 ## Team
 
-Shreejit Mondal · Rohit Chatterjee · Soumyadeep Santra
+Shreejit Mondal · Rohit Chatterjee · Soumyadeep Santra · Samriddha Dey
 
 See [Contributing](CONTRIBUTING.md) for setup, ownership, review expectations and proposed team conventions.
 Implementation agents follow [AGENTS.md](AGENTS.md); repository owners perform Git write operations manually.

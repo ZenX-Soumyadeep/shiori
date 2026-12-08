@@ -2,6 +2,8 @@
 
 Local milestone record, 2026-12-08. ATLAS prepares a reviewable repository; it performs no publication, Git write, new application module or backend implementation change. The owner selected the **written visual specification** because no approved ATLAS prototype screenshot was available. No screenshot-match claim is made.
 
+**Historical snapshot:** the dirty-tree counts, Java 21/bootstrap observations, local artwork availability and original validation below describe the original ATLAS run. The owner subsequently committed and merged bf3dee2. Current branch-aware backend facts and committed-asset results are in [post-merge Acceptance](ACCEPTANCE.md#post-merge-documentation-reconciliation) and [the backend guide](../backend/README.md). Do not interpret the old snapshot as present backend source or current uncommitted state.
+
 ## Repository findings
 
 | Area | Inspected state / consequence |

@@ -6,7 +6,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 |---|---|
 | Frontend | Vite entry → Router → public landing/PRISM, Cinema DNA, or persistent AURA shell |
 | Data boundaries | Auth, preferences, catalogue and account adapters isolate rendering from server authority |
-| Backend | Separate Maven/Java bootstrap; production domain/security/database services remain pending |
+| Backend | Current committed directory contains its guide only; Java/PostgreSQL/auth source is inspected on pinned origin/backend, with runtime/integration unverified |
 | Documentation | Product/design/contracts describe intent; Acceptance records evidence; this map owns paths |
 
 ## Root
@@ -105,7 +105,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | [features/landing/GlassPanels.tsx](../frontend/src/features/landing/GlassPanels.tsx) | Rounded 3D geometry, ribbon movement, reusable materials, curated textures and tint sampling |
 | [features/landing/shaders/glass.ts](../frontend/src/features/landing/shaders/glass.ts) | Vertex/fragment shader strings for perspective artwork faces, rims and illuminated thickness |
 | [features/landing/heroArtwork.ts](../frontend/src/features/landing/heroArtwork.ts) | Curated local movie/image metadata shared by hero/fallbacks; not live trending results |
-| [features/landing/HeroFallback.tsx](../frontend/src/features/landing/HeroFallback.tsx) | Readable static artwork composition when WebGL/motion is unavailable |
+| [features/landing/HeroFallback.tsx](../frontend/src/features/landing/HeroFallback.tsx) | Static background element styled by hero-scene.css when WebGL/motion is unavailable; not replacement movie artwork |
 | [features/landing/HeroGlyphField.tsx](../frontend/src/features/landing/HeroGlyphField.tsx) | Cursor-reactive cinematic glyph field, separate from 3D geometry |
 | [features/landing/ArenaDemo.tsx](../frontend/src/features/landing/ArenaDemo.tsx) | Explicit simulated collaborative-selection landing interaction |
 | [features/landing/arenaDemoModel.ts](../frontend/src/features/landing/arenaDemoModel.ts) | Demo reducer, fixtures and phases; constants do not define production voting rules |
@@ -217,7 +217,7 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | [tests/aura.catalogue.test.ts](../frontend/tests/aura.catalogue.test.ts) | Discovery filters, metadata/provider/video mapping and upstream response cleanup |
 | [tests/aura.services.test.ts](../frontend/tests/aura.services.test.ts) | Account identity, personal-action ordering, logout and mismatch invalidation fixtures |
 | [tests/aura.markup.test.tsx](../frontend/tests/aura.markup.test.tsx) | Blind Mode privacy, link/current-page semantics and honest Home boundaries |
-| [public/artwork/](../frontend/public/artwork) | Four curated local movie images referenced by hero metadata and fallbacks; rights unresolved, documented collectively |
+| `public/artwork/` references | Four images remain named in committed heroArtwork.ts but are absent from HEAD; ignored local copies are not reproducible assets. Amber/background/poster-placeholder fallback source is committed; artwork rights remain unresolved. |
 | [public/credits/](../frontend/public/credits) | Official unmodified TMDB logo used by onboarding and shell Credits |
 | [src/assets/](../frontend/src/assets) | Intentionally empty tracked placeholder for future source-bundled assets; not a removal candidate |
 
@@ -228,17 +228,25 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 ## Backend
 
 <details>
-<summary>Spring Boot source and configuration, read-only during ATLAS</summary>
+<summary>Current documentation-only directory and separate backend branch</summary>
 
-| Path | Responsibility and actual limitation |
+The committed frontend snapshot `bf3dee2` contains [backend/README.md](../backend/README.md) only. Implementation was removed on the main line at `08a9949`; the reason is not confirmed. Do not restore code from the original ATLAS map. Ignored/generated/local leftovers are not committed implementation.
+
+The following paths are **branch-only**, pinned to locally inspected `origin/backend` commit **1f16fe8a19f273d78d77e357baf9ef05d77769ee**. External source links intentionally replace broken local links; they do not assert deployed services or remote-ref freshness.
+
+| Branch path | Responsibility / evidence |
 |---|---|
-| [backend/README.md](../backend/README.md) | Verified Java/Maven commands and current service/database gaps |
-| [backend/pom.xml](../backend/pom.xml) | Java 21 / Boot 4.0.10 / Maven declaration; Web MVC, Actuator and Validation only |
-| [backend/.gitignore](../backend/.gitignore) | Generated target, local environment/profile and IDE exclusions |
-| [src/main/java/com/shiori/ShioriApplication.java](../backend/src/main/java/com/shiori/ShioriApplication.java) | Only Java source in the `com.shiori` package; boots the application, not a domain service |
-| [src/main/resources/application.properties](../backend/src/main/resources/application.properties) | App/server/health properties plus unresolved legacy datasource/JPA settings; no credential values reproduced here |
+| [backend/pom.xml](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/pom.xml) | Java 25 / Boot 4.2.0, Maven; PostgreSQL/JPA/Flyway/Security plus MVC/Validation/Actuator and test dependencies |
+| [com/shiori/ShioriApplication.java](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/ShioriApplication.java) | Spring Boot application entry, not a frontend checkout build target |
+| [auth/AuthController.java](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/auth/AuthController.java) | CSRF/register/login/me endpoint source and persisted session security context |
+| [security/](https://github.com/ZenX-Soumyadeep/shiori/tree/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/security) | SecurityConfig and ShioriUserDetailsService: BCrypt, CSRF/session/logout and username/email account lookup |
+| [user/](https://github.com/ZenX-Soumyadeep/shiori/tree/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/user) | User entity/repository/service, registration/login/response DTOs, role/status enums and duplicate-user exception |
+| [error/](https://github.com/ZenX-Soumyadeep/shiori/tree/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/error) | ErrorResponse and GlobalExceptionHandler for validation/conflict/authentication responses |
+| [application.properties](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/resources/application.properties) | Environment-backed PostgreSQL datasource/Flyway settings and server/health configuration; no values copied |
+| [db/migration/V1__CreateUsers.sql](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Users schema, uniqueness, roles/status and password-hash storage; execution unverified |
+| [backend/.gitignore](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/.gitignore) | Backend-branch generated/local configuration exclusions; not a local file here |
 
-`src/main/java/com/shiori/` has no controller/service/repository subpackages. No backend test or migration directory exists. Existing ignored `target/` contains generated classes/compiler bookkeeping and is neither source nor proof of working services. No Maven wrapper is present. Database integration is unverified; see [backend limitations](../backend/README.md#configuration-and-database-limitations).
+No wrapper or backend test source was found in that tree. Runtime, security, database and frontend-contract acceptance remain open. [The branch guide](../backend/README.md#validation) records Java/Maven prerequisites without instructing a backend build in this checkout.
 
 </details>
 
@@ -275,7 +283,7 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | `.github/workflows/` absent | No checked-out Actions, deployment or documentation CI workflow; old handbook automation claims are not verified |
 | Licence / code of conduct absent | Team policy not selected; no project licence or conduct policy is added on its behalf |
 | Legacy lock / scaffold markers | Intentionally retained; no broad cleanup based only on lack of direct imports |
-| Existing deleted `.jsx` entries in Git status | Pre-ATLAS dirty TypeScript migration state; not restored, staged or attributed to ATLAS |
+| Historical deleted `.jsx` entries | Recorded in the original ATLAS dirty-tree baseline; owner later committed/merged the migration. They are not current pending deletions by this documentation task. |
 
 </details>
 

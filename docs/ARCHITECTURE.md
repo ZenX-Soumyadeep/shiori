@@ -1,6 +1,6 @@
 # Architecture
 
-Source snapshot: 2026-12-08. These are inspected declarations and code boundaries, not claims that services have been deployed.
+Frontend milestone snapshot: 2026-12-08; post-merge backend reconciliation: 2026-12-09 at bf3dee2 / origin/backend 1f16fe8. These are source/branch observations, not deployment claims.
 
 ## Verified frontend
 
@@ -32,18 +32,19 @@ AdminAuthForm is an export in AuthForm.tsx, not a separate module. That reuse is
 
 Member auth completion uses `/onboarding` for incomplete server sessions and `/app/home` for completed ones; admin destinations remain adapter-owned. AURA V3 replaces the handoff notice with Home inside the persistent `/app` shell. `/app/discover`, `/app/arena`, `/app/social`, `/app/planner` and `/app/library` are honest module boundaries. DEV-only `/dev/app/home` and sibling modules preview the same shell without creating a session; `/dev/optics` compares materials. AuthAdapter's older member destination fields remain for compatibility. No complete non-Home modules were added. [AURA handover](AURA-V3.md) records evidence and integration limits.
 
-## Backend: inspected versus approved direction
+## Backend: checkout, branch and target
 
-| Area | Source-confirmed now | Approved direction / not implemented here |
+Post-merge reconciliation of **bf3dee2**: the committed `backend/` directory contains only [its status guide](../backend/README.md). Main-line removal commit `08a9949` is confirmed by Git; its rationale is unconfirmed. No source is restored from historical documentation. The local `main` and remote-tracking refs may differ; these claims are pinned to inspected commits, without a fetch or branch switch.
+
+| Area | Separate origin/backend snapshot at 1f16fe8 | Integration limit |
 |---|---|---|
-| Foundation | [pom.xml](../backend/pom.xml): Java 21, Spring Boot 4.0.10, Maven, Web MVC, Actuator and Validation | Java/Spring Boot application APIs |
-| Application | [ShioriApplication.java](../backend/src/main/java/com/shiori/ShioriApplication.java): bootstrap entry; no application controllers/services found in backend/src | Authoritative domain services and security |
-| Identity/security | No Spring Security dependency or auth implementation found in the inspected backend | Spring Security member/admin identity, sessions and MFA |
-| Data/platform | No PostgreSQL driver, Flyway, Caffeine or database/migration implementation found | Neon PostgreSQL, pgvector, Flyway and Caffeine |
+| Foundation | [POM](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/pom.xml): **Java 25 / Boot 4.2.0**, Maven, MVC, Validation, Actuator | No Java build in this frontend checkout; dependency resolution/build not tested |
+| Identity | `auth` controller, Spring Security, BCrypt, username/email lookup and HTTP session/CSRF/logout configuration | Source present on backend branch; PRISM adapter/session contract not wired or validated |
+| Persistence | PostgreSQL driver, JPA entity/repository/service, Flyway/PostgreSQL support and V1 users migration | No migration, database/Neon connection or deployment verified |
+| Quality/domain | Boot/Security test dependencies and typed errors; no test source found | No backend test pass or security clearance; no Arena/catalogue/planner APIs verified |
+| Target remainder | Approved pgvector/Caffeine direction and full domain services | Not implemented in the inspected branch snapshot |
 
-The inspected application properties still declare legacy MySQL datasource/JPA settings and an environment password placeholder. The POM has no JDBC/JPA starter or database driver; configuration does not prove a connection. ATLAS documents the discrepancy in [the backend guide](../backend/README.md) without changing any backend implementation. Generated target classes are not evidence of operational services.
-
-No backend build, database connection, provisioned Neon project or runtime endpoint was verified. Dependency absence is not evidence that an external service does not exist. Existing MySQL documentation is historical; the direction change is recorded in [DECISIONS](DECISIONS.md).
+The original ATLAS snapshot described an older Java 21 / Boot 4.0.10 MySQL-configured bootstrap. Preserve that dated record in [ATLAS](ATLAS.md), without treating it as today's checkout or the newer backend branch. Source declarations do not prove working services; [observed API gaps](API-CONTRACTS.md#backend-branch-observations) must be reconciled before production integration.
 
 ## Integration boundary
 
@@ -76,11 +77,12 @@ flowchart LR
   end
   Catalog -->|development only| Proxy[Vite GET allowlist proxy]
   Proxy --> TMDB[TMDB v3 and image CDN]
-  Adapters -. production contract pending .-> Spring[Spring Boot service direction]
+  Adapters -. integration pending .-> Spring[Separate backend branch source]
   Catalog -. production adapter pending .-> Spring
-  Spring -. not implemented .-> Database[Neon PostgreSQL / pgvector / Flyway / Caffeine]
+  Spring -. connectivity unverified .-> Database[PostgreSQL / JPA / Flyway source]
+  Spring -. future .-> Future[pgvector / Caffeine]
 ```
 
-The actual Java bootstrap is separate from the dashed target services. Database integration, auth/persistence, HTTP contracts and deployment rewrites remain unverified. ATLAS adds only repository documentation/tools and removes one unused pre-AURA page export; it performs no application reorganization or backend refactor.
+Java implementation is on the pinned backend branch, not in this checkout. Database connectivity, frontend auth/persistence contracts and deployment rewrites remain unverified. This reconciliation changes documentation only; the earlier ATLAS cleanup remains historical evidence.
 
-Concurrent root work added `neon.ts`, a sample `hello.ts` function, Neon config/env packages, a root npm lock and ignore entries during ATLAS. The source declares Neon auth/realtime/function/bucket/branch settings but is not wired to the existing React adapters or Java bootstrap. Preserve it as a separate unverified workstream; declarations are not proof of provisioning or an approved switch away from Spring Security. ATLAS ran no Neon, database or deployment operation.
+Concurrent root work added `neon.ts`, a sample `hello.ts` function, Neon config/env packages, a root npm lock and ignore entries during ATLAS. The source declares Neon auth/realtime/function/bucket/branch settings but is not wired to the React adapters or separate Java implementation. Preserve it as a separate unverified workstream; declarations are not proof of provisioning or an approved switch away from Spring Security. No Neon, database or deployment operation was run by ATLAS or this reconciliation.

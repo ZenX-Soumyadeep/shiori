@@ -22,7 +22,7 @@ The supplied Liquid Glass Tab Bar source/usage and extracted compiled Halo site 
 
 Regional subscription/rental/purchase availability comes from **JustWatch via TMDB**. Preserve this attribution, the regional distinction and links to TMDB; listings may change and do not mean SHIORI hosts or streams films.
 
-The four curated local movie images under `public/artwork/` have existing runtime references. Their source/redistribution evidence was not provided. Retain them for preservation, but resolve rights before public distribution. ATLAS documentation does not copy those images or Halo artwork.
+Committed hero metadata still references four images under `public/artwork/`, but the movie images are **absent from committed bf3dee2**. Ignored local copies must not be treated as a reproducible or permission-cleared asset set. Glass/background and poster-placeholder fallback code is committed; visual/runtime equivalence was not retested in this documentation task. Resolve permitted artwork or explicitly accept the fallback presentation before publishing the artwork experience. No assets or Halo artwork are copied/restored by this reconciliation.
 
 Official references: [TMDB attribution](https://www.themoviedb.org/about/logos-attribution), [TMDB FAQ](https://developer.themoviedb.org/docs/faq), [JustWatch attribution requirement](https://developer.themoviedb.org/reference/movie-watch-providers).
 

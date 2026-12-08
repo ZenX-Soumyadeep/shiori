@@ -1,6 +1,6 @@
 ---
 phase: climbing
-milestone: SHIORI ATLAS
+milestone: ATLAS post-merge documentation reconciliation
 ---
 # SHIORI: Cinema DNA and AURA V3 foundation
 
@@ -23,6 +23,21 @@ Cinema DNA is a dedicated /onboarding page after real member authentication. Its
 Onboarding feels like entering a personal cinema rather than completing a survey, while every displayed selection remains traceable to input and every persistence claim remains truthful.
 
 ## SHIORI ATLAS approved extension
+
+### Post-merge reconciliation scope
+
+Owner request: reconcile documentation after manual merge bf3dee2, without application-source/backend changes, restoring removed code, weakening validators or writing Git state. Current committed backend contains documentation only; removal 08a9949 has no confirmed rationale. Cached origin/backend at 1f16fe8 is a separate source snapshot, inspected through read-only Git. Its POM declares Java 25 / Boot 4.2.0; progress must not be presented as production integration. Preserve all earlier milestone evidence with its historical scope.
+
+| ID | Reconciliation criterion | Probe |
+|---|---|---|
+| REC01 | Current checkout, historical bootstrap and separate backend snapshot are clearly distinguished; missing local source links replaced. | Pinned Git tree/source inspection and unchanged docs:check. |
+| REC02 | Contributor and technology claims match incoming history/POM; existing branding/maintenance rules retained. | Samriddha addition commit, pinned POM, documentation diff. |
+| REC03 | Committed Bun lock, placeholder example, artwork and fallback presence are reported accurately without restoring files. | HEAD tree/blob checks and focused committed fallback source inspection; browser behavior remains unverified. |
+| REC04 | Only documentation/owned README asset metadata changes; requested checks pass. | Before/after tracked-source hashes and Git state; bun run docs:check and docs:test. |
+
+The owner reports 157 frontend tests, TypeScript and production build passing after the merge. This documentation task retains that report without repeating a comprehensive application audit or claiming fresh app/runtime results.
+
+Reconciliation evidence: REC01–REC04 pass source/document checks. docs:check passes with 28 docs / 365 local links / 97 local sources / 8 SVGs; docs:test passes 9 tests / 17 assertions. Initial nine missing local backend links are replaced without validator changes. Samriddha Dey and Java 25 / Boot 4.2.0 match incoming history/pinned POM. HEAD confirms Bun lock and empty TMDB example plus official logo; curated images are absent, while amber/background/poster-placeholder fallback source is committed. Runtime visual equivalence and artwork permission remain unverified. Hash/reference checks permit Markdown/owned Java badge changes only, with frontend source/tools/locks and Git refs/index preserved. No backend restored or implementation changed. Parent runtime/integration gaps remain open.
 
 Principal stated goal: “a clean, professional, accurate and maintainable SHIORI repository without unnecessary application refactoring.” The 2026-12-08 ATLAS prompt authorizes frontend/documentation changes and read-only Git inspection; all Git writes, deployments and backend implementation changes are prohibited. The owner explicitly selected “Continue from the written specification” when no ATLAS visual prototype was found. Original repository-hosted static SVGs follow that brief, with no screenshot-match claim.
 

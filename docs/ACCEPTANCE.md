@@ -19,7 +19,7 @@ Evidence snapshot: 2026-12-08. This document separates implementation facts, app
 | Public landing | Implementation and visual approval completed, as reported | Development Workflow V2 states completion; matching landing modules exist. No new browser audit performed here. |
 | PRISM manual acceptance | Reported PASS, all 12 final manual checks | Development Workflow V2 reports animations, validation, QR interfaces, administrator portal, accessibility, responsiveness and final build. Exact 12-item checklist, capture set and accepted source revision were not supplied with this report; do not fabricate them. |
 | Current PRISM source parity | Discrepancy; reconciliation pending | Concrete checkout markers below differ from the approved correction direction. Reported acceptance is retained, not recast as fresh verification of this checkout. |
-| Operational authentication | Pending / UNVERIFIED | Adapter is unconfigured and no backend authentication implementation was found. Form validation or success UI is not proof of authentication. |
+| Operational authentication | Pending / UNVERIFIED | Frontend adapter remains unconfigured; separate origin/backend 1f16fe8 has session-auth source, not a verified integrated service. Form validation, branch declarations or success UI do not establish operational authentication. |
 | Browser behavior | Reported manual acceptance retained; independent current-checkout verification UNVERIFIED | No new motion, focus, screen-reader, mobile-keyboard or cross-browser evidence gathered for this docs task. |
 | Component licensing | Pending / UNVERIFIED | ATLAS adds the previously missing [notices record](../frontend/THIRD_PARTY_NOTICES.md); it does not verify AuthGlass's asserted MIT adaptation or provide missing original licence evidence. |
 | Production readiness | Pending / UNVERIFIED | No production service, deployment, security, load or full device verification in this milestone. |
@@ -84,6 +84,23 @@ See [the focused handover](AURA-V3.md) for implementation inventory, automated p
 ATLAS follows the owner-selected written visual specification. The [handover](ATLAS.md) records current read-only inspection, one unused-export cleanup, preservation of the dirty tree/backend and the independent documentation/standalone-SVG review. Fresh frontend typecheck/build pass; all 157 frontend tests and 9 documentation-validator fixtures pass. Documentation validation checks 22 documents, 367 relative links, 99 important source/tool paths and 8 owned SVGs in the recorded run.
 
 The owner reported AURA visual checking in the ATLAS request; this is **reported acceptance**, not independent browser/device/security/production proof. Cinema DNA's earlier pending browser checks remain pending. ATLAS's standalone assets were rendered/viewed; actual GitHub/browser rendering is UNVERIFIED because the Interceptor preflight reports no executable. Reference-component/poster rights and production services remain separate blockers. Concurrent root Neon work is preserved under explicit owner instruction and is not an ATLAS implementation or integration claim.
+
+## Post-merge documentation reconciliation
+
+Snapshot: merged frontend **bf3dee2**, separate local remote-tracking **origin/backend 1f16fe8**. Main-line **08a9949** removes backend implementation; the reason is unconfirmed. Read-only POM/source inspection verifies branch Java **25**, Boot **4.2.0**, PostgreSQL/JPA/Flyway and registration/session-auth foundations. No source was restored, backend run or production integration claimed. [The branch guide](../backend/README.md) records observed interfaces and gaps.
+
+Owner-reported post-merge validation is retained as **157 frontend tests, zero failures; TypeScript/build PASS**. This task does not rerun that application audit. Fresh **docs:check PASS** covers 28 Markdown documents, 365 local links, 97 local important sources and 8 SVG assets; **docs:test PASS** is 9 tests / 17 assertions. The nine original missing-path errors are resolved. Tracked-file hashes confirm frontend application source, validation scripts, manifests/locks and backend implementation state are unchanged; only Markdown and the Java documentation badge changed. Git refs/index remain unchanged. No source was restored, staged or committed.
+
+| Committed repository item at bf3dee2 | Evidence / limitation |
+|---|---|
+| frontend/bun.lock | PRESENT, verified in HEAD tree/blob; current Bun lockfile is committed |
+| frontend/.env.example | PRESENT; only TMDB_API_KEY with empty value. Values were not printed; real local environment files were not inspected. |
+| TMDB credit logo | PRESENT under frontend/public/credits, with existing notices; not general artwork-rights clearance |
+| Four curated movie images | ABSENT from committed public assets despite metadata references; local ignored copies do not establish reproducibility or rights |
+| Missing-artwork / GPU fallback source | PRESENT: GlassPanels keeps artwork mix at zero on failed load, HeroFallback plus hero-scene.css supplies a static background, onboarding Poster and app MovieCard render placeholders on image failure |
+| Fallback browser behavior / permitted artwork | Runtime appearance not retested; no permission-cleared curated image set established. Resolve assets/rights or accept the fallback experience explicitly before publication. |
+
+Samriddha Dey is included from incoming commit 2f0eb86. Original ATLAS, PRISM, Cinema DNA and AURA evidence is preserved with its original scope. Backend contracts/runtime acceptance, licensing, main-removal rationale and independent browser/device verification remain open.
 
 ## Evidence required for future implementation completion
 
