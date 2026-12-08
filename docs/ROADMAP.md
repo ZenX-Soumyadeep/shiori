@@ -1,0 +1,25 @@
+# Roadmap
+
+Baseline recorded 2026-12-08 from the supplied Development Workflow V2 and inspected checkout. This file owns sequencing, not detailed specifications or repeated audits.
+
+| Milestone / track | Status | Gate / evidence |
+|---|---|---|
+| Public landing | Implementation and visual approval completed, as reported | Existing source includes hero/intro/nav/sections/Arena preview; no redesign or fresh full audit requested |
+| PRISM Authentication V2 | Reported PASS for all 12 final manual checks | Acceptance report retained; current-checkout differences are recorded in [ACCEPTANCE](ACCEPTANCE.md), not silently considered resolved |
+| Persistent repository knowledge | Completed 2026-12-08 | Eight requested guides; 17 focused documentation checks passed, 78 local links resolved and 42 source/dependency fingerprints preserved |
+| Backend branch foundation | Source-confirmed on origin/backend 1f16fe8; absent from frontend checkout | Java 25 / Boot 4.2.0, PostgreSQL/JPA/Flyway migration and registration/session-auth source. No build, migration, live security or deployment acceptance claimed. |
+| Authentication backend integration | Pending | Existing branch DTOs/session response must be reconciled with PRISM identity/phone/onboarding/admin requirements; verify adapters and full flows separately. |
+| Component licensing | Pending/unverified | Obtain exact reference-component provenance, licenses and required notices before distribution |
+| Cinema DNA onboarding | Frontend implemented; three live catalogue transport probes pass; browser acceptance unverified | Four acts and isolated DEV preview; live genres/search/India providers return HTTP 200. Browser checks, other API operations and production integration remain separate in [ACCEPTANCE](ACCEPTANCE.md). |
+| AURA V3 shell/Home | Frontend implemented; owner-reported visual checking; independent browser verification pending | The ATLAS request reports owner checking. Prior 157 automated checks passed; no cross-browser/security/production clearance follows. [AURA handover](AURA-V3.md) retains original evidence. |
+| SHIORI ATLAS | Implemented and owner-merged at bf3dee2; GitHub browser rendering unverified | Original 157 frontend / 9 docs tests, typecheck/build, 99-source map and SVG evidence remain historical. [ATLAS handover](ATLAS.md) preserves that scope; the post-merge row records current reconciliation. |
+| ATLAS post-merge reconciliation | Documentation reconciliation after owner merge bf3dee2 | Original ATLAS evidence retained; current backend guide/map distinguish separate branch source. Main removal rationale unconfirmed. Owner reports 157 tests/typecheck/build passing; fresh docs checks recorded in [Acceptance](ACCEPTANCE.md#post-merge-documentation-reconciliation). |
+| Full Discover/Arena/Social/Planner/Library | Future; module boundaries only | AURA foundation must be accepted before full modules; coordinate contracts, product rules and interaction specifications |
+| Membership/subscription presentation | Deferred | Plans, prices and feature limits are unspecified; preserve simulated-payment academic boundary |
+| Broader production verification | Pending | Independent browser/device/accessibility/performance and deployment/security verification with explicit evidence |
+
+## Milestone workflow
+
+Read [AGENTS](../AGENTS.md) and relevant guides, inspect affected code, implement directly inside the authorized scope, run focused checks, resolve errors, update owning documents and return a concise handover. New frontend work no longer requires manual full-file copy-paste. Git publishing, destructive operations and backend changes retain their approval boundaries.
+
+Record source completion, reported/browser acceptance, backend integration, licensing and production readiness independently. Prior approval is preserved; a discrepancy in the current checkout is not permission to redesign or re-run the entire prior milestone. [DECISIONS](DECISIONS.md) owns genuinely unresolved choices.

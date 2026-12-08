@@ -1,0 +1,46 @@
+:root {
+  /* Primary brand */
+  --obsidian: #090d11;
+  --graphite: #141b22;
+  --amber: #ffc247;
+  --platinum: #f4f5f7;
+  --titanium: #9ca3af;
+
+  /* Functional colours */
+  --cyan: #39d9ff;
+  --orange: #ff8a3d;
+  --lime: #c7f35b;
+  --blue: #649bff;
+  --mint: #32e6c5;
+  --crimson: #ff5263;
+
+  /* Default gradient */
+  --gradient-light: #ffe7ac;
+  --gradient-main: #ffc247;
+  --gradient-dark: #c58a24;
+
+  /* Fixed voting colours */
+  --vote-yes: #65db92;
+  --vote-maybe: #a1a8b3;
+  --vote-no: #ff5263;
+
+  /* Theme role tokens */
+  --shiori-bg: var(--obsidian);
+  --shiori-surface: var(--graphite);
+  --shiori-accent: var(--amber);
+  --shiori-text: var(--platinum);
+  --shiori-muted: var(--titanium);
+
+  /* Typography */
+  --shiori-font: "Poppins", system-ui, sans-serif;
+
+  /* Animation */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-normal: 350ms;
+  --motion-slow: 800ms;
+
+  /* Layout */
+  --content-width: 1440px;
+  --header-height: 80px;
+}

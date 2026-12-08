@@ -1,0 +1,684 @@
+@property --ambient-primary-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc247;
+}
+@property --ambient-secondary-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c58a24;
+}
+.aura-atmosphere {
+  --ambient-primary: 255 194 71;
+  --ambient-secondary: 197 138 36;
+  min-height: 100svh;
+  background: var(--obsidian);
+  color: var(--platinum);
+  font-family: var(--shiori-font);
+  isolation: isolate;
+  position: relative;
+  transition:
+    --ambient-primary-color 900ms ease,
+    --ambient-secondary-color 900ms ease;
+}
+.aura-atmosphere:before,
+.aura-atmosphere:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.aura-atmosphere:before {
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      rgb(var(--ambient-primary) / 0.17),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 90% 38%,
+      rgb(var(--ambient-secondary) / 0.1),
+      transparent 50%
+    );
+  transition: background 1s ease;
+}
+.aura-atmosphere:after {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.025' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  opacity: 0.35;
+}
+.aura-shell {
+  max-width: 1800px;
+  margin: auto;
+  min-height: 100svh;
+  --aura-gutter: clamp(20px, 4.2vw, 76px);
+}
+.aura-shell a {
+  color: inherit;
+  text-decoration: none;
+}
+.aura-shell button {
+  color: inherit;
+}
+.aura-shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+.aura-shell :where(a, button, input, summary, select):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+.aura-shell input {
+  min-width: 0;
+  color: var(--platinum);
+  background: #090d1180;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.aura-shell p {
+  line-height: 1.75;
+}
+.aura-shell h1,
+.aura-shell h2,
+.aura-shell h3 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.aura-shell h1 {
+  line-height: 1.15;
+}
+.aura-shell h2 {
+  line-height: 1.22;
+}
+.aura-header {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(400px, 660px) minmax(
+      184px,
+      1fr
+    );
+  gap: 22px;
+  align-items: center;
+  padding: 18px var(--aura-gutter);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(#090d11ed, #090d1199 70%, #090d1100);
+  min-width: 0;
+}
+.aura-brand {
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.aura-brand span {
+  color: var(--amber);
+  letter-spacing: 0;
+  font-size: 24px;
+}
+.aura-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.aura-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff17;
+  border-radius: 50%;
+  background: #ffffff05;
+  flex-shrink: 0;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.aura-icon-button:hover {
+  background: #ffffff13;
+  transform: translateY(-1px);
+}
+.aura-action-concierge {
+  color: var(--amber) !important;
+}
+.aura-main {
+  padding: 14px var(--aura-gutter) 0;
+  min-height: calc(100svh - 180px);
+  outline: none;
+}
+.aura-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.aura-skip-link {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  background: var(--amber);
+  color: var(--obsidian) !important;
+  padding: 12px;
+  z-index: 100;
+}
+.aura-skip-link:focus {
+  top: 10px;
+}
+.aura-preview-notice {
+  margin: 0 var(--aura-gutter) 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: #bdc4cd;
+  border-bottom: 1px solid #ffffff10;
+  padding: 6px 0 10px;
+}
+.aura-preview-notice a {
+  color: var(--amber);
+}
+.aura-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--amber);
+  margin: 0 0 12px;
+}
+.aura-muted,
+.aura-small {
+  color: var(--titanium);
+}
+.aura-small {
+  font-size: 12px;
+}
+.aura-primary-button,
+.aura-subtle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 12px;
+  padding: 12px 20px;
+  border: 1px solid #ffffff22;
+  background: #ffffff08;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 44px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.aura-primary-button {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--obsidian) !important;
+  box-shadow: 0 4px 22px #ffc24717;
+}
+.aura-primary-button:hover {
+  background: var(--gradient-light);
+  transform: translateY(-1px);
+}
+.aura-subtle-button:hover {
+  background: #ffffff12;
+}
+.aura-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--amber) !important;
+  font-size: 12px;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+.aura-text-link:hover {
+  text-decoration: underline;
+}
+.aura-subtle-button[aria-pressed="true"] {
+  background: #ffc24720;
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.aura-dialog {
+  background: transparent;
+  color: var(--platinum);
+  border: 0;
+  padding: 2px;
+  width: min(94vw, 520px);
+  max-width: 760px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 30px;
+  box-shadow: 0 30px 130px #0009;
+  animation: aura-dialog-enter 0.25s var(--ease-cinematic);
+  font-family: var(--shiori-font);
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff30 transparent;
+}
+.aura-dialog-wide {
+  width: min(94vw, 740px);
+}
+.aura-dialog::backdrop {
+  background: #030609b3;
+  backdrop-filter: blur(12px);
+  animation: aura-backdrop 0.25s ease;
+}
+.aura-dialog.is-closing {
+  animation: aura-dialog-leave 0.18s ease forwards;
+}
+.aura-dialog.is-closing::backdrop {
+  animation: aura-backdrop 0.18s ease reverse forwards;
+}
+.aura-dialog p {
+  line-height: 1.75;
+}
+.aura-dialog h2,
+.aura-dialog h3 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.aura-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 26px 12px;
+}
+.aura-dialog-heading h2 {
+  font-size: 24px;
+  margin: 0;
+}
+.aura-dialog-body {
+  padding: 8px 26px 28px;
+  overflow-wrap: anywhere;
+}
+.aura-dialog button {
+  color: inherit;
+}
+.aura-dialog :where(a, button, input):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.aura-dialog button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.aura-dialog input {
+  width: 100%;
+  background: #090d11a6;
+  color: var(--platinum);
+  border: 1px solid #ffffff25;
+  padding: 14px;
+  border-radius: 12px;
+  font: inherit;
+}
+.aura-dialog .aura-icon-button {
+  background: #ffffff08;
+}
+.aura-dialog .aura-primary-button {
+  color: var(--obsidian);
+}
+.aura-search-label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.aura-search-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  background: #090d11a6;
+}
+.aura-search-input input {
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+  font-size: 14px;
+}
+.aura-search-input:focus-within {
+  border-color: var(--amber);
+}
+.aura-search-input input:focus-visible {
+  outline: 0;
+}
+.aura-search-results {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  max-height: 360px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.aura-search-results button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px;
+}
+.aura-search-results button:hover {
+  background: #ffffff0a;
+}
+.aura-search-results strong {
+  font-weight: 500;
+  font-size: 14px;
+}
+.aura-search-results small {
+  display: block;
+  color: var(--titanium);
+  margin-top: 5px;
+}
+.aura-search-results button > span:nth-last-child(1) {
+  margin-left: auto;
+}
+.aura-search-results img {
+  width: 44px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.aura-search-missing {
+  width: 44px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  color: var(--amber);
+  background: var(--graphite);
+}
+.aura-quick-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.aura-quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  font-size: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.aura-quick-links a:hover {
+  background: #ffffff09;
+}
+.aura-utility-empty {
+  padding: 20px 4px 12px;
+}
+.aura-utility-empty > svg {
+  width: 40px;
+  height: 40px;
+  color: var(--amber);
+}
+.aura-utility-empty p {
+  color: var(--titanium);
+}
+.aura-utility-empty input,
+.aura-utility-empty label {
+  display: block;
+  margin: 12px 0;
+}
+.aura-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.aura-profile-identity h3 {
+  margin: 0;
+}
+.aura-profile-identity p {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.aura-profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #ffc24715;
+  color: var(--amber);
+  border-radius: 50%;
+}
+.aura-profile-actions,
+.aura-personal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.aura-personal-actions > button:disabled {
+  padding: 10px;
+  background: #ffffff08;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+}
+.aura-detail-backdrop {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-top: 8px;
+}
+.aura-overlay-loading {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  background: var(--graphite);
+  padding: 12px 20px;
+  border-radius: 12px;
+}
+.aura-credits {
+  padding: 24px var(--aura-gutter);
+  font-size: 11px;
+  color: var(--titanium);
+}
+.aura-credits summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.aura-credits img {
+  max-width: 110px;
+}
+.aura-credits p {
+  margin: 8px 0;
+}
+.aura-module-boundary {
+  padding: 64px 0;
+  max-width: 850px;
+  margin: auto;
+}
+.aura-module-inner {
+  padding: clamp(24px, 6vw, 72px);
+}
+.aura-module-inner > svg {
+  width: 52px;
+  height: 52px;
+  color: var(--amber);
+  margin-bottom: 20px;
+}
+.aura-module-inner h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  margin: 0;
+}
+.aura-module-inner p:not(.aura-eyebrow) {
+  color: var(--titanium);
+  max-width: 550px;
+}
+.aura-boundary-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+.aura-access {
+  padding: 80px 0;
+  max-width: 600px;
+  margin: auto;
+}
+.aura-access a {
+  display: block;
+  margin-top: 20px;
+  color: var(--amber);
+}
+@keyframes aura-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aura-dialog-leave {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes aura-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 1150px) {
+  .aura-header {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding-top: 12px;
+  }
+  .aura-header .liquid-navigation {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .aura-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .aura-main {
+    padding-top: 16px;
+  }
+  .aura-header {
+    background: linear-gradient(#090d11f5, #090d11d9 82%, #090d1100);
+  }
+}
+@media (max-width: 600px) {
+  .aura-shell {
+    --aura-gutter: 18px;
+  }
+  .aura-header {
+    padding-left: 14px;
+    padding-right: 14px;
+    gap: 12px;
+  }
+  .aura-brand {
+    font-size: 18px;
+  }
+  .aura-brand span {
+    font-size: 21px;
+  }
+  .aura-header-actions {
+    gap: 4px;
+  }
+  .aura-icon-button {
+    width: 40px;
+    height: 40px;
+  }
+  .aura-preview-notice {
+    font-size: 9px;
+  }
+  .aura-dialog {
+    max-height: calc(100dvh - 20px);
+    width: calc(100vw - 20px);
+  }
+  .aura-dialog-heading {
+    padding: 22px 20px 10px;
+  }
+  .aura-dialog-body {
+    padding: 10px 20px 24px;
+  }
+  .aura-dialog-heading h2 {
+    font-size: 21px;
+  }
+  .aura-quick-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aura-dialog input {
+    font-size: 16px;
+  }
+  .aura-module-boundary {
+    padding: 24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-atmosphere *,
+  .aura-atmosphere *:before,
+  .aura-atmosphere *:after,
+  .aura-dialog,
+  .aura-dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .aura-atmosphere:before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .aura-header {
+    background: Canvas;
+  }
+  .aura-primary-button {
+    border: 1px solid ButtonText;
+    color: ButtonText !important;
+    background: ButtonFace;
+  }
+  .aura-dialog {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .aura-atmosphere:before,
+  .aura-atmosphere:after {
+    display: none;
+  }
+}
+@supports (background: color-mix(in srgb, red, transparent)) {
+  .aura-atmosphere:before {
+    background:
+      radial-gradient(
+        ellipse at 12% 0%,
+        color-mix(in srgb, var(--ambient-primary-color) 17%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse at 90% 38%,
+        color-mix(in srgb, var(--ambient-secondary-color) 10%, transparent),
+        transparent 50%
+      );
+  }
+}

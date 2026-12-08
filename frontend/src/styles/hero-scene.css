@@ -1,0 +1,95 @@
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+
+  background: var(--hero-background);
+  pointer-events: none;
+}
+
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  background: var(--hero-background);
+}
+
+.hero-canvas-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-canvas-layer,
+.hero-canvas-layer * {
+  pointer-events: none !important;
+}
+
+.hero-canvas-layer canvas {
+  display: block;
+}
+
+.hero-glyph-field {
+  --hero-glyph-color: #ffdc8a;
+
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  opacity: 1;
+  pointer-events: none;
+}
+
+.hero-scene::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  content: "";
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(var(--hero-background-rgb) / 10%),
+      transparent 30%,
+      rgb(var(--hero-background-rgb) / 16%) 62%,
+      rgb(var(--hero-background-rgb) / 52%) 100%
+    ),
+    linear-gradient(
+      to right,
+      rgb(var(--hero-background-rgb) / 10%),
+      transparent 50%
+    );
+
+  pointer-events: none;
+}
+
+@media (max-width: 810px) {
+  .hero-scene::after {
+    background: linear-gradient(
+      to bottom,
+      rgb(var(--hero-background-rgb) / 8%),
+      transparent 25%,
+      rgb(var(--hero-background-rgb) / 40%) 55%,
+      rgb(var(--hero-background-rgb) / 88%) 100%
+    );
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero-glyph-field {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-canvas-layer,
+  .hero-glyph-field {
+    display: none;
+  }
+}

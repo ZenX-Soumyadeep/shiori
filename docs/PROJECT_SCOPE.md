@@ -1,5 +1,7 @@
 # SHIORI — Project Scope
 
+> Historical academic baseline, preserved 2026-12-08. Use [PRODUCT](PRODUCT.md), [ARCHITECTURE](ARCHITECTURE.md) and [DECISIONS](DECISIONS.md) for current approved scope and implementation status. The MySQL requirement below predates the approved Neon PostgreSQL direction; academic requirement reconciliation remains pending and no database implementation or migration is implied.
+
 ## Problem Statement
 
 Groups frequently struggle to select movies that satisfy different personal preferences, viewing histories and streaming accessibility.
