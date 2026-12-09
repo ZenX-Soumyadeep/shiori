@@ -1,0 +1,143 @@
+.liquid-navigation {
+  width: min(100%, 660px);
+  min-width: 0;
+}
+.liquid-base {
+  border-radius: 999px;
+}
+.liquid-bar {
+  height: 64px;
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.liquid-bar:active {
+  cursor: grabbing;
+}
+.liquid-visuals,
+.liquid-accent-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 5px;
+  pointer-events: none;
+}
+.liquid-visuals {
+  color: var(--platinum);
+}
+.liquid-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.liquid-lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 999px;
+  will-change: transform;
+}
+.liquid-rest {
+  position: absolute;
+  inset: 0;
+  background: #ffc24712;
+  opacity: calc(1 - var(--lift, 0));
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px #ffffff42;
+}
+.liquid-accent-layer {
+  transform-origin: 0 0;
+  color: var(--amber);
+}
+.liquid-shell {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lift, 0);
+  border-radius: inherit;
+  backdrop-filter: saturate(1.75) contrast(1.05) brightness(1.04);
+  background: radial-gradient(ellipse, #ffffff05 45%, #ffffff1f 86%, #ffffff3d);
+  box-shadow:
+    0 8px 22px #0004,
+    inset 0 1.5px 2px #fffffff0,
+    inset 0 -1.5px 2px #ffffffd1,
+    inset 0 0 10px #ffffff24;
+}
+.liquid-shell:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid #ffe7ac66;
+  box-shadow:
+    inset 2px 0 2px #39d9ff44,
+    inset -2px 0 2px #ffc24744;
+}
+.liquid-links {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 5px;
+}
+.liquid-links a {
+  border-radius: 999px;
+  position: relative;
+  min-width: 0;
+  outline-offset: 2px;
+}
+.liquid-links a:focus-visible {
+  outline: 2px solid var(--amber);
+  background: #ffc24710;
+}
+.liquid-links a[aria-current="page"]:after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+@media (max-width: 600px) {
+  .liquid-bar {
+    height: 60px;
+  }
+  .liquid-item {
+    font-size: 9px;
+  }
+  .liquid-item svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-lens {
+    will-change: auto;
+  }
+  .liquid-shell {
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .liquid-visuals {
+    clip-path: none !important;
+  }
+  .liquid-lens {
+    display: none;
+  }
+  .liquid-links a[aria-current="page"] {
+    border: 2px solid Highlight;
+  }
+}
