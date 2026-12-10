@@ -1,19 +1,75 @@
 # SHIORI 栞
 
-> **Your Cinema. Your People.**
+<div align="center">
+  <img src="docs/assets/shiori-banner.svg" alt="SHIORI — Your Cinema. Your People." width="100%" />
+  <p><strong>A cinematic command centre for choosing one great movie together.</strong><br />Discover · Decide · Connect · Experience</p>
 
-![SHIORI 栞. Your Cinema. Your People. A collaborative cinema experience.](docs/assets/shiori-banner.svg)
+  <p>
+    <img src="docs/assets/badge-react.svg" alt="React" />
+    <img src="docs/assets/badge-typescript.svg" alt="TypeScript" />
+    <img src="docs/assets/badge-vite.svg" alt="Vite" />
+    <img src="docs/assets/badge-bun.svg" alt="Bun" />
+    <img src="docs/assets/badge-java.svg" alt="Java 25" />
+    <img src="docs/assets/badge-spring.svg" alt="Spring Boot" />
+    <img src="docs/assets/badge-tmdb.svg" alt="TMDB" />
+  </p>
 
-![React](docs/assets/badge-react.svg) ![TypeScript](docs/assets/badge-typescript.svg) ![Vite](docs/assets/badge-vite.svg) ![Bun](docs/assets/badge-bun.svg) ![Java 25, backend branch](docs/assets/badge-java.svg) ![Spring Boot](docs/assets/badge-spring.svg) ![TMDB](docs/assets/badge-tmdb.svg)
+  <p>
+    <a href="#overview">Explore SHIORI</a> ·
+    <a href="docs/SETUP.md">Start building</a> ·
+    <a href="docs/ROADMAP.md">See the roadmap</a> ·
+    <a href="backend/README.md">Backend status</a>
+  </p>
+</div>
 
-**[Overview](#overview) · [Architecture](#architecture) · [Structure](#structure) · [Setup](#setup) · [Roadmap](#roadmap) · [Team](#team)**
-
-[Getting started](docs/SETUP.md) · [Documentation](docs/README.md) · [Development roadmap](docs/ROADMAP.md)
+<table>
+  <tr>
+    <td width="25%"><strong>🎞️ PRISM</strong><br /><sub>Identity foundation</sub></td>
+    <td width="25%"><strong>🧬 CINEMA DNA</strong><br /><sub>Taste discovery</sub></td>
+    <td width="25%"><strong>🌌 AURA</strong><br /><sub>Personal home</sub></td>
+    <td width="25%"><strong>🎬 ARENA</strong><br /><sub>Group decisions</sub></td>
+  </tr>
+  <tr>
+    <td>Frontend ready<br /><sub>Backend adapter pending</sub></td>
+    <td>Interactive preview<br /><sub>Persistence pending</sub></td>
+    <td>Shell and home<br /><sub>Modules in progress</sub></td>
+    <td>Product direction<br /><sub>Rooms and ballots next</sub></td>
+  </tr>
+</table>
 
 > [!NOTE]
-> **Now playing:** a cinematic React experience backed by a live Java/Spring Boot service, Neon PostgreSQL and Render deployment.
->
-> **Frontend:** visual experience ready · **Backend foundation:** live · **Browser authentication adapter:** next integration milestone
+> **Now playing:** a React cinematic experience backed by a live Java/Spring Boot service, Neon PostgreSQL and Render deployment.
+
+## The reel in one glance
+
+```mermaid
+flowchart LR
+  Taste[Your taste] --> DNA[Cinema DNA]
+  DNA --> Home[AURA Home]
+  Home --> Discover[Discover films]
+  Discover --> Arena[Cinema Arena]
+  Arena --> Choice[One movie night]
+  style Taste fill:#f5b942,color:#111,stroke:#f5b942
+  style Choice fill:#36d399,color:#111,stroke:#36d399
+```
+
+<details>
+<summary><strong>What is live right now?</strong></summary>
+
+<br />
+
+| Layer | State | Evidence |
+|---|---|---|
+| React experience | ✅ Live | Landing, PRISM UI, Cinema DNA and AURA shell |
+| Spring Boot backend | ✅ Live | Java 25, Spring Boot 4.2, Render |
+| Neon database | ✅ Live | PostgreSQL with two validated Flyway migrations |
+| Base sessions | ✅ Verified | CSRF, login, `/me` and logout checks |
+| Browser auth adapter | ⏳ Next | Frontend-to-backend wiring remains |
+| Sentinel administration | ⏳ Planned | Admin ID, TOTP, RBAC and audit records |
+
+</details>
+
+<p align="center"><sub>Built for movie nights that feel less like voting and more like an event.</sub></p>
 
 ## Overview
 
