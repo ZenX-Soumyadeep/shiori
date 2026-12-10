@@ -124,14 +124,50 @@ flowchart LR
   style Choice fill:#36d399,color:#090d11,stroke:#36d399
 ```
 
-| Layer | Current technology | Responsibility |
-|---|---|---|
-| Experience | React · TypeScript · Vite · Bun | Cinematic interface and typed product flows |
-| Visual system | CSS tokens · SVG · Canvas · RAF | PRISM optics, motion and responsive surfaces |
-| Catalogue | TMDB development proxy | Movie discovery without exposing the server token |
-| Service | Java 25 · Spring Boot 4.2 | API, sessions, security and validation |
-| Persistence | Neon PostgreSQL · JPA · Flyway | Accounts and versioned relational schema |
-| Deployment | Vercel · Render · Neon | Frontend, backend and database environments |
+### The toolkit behind the screen
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🖥️ Experience</h3>
+      <p><code>React</code> <code>TypeScript</code><br /><code>Vite</code> <code>Bun</code></p>
+      <sub>Typed product flows, fast local development and the cinematic application shell.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>✨ Motion &amp; optics</h3>
+      <p><code>CSS tokens</code> <code>SVG</code><br /><code>Canvas</code> <code>RAF</code></p>
+      <sub>PRISM glass, responsive surfaces, artwork motion and intentional interaction detail.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>🎞️ Catalogue</h3>
+      <p><code>TMDB</code> <code>typed proxy</code></p>
+      <sub>Movie discovery without exposing the server-side catalogue token to the browser.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>⚙️ Service</h3>
+      <p><code>Java 25</code> <code>Spring Boot 4.2</code><br /><code>Maven</code> <code>Spring Security</code></p>
+      <sub>API endpoints, sessions, security rules, validation and backend tests.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>🗄️ Persistence</h3>
+      <p><code>Neon PostgreSQL</code><br /><code>JPA</code> <code>Flyway</code></p>
+      <sub>Account data and a versioned relational schema that can move safely with the product.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <h3>🚀 Delivery</h3>
+      <p><code>Vercel</code> <code>Render</code><br /><code>Neon</code></p>
+      <sub>Frontend, backend and database environments working as one deployment path.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <code>Bun → Vite → Vercel</code>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <code>Maven → Spring Boot → Render</code>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <code>Flyway → Neon PostgreSQL</code>
+</p>
 
 ## Start here
 
