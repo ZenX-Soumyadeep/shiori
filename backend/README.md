@@ -1,6 +1,6 @@
 # SHIORI backend status
 
-This directory contains the current Java/Spring Boot backend for the fork. It is deployed separately from the frontend at:
+
 
 `https://shiori-8qw7.onrender.com`
 

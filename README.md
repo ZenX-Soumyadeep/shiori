@@ -100,13 +100,7 @@ SHIORI turns taste into a shared cinema moment:
 
 | Layer | State | Evidence |
 |---|---|---|
-| React experience | ✅ Live | Landing, PRISM UI, Cinema DNA and AURA shell |
-| Spring Boot backend | ✅ Live | Java 25, Spring Boot 4.2, Render |
-| Neon database | ✅ Live | PostgreSQL with two validated Flyway migrations |
-| Base sessions | ✅ Verified | CSRF, login, `/me` and logout checks |
-| Browser auth adapter | ⏳ Next | Frontend-to-backend wiring remains |
-| Email OTP | ⏳ Planned | Member verification flow remains |
-| Sentinel administration | ⏳ Planned | Admin ID, TOTP, RBAC and audit records |
+
 
 </details>
 
@@ -124,54 +118,7 @@ flowchart LR
   style Choice fill:#36d399,color:#090d11,stroke:#36d399
 ```
 
-### The toolkit behind the screen
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <h3>🖥️ Experience</h3>
-      <p><code>React</code> <code>TypeScript</code><br /><code>Vite</code> <code>Bun</code></p>
-      <sub>Typed product flows, fast local development and the cinematic application shell.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <h3>✨ Motion &amp; optics</h3>
-      <p><code>CSS tokens</code> <code>SVG</code><br /><code>Canvas</code> <code>RAF</code></p>
-      <sub>PRISM glass, responsive surfaces, artwork motion and intentional interaction detail.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <h3>🎞️ Catalogue</h3>
-      <p><code>TMDB</code> <code>typed proxy</code></p>
-      <sub>Movie discovery without exposing the server-side catalogue token to the browser.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <h3>⚙️ Service</h3>
-      <p><code>Java 25</code> <code>Spring Boot 4.2</code><br /><code>Maven</code> <code>Spring Security</code></p>
-      <sub>API endpoints, sessions, security rules, validation and backend tests.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <h3>🗄️ Persistence</h3>
-      <p><code>Neon PostgreSQL</code><br /><code>JPA</code> <code>Flyway</code></p>
-      <sub>Account data and a versioned relational schema that can move safely with the product.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <h3>🚀 Delivery</h3>
-      <p><code>Vercel</code> <code>Render</code><br /><code>Neon</code></p>
-      <sub>Frontend, backend and database environments working as one deployment path.</sub>
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <code>Bun → Vite → Vercel</code>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <code>Maven → Spring Boot → Render</code>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <code>Flyway → Neon PostgreSQL</code>
-</p>
-
-## Start here
-
-### Frontend
 
 ```bash
 cd frontend
@@ -196,15 +143,13 @@ Never give that variable a `VITE_` prefix or commit its value.
 | Route | Purpose |
 |---|---|
 | `/` | Public landing |
-| `/login` | Member sign-in surface |
-| `/register` | Member registration surface |
-| `/admin/login` | Administrator entry surface |
+
 | `/dev/onboarding` | Isolated Cinema DNA preview |
 | `/dev/app/home` | Isolated AURA preview |
 | `/dev/optics` | Optical material playground |
+| `/dev/eclipse` | Splash/gallery/dither and non-authenticating PRISM V3 previews |
 
-Development previews do not establish an authenticated session. Real `/onboarding`
-and `/app/*` access requires server-confirmed member state.
+
 
 ## Project map
 
@@ -226,11 +171,7 @@ acceptance provenance recorded individually. Base backend authentication, accoun
 persistence, Neon connectivity and production deployment are complete for the
 current foundation.
 
-Next: frontend adapter wiring, email OTP, Sentinel Admin ID + Password + TOTP,
-role permissions and production catalogue integration. Full Discover, Cinema
-Arena, Social, Planner and Library features require their own approved milestones.
-Membership plans and production Arena ranking, acceptance and tie rules remain
-unresolved.
+
 
 [Roadmap](docs/ROADMAP.md) · [Acceptance evidence](docs/ACCEPTANCE.md) ·
 [Decisions](docs/DECISIONS.md) · [Changelog](CHANGELOG.md)

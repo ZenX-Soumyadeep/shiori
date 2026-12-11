@@ -1,8 +1,18 @@
 # Architecture
 
+## SENTINEL current extension
+
+The approved full-stack SENTINEL task adds a dedicated JDBC administrative realm beside unchanged member JPA/security. SUPER_ADMIN/MODERATOR accounts, encrypted TOTP, hashed single-use invitations/challenges/recovery codes and opaque administrative sessions are additive in V2. Legacy users/ADMIN records are retained without elevation. An ordered default-deny Spring chain ignores the member SecurityContext; current account/MFA/version/expiry checks create a request-only admin principal. The separate HttpOnly cookie and synchronizer CSRF context avoid privilege inheritance. [SENTINEL](SENTINEL.md) owns exact API/schema/provisioning and isolated PostgreSQL/real HTTP evidence.
+
+`/admin/login`, `/admin/enroll`, `/admin/recover` share PRISM's matte dialog; `/admin/control-room` is a lazy minimal server-verified destination. A dedicated real adapter calls the implemented `/api/admin` namespace, with fixed development proxying. Member AuthAdapter remains unavailable until its separate contracts are integrated. No landing/PHANTOM/Waterline/AURA/DNA redesign. Historical backend absence/integration observations below remain dated evidence, not current SENTINEL status.
+
 Frontend milestone snapshot: 2026-12-08; post-merge backend reconciliation: 2026-12-09 at bf3dee2 / origin/backend 1f16fe8. These are source/branch observations, not deployment claims.
 
+ECLIPSE, 2026-12-10: the current owner-created integration checkout is 14435fd and already contains backend source. Earlier backend absence statements below describe their pinned historical snapshot. ECLIPSE leaves that implementation and all service contracts unchanged; the [current inventory](REPOSITORY-MAP.md#backend) distinguishes both states.
+
 ## Verified frontend
+
+ECLIPSE R02 replaces the primary helical visual with [PhantomGallery](../frontend/src/features/landing/phantom/PhantomGallery.tsx) and the public section links with [Waterline](../frontend/src/features/landing/waterline/LiquidNavbar.tsx). Phantom uses a scoped DOM/CSS controller and actual movie backdrops; Waterline owns one small WebGL canvas with CSS fallback. The production landing no longer imports Three/R3F, SpiralCanvas or GlassCanvas. Legacy renderers remain recoverable inside the DEV laboratory. Auth route state suspends both new effects without changing AuthDialog or its service boundary. [Reference and runtime limitations](ECLIPSE-R02.md) are explicit; earlier helical descriptions below describe R01.
 
 The [manifest](../frontend/package.json) declares React/React DOM 19.3.1, TypeScript 5.9.3, Vite 7.3.8, React Router 7.18.7, Three.js 0.187.0, React Three Fiber 9.8.2, libphonenumber-js 1.13.18 and Poppins 5.3.1. Bun is the approved workflow; [bun.lock](../frontend/bun.lock) includes current dependencies. Node type definitions 22.20.7 type-check the middleware. The historical npm lock differs from the manifest and is intentionally retained pending team package-manager cleanup. [Repository map](REPOSITORY-MAP.md) owns detailed file responsibilities; [Setup](SETUP.md) owns observed runtime requirements.
 
@@ -11,10 +21,10 @@ The [manifest](../frontend/package.json) declares React/React DOM 19.3.1, TypeSc
 | Entry | [main.tsx](../frontend/src/main.tsx): StrictMode, Poppins imports and global CSS |
 | Routing | [App.tsx](../frontend/src/App.tsx): BrowserRouter, public shell, URL-derived auth mode and not-found page |
 | Public landing | [LandingPage.tsx](../frontend/src/pages/public/LandingPage.tsx): intro, navigation, hero, sections and footer |
-| Hero | [HeroScene.tsx](../frontend/src/features/landing/HeroScene.tsx): lazy GlassCanvas, GPU/reduced-motion fallback and visibility lifecycle |
-| Rendering | [GlassCanvas.tsx](../frontend/src/features/landing/GlassCanvas.tsx), [GlassPanels.tsx](../frontend/src/features/landing/GlassPanels.tsx), [glass shader](../frontend/src/features/landing/shaders/glass.ts): perspective panels, textures and sampled artwork tint |
+| Hero | [PhantomGallery.tsx](../frontend/src/features/landing/phantom/PhantomGallery.tsx): primary supplied-source DOM grid/focus; [SpiralGallery.tsx](../frontend/src/features/landing/SpiralGallery.tsx) / [HeroScene.tsx](../frontend/src/features/landing/HeroScene.tsx): DEV-only recoverable alternatives |
+| Rendering | [Waterline GL owner](../frontend/src/features/landing/waterline/waterlineGL.ts): current public navigation shader; [GlassCanvas.tsx](../frontend/src/features/landing/GlassCanvas.tsx), [GlassPanels.tsx](../frontend/src/features/landing/GlassPanels.tsx), [glass shader](../frontend/src/features/landing/shaders/glass.ts): retained DEV legacy optics |
 | Landing preview | [ArenaDemo.tsx](../frontend/src/features/landing/ArenaDemo.tsx), [arenaDemoModel.ts](../frontend/src/features/landing/arenaDemoModel.ts): local, explicitly simulated room exercise |
-| PRISM | [AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx), [AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx), [AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx), [QrSignIn.tsx](../frontend/src/features/auth/QrSignIn.tsx): shared modal, SVG optics, member/admin forms and QR UI |
+| PRISM | [AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx), [AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx), [AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx), [QrSignIn.tsx](../frontend/src/features/auth/QrSignIn.tsx): shared V3 matte modal, natural content sizing, member/admin forms and unchanged QR authority |
 | Auth boundary | [auth.types.ts](../frontend/src/features/auth/auth.types.ts), [auth.service.ts](../frontend/src/features/auth/auth.service.ts): typed adapter, unavailable-by-default service and fresh server-session requirement |
 | Styling | [theme.css](../frontend/src/styles/theme.css), [global.css](../frontend/src/styles/global.css) and feature stylesheets; no auth-specific Three.js scene |
 | AURA application | [AppShell.tsx](../frontend/src/layouts/AppShell.tsx): persistent header, member gate, account context and lazy overlays; [HomePage.tsx](../frontend/src/pages/app/HomePage.tsx): catalogue-backed Home |
@@ -27,6 +37,10 @@ The [manifest](../frontend/package.json) declares React/React DOM 19.3.1, TypeSc
 AdminAuthForm is an export in AuthForm.tsx, not a separate module. That reuse is intentional; admin credentials use a separate service method. Design requirements belong in [DESIGN-SYSTEM](DESIGN-SYSTEM.md), including source/approval discrepancies linked through [ACCEPTANCE](ACCEPTANCE.md).
 
 ## Current routes
+
+The public route shell is now lazy. It retains the landing between auth routes, while AURA and onboarding do not import new landing graphics. The primary helix and retained glass renderer are mutually exclusive, lazy children sharing the existing Three/R3F runtime. The helix consumes the existing catalogue and artwork sampler; bounded native-scroll poses use refs, demand rendering and no pointer-following loop. Unsupported/coarse/mobile/reduced-motion contexts use static posters or labelled artwork placeholders. DEV-only `/dev/eclipse` contains splash comparison, forced fallback, one-shot dither and non-authenticating form/QR previews; production has no such route.
+
+PRISM V3 replaces V2 optical presentation with matte surfaces. R03 adds a bounded outer-card size animation observing an independent natural-content child; no optical viewport, tilt or clipping wrapper returns. One dialog scroll area is limited by dynamic/visual viewport height. Short signup fields share desktop columns. Native country selection owns popup collision/keyboard behavior, with an optional filter and progressive sign-in disclosure. Route/session/validation/QR adapters remain unchanged. Focused Phantom captions have a scoped measurement/line-animation controller and full-metadata expansion separate from gallery physics. Browser overflow, virtual keyboard, focus and motion remain unverified; see [R03 evidence](ECLIPSE-R03.md).
 
 `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/admin/login`, `/onboarding` and `/app/home` are declared in App.tsx. Direct auth mode derives from pathname; location state tracks modal origin. Existing landing stays mounted behind authentication. Cinema DNA is a separate page; DEV-only `/dev/onboarding` previews it without claiming an account session. Production refresh additionally depends on host SPA rewrites, which remain unverified.
 
