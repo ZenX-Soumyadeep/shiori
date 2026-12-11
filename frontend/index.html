@@ -4,10 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="SHIORI frontend" />
+    <meta name="theme-color" content="#090d11" />
+    <meta name="referrer" content="no-referrer" />
+
+    <style>
+      /* Initial canvas colour before the application stylesheet loads. */
+      :root {
+        color-scheme: dark;
+        background-color: #090d11;
+      }
+    </style>
+
     <title>SHIORI</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
