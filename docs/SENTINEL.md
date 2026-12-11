@@ -22,7 +22,7 @@ IDs are case-sensitive,12–16 characters; server generation defaults to16 (`SA@
 
 ## Persistence and migration
 
-[V2__SentinelRealm.sql](../backend/src/main/resources/db/migration/V2__SentinelRealm.sql) is additive. Historical V1 and users are unchanged. Eight dedicated tables have lifecycle reasons:
+[V3__SentinelRealm.sql](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql) is additive. V1 and the existing V2 onboarding migration are unchanged. The Sentinel script was renumbered from V2 to V3 to resolve the duplicate version in the merged repository; its SQL contents are unchanged. Eight dedicated tables have lifecycle reasons:
 
 | Table | Responsibility |
 |---|---|

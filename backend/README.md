@@ -33,8 +33,9 @@ The repository contains:
 
 - `V1__CreateUsers.sql`
 - `V2__AddOnboardingStatus.sql`
+- `V3__SentinelRealm.sql` — additive Sentinel schema; renumbered from V2 after the merge introduced a duplicate migration version. SQL contents are unchanged.
 
-Neon validates both migrations successfully. The `users.onboarding_complete` column exists and defaults to `false`.
+The V1/V2 Neon validation below is historical evidence from 2026-12-10. Production application of V3 requires a successful deployment; a local build does not prove that it has run on Neon.
 
 ## Verified on 2026-12-10
 

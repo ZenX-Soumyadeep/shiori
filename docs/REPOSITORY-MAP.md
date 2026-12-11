@@ -275,7 +275,8 @@ Approved SENTINEL adds a dedicated administrative realm; the original member sou
 | [SentinelSessionFilter.java](../backend/src/main/java/com/shiori/sentinel/SentinelSessionFilter.java) | Dedicated cookie lookup, current DB role/MFA/version/expiry and no-store response |
 | [SentinelController.java](../backend/src/main/java/com/shiori/sentinel/SentinelController.java) | Validated JSON API, cookie/CSRF/session rotation and method role checks |
 | [SentinelProvisioning.java](../backend/src/main/java/com/shiori/sentinel/SentinelProvisioning.java) | Explicit console bootstrap/offline recovery; no startup bean/HTTP endpoint/Flyway execution |
-| [V2__SentinelRealm.sql](../backend/src/main/resources/db/migration/V2__SentinelRealm.sql) | Additive dedicated schema, case-sensitive uniqueness, status/FK/index constraints; no member promotion |
+| [V3__SentinelRealm.sql](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Additive dedicated schema, case-sensitive uniqueness, status/FK/index constraints; no member promotion |
+| [MigrationTest.java](../backend/src/test/java/com/shiori/MigrationTest.java) | Checks classpath SQL migration version uniqueness without database access |
 | [application-sentinel.properties](../backend/src/main/resources/application-sentinel.properties) | Opt-in secret placeholders, cookie/session/logging settings |
 | [backend environment example](../backend/.env.example) | Empty configuration names only; no automatic dotenv loading |
 | [backend notices](../backend/THIRD_PARTY_NOTICES.md) | Justified ZXing Core Apache-2.0 provenance; no project-wide licence selection |

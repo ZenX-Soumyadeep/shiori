@@ -1,5 +1,25 @@
 # Acceptance and evidence
 
+## Flyway duplicate-version correction (2026-12-11)
+
+The supplied Render log reports two V2 migrations in the packaged application.
+Sentinel is now `V3__SentinelRealm.sql`; byte comparison confirms its SQL is
+unchanged, and Git comparison confirms V1 and onboarding V2 are unchanged.
+The offline classpath migration-version test reproduced the duplicate before the
+rename and passed afterward. `mvn clean verify` passed (7 tests passed, 24
+explicit PostgreSQL tests skipped); the packaged JAR contains only V1, V2 and V3.
+
+An additional disposable, loopback-only PostgreSQL 17 integration run applied all
+three migrations successfully (Flyway history versions 1, 2 and 3 each successful).
+Of 31 tests, 30 passed and one errored because its TypeScript-adapter subprocess
+requires the unavailable Bun executable. This is not a full integration-suite pass.
+Neon, shared account data and production deployment were not accessed or verified.
+
+The documentation validator was invoked with Node because Bun is unavailable:
+32 documents, 481 links, 164 sources and 10 SVGs; it reports nine existing missing
+links/anchors and source-map entries outside this correction. No validator change
+or unrelated documentation repair was made. `git diff --check` passed.
+
 ## PROJECT SENTINEL
 
 Evidence collected 2026-12-11 IST. [SENTINEL operating/security handover](SENTINEL.md) owns the exact contracts, source inventory, configuration/provisioning/recovery procedures and threat model. This is an approved full-stack security milestone, not reopening landing/ECLIPSE visual design.

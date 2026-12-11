@@ -4,6 +4,10 @@ No formal project release has been recorded. This file starts with the current w
 
 ## Unreleased
 
+### Fixed
+
+- Renumbered the Sentinel migration to V3 to resolve the duplicate Flyway V2 startup failure. Preserved the existing V1/V2 scripts and Sentinel SQL contents; added an offline migration-version regression check and updated the isolated integration test's migration count.
+
 ### Added
 
 - SENTINEL dedicated SUPER_ADMIN/MODERATOR realm, additive V2 schema, secure IDs, mandatory encrypted RFC6238 TOTP, one-time enrollment/recovery, explicit console provisioning and role/CSRF/version/expiry-protected sessions. Shared Neon remains untouched.
