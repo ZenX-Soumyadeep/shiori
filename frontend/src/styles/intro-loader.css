@@ -25,11 +25,15 @@
 .intro-panel {
   --panel-delay: var(--desktop-delay);
 
-  background: var(--amber);
+  /* Existing flat amber had no bloom layer. Reduce its illumination 20%,
+     retaining the same amber/Obsidian palette and lifecycle. */
+  background: color-mix(in srgb, var(--amber) 80%, var(--obsidian));
 
   animation: shiori-panel-exit 650ms cubic-bezier(0.55, 0, 0.15, 1)
     calc(1550ms + var(--panel-delay) * 45ms) forwards;
 }
+
+.intro-loader[data-original="true"] .intro-panel { background: var(--amber); }
 
 .intro-face {
   position: absolute;

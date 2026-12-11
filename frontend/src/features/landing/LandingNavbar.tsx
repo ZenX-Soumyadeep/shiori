@@ -3,22 +3,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import PaneButton from "../../components/ui/PaneButton";
+import LiquidNavbar from "./waterline/LiquidNavbar";
+import {
+  LANDING_SECTIONS,
+  useLandingSections,
+} from "./waterline/useLandingSections";
 import "../../styles/landing-navbar.css";
 
-const NAVIGATION = [
-  { id: "home", label: "Home" },
-  { id: "features", label: "Features" },
-  { id: "how-it-works", label: "How It Works" },
-] as const;
-
-export default function LandingNavbar() {
+export default function LandingNavbar({
+  suspended = false,
+}: {
+  suspended?: boolean;
+}) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [desktop, setDesktop] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const brandRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const activeSection = useLandingSections(headerRef);
 
   const closeMenu = useCallback((restoreFocus = false) => {
     if (restoreFocus) {
@@ -32,6 +37,7 @@ export default function LandingNavbar() {
     const desktop = window.matchMedia("(min-width: 1024px)");
 
     function handleDesktopChange() {
+      setDesktop(desktop.matches);
       if (!desktop.matches) return;
 
       const activeElement = document.activeElement;
@@ -56,6 +62,9 @@ export default function LandingNavbar() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    menuRef.current
+      ?.querySelector<HTMLAnchorElement>("a")
+      ?.focus({ preventScroll: true });
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented) {
@@ -113,16 +122,6 @@ export default function LandingNavbar() {
     }
   }
 
-  const navigationLinks = NAVIGATION.map((item) => (
-    <a
-      key={item.id}
-      href={`#${item.id}`}
-      onClick={() => handleNavigation(item.id)}
-    >
-      {item.label}
-    </a>
-  ));
-
   return (
     <header ref={headerRef} className="public-navbar" onBlur={handleHeaderBlur}>
       <div className="public-navbar-inner">
@@ -136,9 +135,35 @@ export default function LandingNavbar() {
           SHIORI <span aria-hidden="true">栞</span>
         </a>
 
-        <nav className="public-navbar-desktop" aria-label="Primary navigation">
-          {navigationLinks}
-        </nav>
+        <div
+          ref={menuRef}
+          id="public-mobile-navigation"
+          className="public-navbar-waterline"
+          hidden={!desktop && !menuOpen}
+        >
+          <LiquidNavbar
+            items={LANDING_SECTIONS.map((section) => ({
+              label: section.label,
+              href: `#${section.id}`,
+              fx: "none",
+            }))}
+            active={activeSection}
+            tone="dark"
+            sound={false}
+            paused={suspended || (!desktop && !menuOpen)}
+            onChange={(index) => handleNavigation(LANDING_SECTIONS[index]!.id)}
+          />
+          {!desktop && menuOpen && (
+            <Link
+              to="/login"
+              state={{ authModal: true }}
+              className="public-navbar-auth-link"
+              onClick={() => closeMenu()}
+            >
+              Sign In
+            </Link>
+          )}
+        </div>
 
         <div className="public-navbar-actions">
           <div className="public-navbar-signin">
@@ -175,26 +200,6 @@ export default function LandingNavbar() {
             <span aria-hidden="true" />
           </button>
         </div>
-      </div>
-
-      <div
-        ref={menuRef}
-        id="public-mobile-navigation"
-        className="public-navbar-mobile"
-        hidden={!menuOpen}
-      >
-        <nav aria-label="Primary navigation">
-          {navigationLinks}
-
-          <Link
-            to="/login"
-            state={{ authModal: true }}
-            className="public-navbar-auth-link"
-            onClick={() => closeMenu()}
-          >
-            Sign In
-          </Link>
-        </nav>
       </div>
     </header>
   );

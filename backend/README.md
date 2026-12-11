@@ -1,5 +1,15 @@
 # Backend status and branch guide
 
+## SENTINEL current implementation
+
+The approved SENTINEL milestone now adds relevant backend security source to the owner-restored local Maven project. Older statements below about no local build/source remain historical. Java25 / Boot4.2.0 / Maven are verified; dedicated SUPER_ADMIN/MODERATOR JDBC persistence, mandatory RFC6238 TOTP, protected sessions/CSRF, role authorization, provisioning/recovery and additive V2 are implemented beside unchanged member JPA/security.
+
+See [SENTINEL](../docs/SENTINEL.md) for exact APIs, [secure bootstrap](../docs/SENTINEL.md#provisioning-lifecycle), [recovery](../docs/SENTINEL.md#recovery-and-revocation), configuration, threat model and isolated tests. [Empty environment example](.env.example) lists actual names; it is not auto-loaded. [Backend notices](THIRD_PARTY_NOTICES.md) record the sole new dependency, local QR encoder ZXing Core3.5.4.
+
+`mvn -f backend/pom.xml clean compile` compiles without starting a datasource. Default `mvn -f backend/pom.xml test` runs primitive tests and skips PostgreSQL unless an explicitly acknowledged disposable loopback URL is supplied. The [safe test procedure](../docs/SENTINEL.md#safe-validation-and-evidence-limits) rejects shared hosts. Actual migration/security/integration tests use isolated PostgreSQL only. Do not start Spring/Flyway against shared Neon or run console provisioning without separate operational approval. No shared account/migration, production readiness or browser acceptance is claimed.
+
+Current-checkout clarification (2026-12-10): owner merge 14435fd restored backend implementation on the integration branch before ECLIPSE. Its local POM declares Java 25 / Boot 4.2.0; the [current inventory](../docs/REPOSITORY-MAP.md#backend) links local files. ECLIPSE does not modify, build or run backend source. The documentation-only statements below describe the pinned bf3dee2 historical snapshot, not this integration working tree. Production React integration and database/runtime verification remain unclaimed.
+
 ## Current checkout versus backend branch
 
 The merged frontend snapshot **bf3dee2** commits only this guide under `backend/`; it contains no local Maven project or backend implementation. Main-line commit **08a9949** removed backend implementation files. **The backend team's reason for that removal is unconfirmed.** Do not infer abandonment, restore an older bootstrap or run Maven in this documentation-only directory.

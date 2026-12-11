@@ -12,6 +12,7 @@ import {
 import useGpuSupport from "../../hooks/useGpuSupport";
 import HeroFallback from "./HeroFallback";
 import HeroGlyphField from "./HeroGlyphField";
+import SpiralGallery from "./SpiralGallery";
 
 import "../../styles/hero-scene.css";
 
@@ -42,6 +43,15 @@ export default function HeroScene() {
   const [hasEntered, setHasEntered] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [constrained, setConstrained] = useState(true);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 810px), (pointer: coarse)");
+    const update = () => setConstrained(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const handleFailure = useCallback(() => {
     setFailed(true);
@@ -164,16 +174,20 @@ export default function HeroScene() {
 
   const active = inView && pageVisible;
 
-  const showCanvas = support === "supported" && hasEntered && !failed;
+  const showCanvas =
+    support === "supported" && hasEntered && !failed && !constrained;
+
+  const lightweight =
+    constrained || support === "reduced-motion" || support === "unavailable";
 
   return (
-    <div ref={containerRef} className="hero-scene" aria-hidden="true">
-      <HeroFallback />
+    <div ref={containerRef} className="hero-scene">
+      {lightweight ? <SpiralGallery forceFallback /> : <HeroFallback />}
 
       {showCanvas && (
         <SceneErrorBoundary>
           <Suspense fallback={null}>
-            <div className="hero-canvas-layer">
+            <div className="hero-canvas-layer" aria-hidden="true">
               <GlassCanvas
                 active={active}
                 pointer={pointerRef}
@@ -184,7 +198,7 @@ export default function HeroScene() {
         </SceneErrorBoundary>
       )}
 
-      <HeroGlyphField active={active && support !== "reduced-motion"} />
+      {!lightweight && <HeroGlyphField active={active} />}
     </div>
   );
 }

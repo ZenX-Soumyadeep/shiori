@@ -1,15 +1,14 @@
 import { lazy, Suspense } from "react";
-import {
-  BrowserRouter,
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router";
+import { BrowserRouter, Route, Routes } from "react-router";
 
-import AuthDialog from "./features/auth/AuthDialog";
-import type { AuthFormMode } from "./features/auth/auth.types";
-import LandingPage from "./pages/public/LandingPage";
+const PublicShell = lazy(() => import("./pages/public/PublicShell"));
+const ControlRoom = lazy(() => import("./features/auth/sentinel/ControlRoom"));
+const EclipsePreview = import.meta.env.DEV
+  ? lazy(() => import("./pages/public/EclipsePreview"))
+  : null;
+const PhantomReference = import.meta.env.DEV
+  ? lazy(() => import("./pages/public/PhantomReference"))
+  : null;
 
 const OnboardingPage = lazy(() => import("./pages/onboarding/OnboardingPage"));
 const AppShell = lazy(() => import("./layouts/AppShell"));
@@ -18,33 +17,6 @@ const ModuleBoundary = lazy(() => import("./pages/app/ModuleBoundary"));
 const OpticalPlayground = import.meta.env.DEV
   ? lazy(() => import("./pages/app/OpticalPlayground"))
   : null;
-
-const AUTH_ROUTES: Record<string, AuthFormMode> = {
-  "/login": "signin",
-  "/register": "signup",
-  "/forgot-password": "forgot",
-  "/reset-password": "reset",
-  "/admin/login": "admin",
-};
-
-function PublicShell() {
-  const location = useLocation();
-
-  const pathname =
-    location.pathname.length > 1
-      ? location.pathname.replace(/\/+$/, "")
-      : location.pathname;
-
-  const mode = AUTH_ROUTES[pathname] ?? null;
-
-  return (
-    <>
-      <LandingPage />
-      <AuthDialog mode={mode} />
-      <Outlet />
-    </>
-  );
-}
 
 function NotFound() {
   return (
@@ -67,6 +39,7 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<p role="status">Preparing SHIORI…</p>}>
         <Routes>
+          <Route path="admin/control-room" element={<ControlRoom />} />
           <Route path="onboarding" element={<OnboardingPage />} />
           {import.meta.env.DEV && (
             <Route path="dev/onboarding" element={<OnboardingPage preview />} />
@@ -84,6 +57,15 @@ export default function App() {
           {import.meta.env.DEV && OpticalPlayground && (
             <Route path="dev/optics" element={<OpticalPlayground />} />
           )}
+          {import.meta.env.DEV && EclipsePreview && (
+            <Route path="dev/eclipse" element={<EclipsePreview />} />
+          )}
+          {import.meta.env.DEV && PhantomReference && (
+            <Route
+              path="dev/eclipse/phantom-reference"
+              element={<PhantomReference />}
+            />
+          )}
           <Route element={<PublicShell />}>
             <Route index element={null} />
             <Route path="login" element={null} />
@@ -91,6 +73,8 @@ export default function App() {
             <Route path="forgot-password" element={null} />
             <Route path="reset-password" element={null} />
             <Route path="admin/login" element={null} />
+            <Route path="admin/enroll" element={null} />
+            <Route path="admin/recover" element={null} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

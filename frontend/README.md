@@ -1,6 +1,6 @@
 # SHIORI frontend
 
-React/TypeScript/Vite implements the landing, PRISM UI, Cinema DNA and AURA shell/Home. Bun is the manager. Poppins/theme tokens, CSS/SVG/Canvas optics and a lazy Three.js/React Three Fiber hero share the design language.
+React/TypeScript/Vite implements the landing, PRISM UI, Cinema DNA and AURA shell/Home. Bun is the manager. Poppins/theme tokens and CSS/SVG/Canvas optics share the design language. The current public hero uses a DOM/CSS Phantom grid and a small Waterline WebGL navbar; Three/R3F legacy visuals remain recoverable in DEV.
 
 [Setup](../docs/SETUP.md) · [Architecture](../docs/ARCHITECTURE.md) · [Design system](../docs/DESIGN-SYSTEM.md) · [Source map](../docs/REPOSITORY-MAP.md#frontend)
 
@@ -31,7 +31,11 @@ bun run preview
 | [src/layouts/AppShell.tsx](src/layouts/AppShell.tsx) | Persistent top navigation, session gate and lazy global overlays |
 | [dev/tmdbProxy.ts](dev/tmdbProxy.ts) | Restricted development server middleware, never imported by client source |
 
-DEV previews: `/dev/onboarding`, `/dev/app/home` with six module destinations, and `/dev/optics`. Public member/admin and recovery routes are described in [Setup](../docs/SETUP.md#routes-and-production-limitations). Production `/onboarding` and `/app/*` require server-confirmed member state. Preview routes/storage cannot create a session.
+DEV previews: `/dev/onboarding`, `/dev/app/home` with six module destinations, `/dev/optics` and `/dev/eclipse`. ECLIPSE compares splash treatments, spiral/static artwork, isolated dither and non-authenticating PRISM V3 states. Public member/admin and recovery routes are described in [Setup](../docs/SETUP.md#routes-and-production-limitations). Production `/onboarding` and `/app/*` require server-confirmed member state. Preview routes/storage cannot create a session.
+
+ECLIPSE's public shell is lazy, keeping landing graphics out of AURA routes. Auth uses Obsidian Matte with natural content height, native country selection/search and visual-viewport bounds. R02's Phantom uses the same catalogue, with scoped interactions and graceful unavailable-artwork states; Waterline drives only public section links. Legacy Spiral/Glass remain DEV-only. Production still needs an approved catalogue adapter. See [R02 evidence](../docs/ECLIPSE-R02.md) and [historical R01](../docs/ECLIPSE.md).
+
+`/dev/eclipse` compares adapted Phantom, the supplied baseline in its own local document, original/adapted Waterline materials and CSS fallback. The iframe route `/dev/eclipse/phantom-reference` and all comparison code are DEV-only. Actual rendered parity requires real browser evidence.
 
 ## Local catalogue configuration
 
@@ -43,7 +47,7 @@ Missing data/configuration remains an error or optional-content fallback, never 
 
 ## Boundaries and tests
 
-AuthAdapter starts unconfigured. Identity, email/phone ownership, QR approval, OAuth, recovery and admin authorization require backend integration. Cinema DNA separates drafts from user-scoped saved preferences. AURA actions require durable acknowledgements; DEV actions are temporary and independent of Arena ballots.
+The member AuthAdapter starts unconfigured; member identity, email/phone ownership, QR approval, OAuth and recovery require backend integration. [SENTINEL](../docs/SENTINEL.md) separately wires `/admin/login`, `/admin/enroll`, `/admin/recover` and `/admin/control-room` to the real Spring administrative realm through the fixed development `/api/admin` proxy. Password plus server-confirmed TOTP is mandatory; production deployment and browser acceptance remain unverified. Cinema DNA separates drafts from user-scoped saved preferences. AURA actions require durable acknowledgements; DEV actions are temporary and independent of Arena ballots.
 
 Tests cover preference state, account/write ordering, catalogue mapping/errors, proxy restrictions, physics/handler lifecycle, palette/geometry and static markup. They do not prove browser focus, touch, optical rendering or smoothness. See [Acceptance](../docs/ACCEPTANCE.md).
 

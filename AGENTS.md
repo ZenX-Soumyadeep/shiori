@@ -38,7 +38,7 @@ Read this file and the relevant documents before each milestone, then inspect on
 
 - Coordinate frontend/backend contracts before implementing functional application modules. Isolate and label any mock adapter; never let a demonstration establish a real session or authoritative result.
 
-- Preserve approved PRISM optics, meaningful motion, pointer interactions, accessibility and reduced-motion alternatives. Do not simplify approved interaction designs for implementation convenience.
+- Preserve approved interaction designs, accessibility and reduced-motion alternatives. ECLIPSE explicitly replaces PRISM V2 auth optics with PRISM V3 Obsidian Matte; this does not authorize simplifying AURA or the retained landing glass visual.
 
 - Run focused checks and fix errors within the approved milestone. For frontend code changes, run `bun run typecheck` and `bun run build` from `frontend/`, plus relevant behavioral checks. Documentation-only changes need link, coverage and source-preservation checks; do not imply a fresh app build was run.
 
@@ -62,4 +62,4 @@ ATLAS explicitly permits read-only Git status/tracked-file/history/diff inspecti
 
 Keep backend integration, frontend source completion, browser acceptance, licensing and production readiness separate. Authentication is not operational until server integration is verified. Onboarding requires its supplied and approved interactive design specification. Production Arena thresholds/ranking/tie rules and membership plans remain unresolved; see [DECISIONS](docs/DECISIONS.md).
 
-The [academic scope](docs/PROJECT_SCOPE.md) and original ATLAS snapshot retain historical MySQL context. Current backend implementation is absent from this frontend checkout; pinned origin/backend source and its integration limits are documented in [the backend guide](backend/README.md). Keep branch-only source links commit-pinned rather than pointing to absent local files. Removal rationale is unconfirmed; documentation never authorizes restoration, database work or Git writes. [Contributing](CONTRIBUTING.md) retains team context and proposed conventions.
+The [academic scope](docs/PROJECT_SCOPE.md) and original ATLAS snapshot retain historical MySQL context. The owner-created integration checkout 14435fd contains restored backend source; earlier bf3dee2 documentation-only and origin/backend snapshots remain historical evidence in [the backend guide](backend/README.md). The [repository map](docs/REPOSITORY-MAP.md#backend) distinguishes current local paths from pinned branch links. Source presence does not establish frontend integration or database connectivity. Documentation never authorizes backend/database work or Git writes. [Contributing](CONTRIBUTING.md) retains team context and proposed conventions.

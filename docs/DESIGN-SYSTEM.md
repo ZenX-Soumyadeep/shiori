@@ -1,5 +1,27 @@
 # Design system
 
+## SENTINEL administrative interface
+
+The approved SENTINEL task replaces active administrator email login with category, case-sensitive text ID, individual password and mandatory authenticator verification. Super Admin uses Solar Amber; Moderator uses cyan. Shared R03 matte surfaces, 280ms entrance/180ms dismissal, 240ms staged switching, 300ms natural-size adaptation and runtime reduced motion remain. No public admin registration/OAuth/member QR, decorative shine, tracking or tilt. Enrollment QR is real local server-produced data with a quiet zone/manual alternative. Recovery codes wrap in natural content rather than a permanently nested textarea scroller. The Control Room is a sparse authoritative security boundary, not a business dashboard. [SENTINEL](SENTINEL.md) records source evidence and unavailable browser acceptance; historical administrator-email requirements below are superseded only for this realm.
+
+## ECLIPSE R03: focused matte motion and captions
+
+Approved R03 supersedes earlier “no measured-height animation” language for authentication: natural content remains authoritative, with a bounded 300ms outer-size transition, 280ms entrance, 180ms dismissal, 240ms directional mode/QR switch, 35ms group stagger and 160ms disclosure/error reveal. No tilt, cursor glare, shine, hover movement or glow returns. Native select popups remain platform-controlled. Email keeps region controls compact; phone context and manual disclosure preserve country selection. Dialog remains the only auth scroll owner.
+
+Focused PHANTOM title/year use a shrinkable grid and safe wrapping. Normal previews grow without a scroll container; full-text measurements govern Read more. Expanded metadata alone may scroll within the existing cinematic card. Typewriter/focus/tilt/return and gallery physics remain. Caret/backing cannot widen the text box. [R03 evidence](ECLIPSE-R03.md) separates source/tests from unverified browser fit/motion.
+
+## ECLIPSE Revision 02: PHANTOM × WATERLINE
+
+The approved revision supersedes the provisional spiral hero and plain public section links only. The public hero now follows the supplied Phantom perspective-curved infinite grid, not a helix. Desktop cell/padding/gap 200/10/12, arc .6/28°, edge fade .25, spotlight 340px and stage perspective 1000px are retained. Clean tiles retain an empty 14.4px metadata-strip reserve for framing; real title/year/synopsis appear in the focused 1:1.25 card. Focus movement/transform remain 550/600ms, with scoped 1400px focus perspective and the original typewriter/caret cadence. Palette/wordmark/headline, PRISM V3 and all lower landing sections remain.
+
+The public HOME / FEATURES / HOW IT WORKS links now use Nimbus Waterline. This is an explicit exception to the older public plain-navigation direction; AURA navigation remains unchanged. Preserve leading/trailing springs, SDF droplets/recombination, ripples, meniscus, Fresnel highlights and caustics. Neutral glass and restrained amber replace blue tint; Poppins and readable platinum remain. CSS fallback stretches with the same body state but cannot reproduce shader caustics/refraction. Touch retains native vertical scrolling; reduced motion disables nonessential deformation/parallax/typewriter/ambient motion. [Revision handover](ECLIPSE-R02.md) records exact adaptations and browser-fidelity limits.
+
+## ECLIPSE / PRISM V3 current override
+
+The 2026-12-10 approved ECLIPSE specification supersedes the historical PRISM V2 decorative optics below for authentication only. Auth now uses Obsidian Matte: natural-size surfaces, subtle static borders, consistent radii, solid amber actions, stationary controls and visible focus/validation. The restricted admin interface retains cyan. No auth tilt, cursor glare, reflective border, magnification, shimmer or optical distortion remains. Brief opacity transitions protect focus and outgoing controls; there is no measured-height animation.
+
+The introductory flat amber panels receive a 20% Obsidian tonal mix; branding, timing and palette tokens remain unchanged. Source inspection found no separate splash glow/bloom layer to reduce. The primary landing visual is a bounded scroll-driven poster helix; existing glass remains selectable. Decorative static layers move by at most 24px and stop under reduced motion. DEV-only dither is a short amber threshold dissolve, not a production effect or cursor trail. Readability comes from stable foreground copy and dark compositing gradients. Actual rendered appearance remains unverified; [ECLIPSE](ECLIPSE.md) owns evidence and acceptance gaps.
+
 Approved design intent, recorded 2026-12-08. Existing token values are source-confirmed in [theme.css](../frontend/src/styles/theme.css); visual acceptance and checkout differences belong in [ACCEPTANCE](ACCEPTANCE.md).
 
 ## Identity and tokens

@@ -1,4 +1,4 @@
-import HeroScene from "../../features/landing/HeroScene";
+import PhantomGallery from "../../features/landing/phantom/PhantomGallery";
 import IntroLoader from "../../features/landing/IntroLoader";
 import LandingNavbar from "../../features/landing/LandingNavbar";
 import LandingSections, {
@@ -7,7 +7,11 @@ import LandingSections, {
 
 import "../../styles/landing.css";
 
-export default function LandingPage() {
+export default function LandingPage({
+  authOpen = false,
+}: {
+  authOpen?: boolean;
+}) {
   return (
     <div className="shiori-landing">
       <a className="landing-skip-link" href="#main-content">
@@ -15,7 +19,7 @@ export default function LandingPage() {
       </a>
 
       <IntroLoader />
-      <LandingNavbar />
+      <LandingNavbar suspended={authOpen} />
 
       <main id="main-content" className="landing-main" tabIndex={-1}>
         <section
@@ -24,7 +28,7 @@ export default function LandingPage() {
           aria-labelledby="hero-title"
           tabIndex={-1}
         >
-          <HeroScene />
+          <PhantomGallery suspended={authOpen} />
 
           <div className="hero-content">
             <div className="hero-heading">
@@ -43,7 +47,7 @@ export default function LandingPage() {
               </p>
 
               <p className="hero-artwork-credit">
-                Curated film artwork ·{" "}
+                Film artwork ·{" "}
                 <a
                   href="https://www.themoviedb.org/"
                   target="_blank"
@@ -61,6 +65,23 @@ export default function LandingPage() {
       </main>
 
       <LandingFooter />
+      <details className="landing-catalogue-credits">
+        <summary>Movie artwork credits</summary>
+        <img
+          src={`${import.meta.env.BASE_URL}credits/tmdb-approved.svg`}
+          alt="TMDB"
+          width="90"
+          height="24"
+          loading="lazy"
+        />
+        <p>
+          This product uses the TMDB API but is not endorsed or certified by
+          TMDB.
+        </p>
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">
+          Movie data and artwork · TMDB
+        </a>
+      </details>
     </div>
   );
 }
