@@ -18,15 +18,19 @@ function shouldPlayIntro(): boolean {
   }
 }
 
-export default function IntroLoader() {
-  const [visible, setVisible] = useState(shouldPlayIntro);
+export default function IntroLoader({ preview = false, original = false }: {
+  preview?: boolean;
+  original?: boolean;
+}) {
+  const isPreview = import.meta.env.DEV && preview;
+  const [visible, setVisible] = useState(() => isPreview || shouldPlayIntro());
 
   useEffect(() => {
     if (!visible) return;
 
     function finishIntro() {
       try {
-        sessionStorage.setItem(SESSION_KEY, "true");
+        if (!isPreview) sessionStorage.setItem(SESSION_KEY, "true");
       } catch {
         // Storage may be unavailable.
       }
@@ -55,12 +59,12 @@ export default function IntroLoader() {
 
       window.removeEventListener("focusin", finishIntro);
     };
-  }, [visible]);
+  }, [visible, isPreview]);
 
   if (!visible) return null;
 
   return (
-    <div className="intro-loader" aria-hidden="true">
+    <div className="intro-loader" data-original={import.meta.env.DEV && original} aria-hidden="true">
       <div className="intro-grid">
         {Array.from({ length: 40 }, (_, index) => (
           <span

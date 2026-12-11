@@ -1,5 +1,13 @@
 # API contracts
 
+## SENTINEL implemented administrative contract
+
+The approved SENTINEL task establishes real `/api/admin` request/response contracts and a dedicated production HTTP adapter. [Exact endpoint/DTO/authorization table](SENTINEL.md#implemented-api-contract) is authoritative; the older generic AuthAdapter.adminSignIn(email) is compatibility source and is not used by active administrator routes. Existing member contracts below remain unchanged and unintegrated.
+
+All admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, in `X-SENTINEL-CSRF`. ID/password/category POST returns only an expiring bound MFA challenge; server TOTP validation alone may issue a separate opaque HttpOnly session cookie. Category is never a grant; prefix never authorizes. Every session/protected operation resolves current status/MFA/version/role. Provisioning/status/audit are Super Admin-only, with recent MFA for sensitive mutations. Shared Neon/production/browser verification is not implied by isolated real HTTP tests.
+
+ECLIPSE note (2026-12-10): current integration checkout 14435fd includes owner-merged backend source. The earlier absence statements below refer to bf3dee2. ECLIPSE changes authentication presentation only: AuthAdapter, validation policy, QR challenge/session authority and catalogue transport are byte-preserved. Development form previews validate input but issue no authentication requests; QR preview still renders an explicit non-scannable DEMO. No production session or backend contract is introduced.
+
 Frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **No production HTTP contract or live React authentication integration is verified.** Frontend methods below remain internal TypeScript boundaries; separate branch endpoint source is recorded explicitly rather than presented as integrated functionality.
 
 The merged checkout contains no backend implementation. Original ATLAS bootstrap observations are historical; origin/backend at 1f16fe8 now contains PostgreSQL/JPA/Flyway and security/auth source. See [branch status](../backend/README.md). Root documentation tooling adds no endpoint or production integration.

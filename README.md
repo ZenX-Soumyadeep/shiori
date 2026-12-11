@@ -23,7 +23,7 @@ The implemented frontend and future product capabilities are deliberately distin
 
 | Experience | Purpose | Current scope |
 |---|---|---|
-| **PRISM** | Optical glass member and administrator authentication | Frontend interfaces and validation; production authentication integration pending |
+| **PRISM V3 / SENTINEL** | Obsidian Matte member access and separate administrative authentication | Member integration pending; dedicated password/TOTP administrator realm verified in isolated PostgreSQL, production acceptance pending |
 | **Cinema DNA** | Four-act, preference-driven onboarding | Implemented frontend, optional live TMDB exploration and deterministic reveal; account persistence pending |
 | **AURA** | Cinematic application shell and personalized Home | Six top navigation destinations, Home, search, movie details and optical materials; five full modules remain boundaries |
 | **Cinema Arena** | Collective movie selection | Isolated landing demonstration and app entry point; production rooms, ballots and consensus are not implemented |
@@ -45,10 +45,10 @@ flowchart LR
 ```
 
 **Frontend:** React, TypeScript, Vite, Bun, React Router, Poppins and centralized CSS tokens.
-Three.js and React Three Fiber power the public hero; application optics use native CSS, SVG, Canvas and RAF.
+The public hero uses a perspective-curved Phantom grid and Nimbus Waterline shader; legacy Three.js/R3F visuals remain DEV-only. Application optics use native CSS, SVG, Canvas and RAF.
 
-**This checkout:** frontend implementation and a backend status guide; no local backend build.
-**Separate backend branch:** `origin/backend` at `1f16fe8` declares **Java 25 / Spring Boot 4.2.0**, PostgreSQL/JPA, Flyway and session-authentication source. Java/Spring badges refer to that branch, not a running service here.
+**This checkout:** frontend implementation and owner-merged backend source at integration commit 14435fd, with SENTINEL changes in the working tree. **Java 25 / Spring Boot 4.2.0**, PostgreSQL/JPA and Flyway are verified locally; administrative authentication passes isolated database/HTTP tests, not production acceptance.
+**Historical separate backend snapshot:** `origin/backend` at `1f16fe8` records earlier member session-authentication source; [backend documentation](backend/README.md) preserves branch evidence.
 
 **Production direction:** Spring Security and Neon PostgreSQL with pgvector, Flyway and Caffeine.
 The backend branch contains part of that direction; production connectivity and React integration remain unverified. Main's backend removal at `08a9949` has an unconfirmed rationale. See [branch status](backend/README.md).
@@ -60,7 +60,7 @@ See [current and target architecture](docs/ARCHITECTURE.md) and [API boundaries]
 | Location | Responsibility |
 |---|---|
 | [frontend/](frontend/README.md) | Landing, PRISM, Cinema DNA, AURA, catalogue adapter and automated tests |
-| [backend/](backend/README.md) | Documentation-only directory in this checkout; pinned source/progress on the separate backend branch |
+| [backend/](backend/README.md) | Owner-merged backend source; historical branch evidence and integration gaps |
 | [docs/](docs/README.md) | Product specifications, design system, decisions, setup and evidence |
 | [scripts/](scripts/check-docs.ts) | Dependency-free documentation link, source-inventory and SVG checks |
 
@@ -84,13 +84,15 @@ Never give that variable a `VITE_` prefix or commit its value.
 | Local development path | Experience |
 |---|---|
 | `/` | Public landing |
-| `/login`, `/register`, `/admin/login` | PRISM member/administrator interfaces |
+| `/login`, `/register`, `/admin/login` | PRISM member access and SENTINEL administrator credentials/MFA |
+| `/admin/control-room` | Minimal server-verified administrative boundary |
 | `/dev/onboarding` | Isolated Cinema DNA preview |
 | `/dev/app/home` | Isolated AURA preview |
 | `/dev/optics` | Optical material playground |
+| `/dev/eclipse` | Splash/gallery/dither and non-authenticating PRISM V3 previews |
 
 Development previews are excluded from production routing. Real `/onboarding` and `/app/*` access requires server-confirmed member state.
-Backend branch prerequisites/validation limits are [documented separately](backend/README.md); there is no backend build here and running the frontend does not connect real authentication.
+Backend prerequisites/validation limits are [documented separately](backend/README.md); running the frontend alone does not provide authentication. [SENTINEL](docs/SENTINEL.md) documents the real administrative integration and safe provisioning requirements. [ECLIPSE R02](docs/ECLIPSE-R02.md) records the supplied-source landing upgrade; [R01](docs/ECLIPSE.md) retains the matte-auth evidence. Browser acceptance remains explicitly unverified.
 
 ### Validate a change
 
@@ -115,7 +117,7 @@ Landing, PRISM, Cinema DNA and AURA frontend milestones are implemented, with ac
 The frontend owner reported checking AURA's visual direction; independent device, browser, security and production verification remain separate.
 Cinema DNA's outstanding browser acceptance has not been silently closed.
 
-Authentication, account persistence and production catalogue integration remain backend work.
+Member authentication, account preferences and production catalogue integration remain backend work. SENTINEL administrative authentication is implemented and isolated-test verified; deployment configuration, authorized migration/provisioning and browser acceptance remain pending.
 Full Discover, Cinema Arena, Social, Planner and Library features require their own approved milestones.
 Membership plans and production Arena ranking/acceptance/tie rules remain unresolved.
 

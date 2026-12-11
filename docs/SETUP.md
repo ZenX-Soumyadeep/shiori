@@ -1,5 +1,13 @@
 # Developer setup
 
+## SENTINEL safe setup
+
+SENTINEL is an explicitly authorized full-stack exception to older frontend-only notes below. Java25/Maven compile the current backend. The [SENTINEL guide](SENTINEL.md#safe-validation-and-evidence-limits) gives exact disposable-loopback PostgreSQL tests and [console provisioning procedure](SENTINEL.md#provisioning-lifecycle). No shared Neon execution is authorized. Ordinary existing Spring startup runs Flyway; do not start it against team data as a UI preview.
+
+Activate the `sentinel` profile with externally injected key/settings from the empty [backend example](../backend/.env.example). TOTP key is base64-encoded32 bytes and must remain durable/private. Secure cookies default true; HTTP-only development requires explicit loopback binding and false override. Vite proxies only `/api/admin` to127.0.0.1:8080. Member/TMDB configuration remains unchanged. Browser and production infrastructure acceptance are separate.
+
+ECLIPSE update: development-only `/dev/eclipse` previews splash variants, spiral/static fallback, isolated dither and non-authenticating PRISM V3 states. The existing catalogue configuration is reused. The integration checkout now contains owner-merged backend source; historical documentation-only snapshot notes below do not authorize backend changes or imply runtime integration.
+
 This guide owns repository-wide setup. [Frontend](../frontend/README.md) and [backend](../backend/README.md) guides own their runtime details. Commands use actual scripts/configuration, not an assumed monorepo build.
 
 ## Requirements

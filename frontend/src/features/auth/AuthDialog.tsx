@@ -2,7 +2,9 @@ import type { KeyboardEvent } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { AdminAuthForm, AuthForm } from "./AuthForm";
+import { AuthForm } from "./AuthForm";
+import SentinelAuth from "./sentinel/SentinelAuth";
+import type { AdminCategory } from "./sentinel/sentinel.service";
 import type { TransitionPhase } from "./AuthGlass";
 import { AuthGlass } from "./AuthGlass";
 import { QrSignIn, QrSignInPreview } from "./QrSignIn";
@@ -34,8 +36,8 @@ const COPY: Record<AuthView, { title: string; subtitle: string }> = {
     subtitle: "Continue on this browser with a secure sign-in request.",
   },
   admin: {
-    title: "Administrator access.",
-    subtitle: "Authorized SHIORI administrators only.",
+    title: "Control Room.",
+    subtitle: "Individual identity. Mandatory authenticator verification.",
   },
 };
 
@@ -48,7 +50,17 @@ function modalOrigin(state: unknown): boolean {
   );
 }
 
-export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
+export default function AuthDialog({
+  mode,
+  previewView,
+  onPreviewView,
+  onPreviewDismiss,
+}: {
+  mode: AuthFormMode | null;
+  previewView?: AuthView;
+  onPreviewView?: (view: AuthView) => void;
+  onPreviewDismiss?: () => void;
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -56,12 +68,20 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const restoreFrame = useRef(0);
+  const dismissTimer = useRef<number | undefined>(undefined);
+  const dismissing = useRef(false);
+  const [closing, setClosing] = useState(false);
+  const [adminCategory,setAdminCategory] = useState<AdminCategory>("SUPER_ADMIN");
 
   const titleId = useId();
   const descriptionId = useId();
 
   const [qrOpen, setQrOpen] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [previewFeedback, setPreviewFeedback] = useState<
+    "pending" | "long-error" | null
+  >(null);
   const [view, setView] = useState<AuthView>(mode ?? "signin");
   const displayed = useRef<AuthView>(mode ?? "signin");
   const [phase, setPhase] = useState<TransitionPhase>("idle");
@@ -75,10 +95,14 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
   });
 
   const requested: AuthView =
-    mode === "signin" && qrOpen ? "qr" : (mode ?? "signin");
+    import.meta.env.DEV && previewView
+      ? previewView
+      : mode === "signin" && qrOpen
+        ? "qr"
+        : (mode ?? "signin");
 
   const open = mode !== null;
-  const active = open && phase === "idle" && requested === view;
+  const active = open && !closing && phase === "idle" && requested === view;
   const isAdmin = view === "admin";
   const copy = COPY[view];
 
@@ -86,6 +110,15 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
     setQrOpen(false);
     setPreview(false);
   }, [mode]);
+
+  useEffect(() => {
+    dismissing.current = false;
+    setClosing(false);
+    setPreviewFeedback(null);
+    return () => {
+      window.clearTimeout(dismissTimer.current);
+    };
+  }, [location.key, open]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -116,7 +149,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
       displayed.current = requested;
       setView(requested);
       setPhase("enter");
-    }, 490);
+    }, 120);
 
     const finish = window.setTimeout(() => {
       setPhase("idle");
@@ -124,7 +157,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
       if (dialog.current?.open) {
         heading.current?.focus({ preventScroll: true });
       }
-    }, 1020);
+    }, 240);
 
     return () => {
       window.clearTimeout(swap);
@@ -135,6 +168,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element || !open) return;
+    cancelAnimationFrame(restoreFrame.current);
 
     const originalFocus =
       document.activeElement instanceof HTMLElement
@@ -150,13 +184,42 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
     if (!element.open) element.showModal();
     heading.current?.focus({ preventScroll: true });
 
+    // Mobile keyboards and pinch zoom can shrink the visual viewport without
+    // resizing the layout viewport used to centre a native dialog.
+    const viewport = window.visualViewport;
+    let viewportFrame = 0;
+    const measureViewport = () => {
+      viewportFrame = 0;
+      if (!viewport) return;
+      element.style.setProperty(
+        "--prism-viewport-height",
+        `${viewport.height}px`,
+      );
+      element.style.setProperty(
+        "--prism-keyboard-offset",
+        `${viewport.offsetTop + (viewport.height - window.innerHeight) / 2}px`,
+      );
+    };
+    const scheduleViewport = () => {
+      if (!viewportFrame)
+        viewportFrame = requestAnimationFrame(measureViewport);
+    };
+    measureViewport();
+    viewport?.addEventListener("resize", scheduleViewport);
+    viewport?.addEventListener("scroll", scheduleViewport);
+
     return () => {
+      cancelAnimationFrame(viewportFrame);
+      viewport?.removeEventListener("resize", scheduleViewport);
+      viewport?.removeEventListener("scroll", scheduleViewport);
+      element.style.removeProperty("--prism-viewport-height");
+      element.style.removeProperty("--prism-keyboard-offset");
       if (element.open) element.close();
 
       document.body.style.overflow = previousOverflow;
       document.documentElement.style.scrollbarGutter = previousGutter;
 
-      requestAnimationFrame(() => {
+      restoreFrame.current = requestAnimationFrame(() => {
         if (
           originalFocus?.isConnected &&
           originalFocus.getClientRects().length > 0 &&
@@ -174,7 +237,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
   }, [open]);
 
   useEffect(() => {
-    if (mode !== "signin") return;
+    if (mode !== "signin" || (import.meta.env.DEV && previewView)) return;
 
     const controller = new AbortController();
 
@@ -184,7 +247,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
     });
 
     return () => controller.abort();
-  }, [mode]);
+  }, [mode, previewView]);
 
   useEffect(() => {
     if (!mode) return;
@@ -198,6 +261,18 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
   }, [mode]);
 
   function dismiss() {
+    if (dismissing.current) return;
+    dismissing.current = true;
+    setClosing(true);
+    if (reduced) return finishDismiss();
+    dismissTimer.current = window.setTimeout(finishDismiss, 180);
+  }
+
+  function finishDismiss() {
+    if (import.meta.env.DEV && onPreviewDismiss) {
+      onPreviewDismiss();
+      return;
+    }
     if (modalOrigin(location.state)) {
       navigate(-1);
     } else {
@@ -222,7 +297,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
       event.currentTarget.querySelectorAll<HTMLElement>(
         "button:not(:disabled), input:not(:disabled), " +
           "select:not(:disabled), textarea:not(:disabled), " +
-          'a[href], [tabindex]:not([tabindex="-1"])',
+          'a[href], summary, [tabindex]:not([tabindex="-1"])',
       ),
     ).filter(
       (element) =>
@@ -260,6 +335,8 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
     onDraftChange: patchDraft,
     onForgot: () => switchRoute("/forgot-password"),
     onQr: () => setQrOpen(true),
+    preview: import.meta.env.DEV && Boolean(previewView),
+    previewFeedback,
   };
 
   return (
@@ -268,6 +345,8 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
       className="prism-dialog"
       data-view={view}
       data-admin={isAdmin}
+      data-sentinel-category={isAdmin?adminCategory:undefined}
+      data-closing={closing}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={(event) => {
@@ -286,11 +365,62 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
         <span aria-hidden="true">×</span>
       </button>
 
-      <AuthGlass view={view} phase={phase}>
+      <AuthGlass view={view} phase={phase} reduced={reduced}>
+        {import.meta.env.DEV && previewView && onPreviewView && (
+          <nav
+            className="prism-demo-controls"
+            aria-label="Development authentication states"
+          >
+            {(
+              ["signin", "signup", "qr", "forgot", "reset", "admin"] as const
+            ).map((next) => (
+              <button
+                key={next}
+                type="button"
+                className="prism-text-button"
+                aria-pressed={requested === next}
+                onClick={() => onPreviewView(next)}
+              >
+                {next}
+              </button>
+            ))}
+            <p className="prism-help">
+              Development presentation only. No preview session or
+              authentication adapter is created.
+            </p>
+            <button
+              type="button"
+              className="prism-text-button"
+              aria-pressed={previewFeedback === "pending"}
+              onClick={() =>
+                setPreviewFeedback((value) =>
+                  value === "pending" ? null : "pending",
+                )
+              }
+            >
+              Pending form
+            </button>
+            <button
+              type="button"
+              className="prism-text-button"
+              aria-pressed={previewFeedback === "long-error"}
+              onClick={() =>
+                setPreviewFeedback((value) =>
+                  value === "long-error" ? null : "long-error",
+                )
+              }
+            >
+              Long error message
+            </button>
+          </nav>
+        )}
         <header className="prism-head">
           <p className="prism-emblem">
             <span aria-hidden="true">栞</span>
-            SHIORI <span className="prism-edition">PRISM</span>
+            SHIORI{" "}
+            <span className="prism-edition">
+              {isAdmin ? "Restricted · SENTINEL" : "PRISM"}
+            </span>
           </p>
 
           <h1 ref={heading} id={titleId} tabIndex={-1}>
@@ -302,10 +432,13 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
 
         {view === "qr" ? (
           <>
-            {import.meta.env.DEV && preview ? (
+            {import.meta.env.DEV && (preview || previewView === "qr") ? (
               <QrSignInPreview
                 active={active}
-                onUsePassword={() => setQrOpen(false)}
+                onUsePassword={() => {
+                  setQrOpen(false);
+                  if (import.meta.env.DEV) onPreviewView?.("signin");
+                }}
               />
             ) : (
               <QrSignIn
@@ -328,10 +461,7 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
             )}
           </>
         ) : view === "admin" ? (
-          <AdminAuthForm
-            key={`admin:${location.search}`}
-            {...sharedFormProps}
-          />
+          <SentinelAuth key={`sentinel:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
         ) : (
           <AuthForm
             key={`${view}:${location.search}`}
@@ -364,6 +494,13 @@ export default function AuthDialog({ mode }: { mode: AuthFormMode | null }) {
                 ← Back to sign in
               </Link>
             )}
+          </nav>
+        )}
+        {isAdmin && (
+          <nav className="prism-mode-navigation" aria-label="Member access">
+            <Link to="/login" replace>
+              ← Return to member sign in
+            </Link>
           </nav>
         )}
       </AuthGlass>

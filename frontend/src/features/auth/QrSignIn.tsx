@@ -469,6 +469,7 @@ function QrView({
  */
 export function QrSignInPreview({ active, onUsePassword }: QrProps) {
   const [status, setStatus] = useState<QrStatus>("waiting");
+  const [feedback, setFeedback] = useState<"pending" | "error" | null>(null);
   const [deadline, setDeadline] = useState(() => Date.now() + 60_000);
   const [remaining, setRemaining] = useState(60);
 
@@ -491,6 +492,7 @@ export function QrSignInPreview({ active, onUsePassword }: QrProps) {
   }, [active, deadline, status]);
 
   function refresh() {
+    setFeedback(null);
     setDeadline(Date.now() + 60_000);
     setRemaining(60);
     setStatus("waiting");
@@ -502,14 +504,16 @@ export function QrSignInPreview({ active, onUsePassword }: QrProps) {
         challenge={null}
         status={status}
         remaining={remaining}
-        pending={false}
-        error={null}
+        pending={feedback === "pending"}
+        error={feedback === "error" ? "Preview error: code unavailable. Refresh to retry. No authentication request was sent." : null}
         demo
         onRefresh={refresh}
         onUsePassword={onUsePassword}
       />
 
       <div className="prism-demo-controls" aria-label="Preview QR states">
+        <button type="button" className="prism-text-button" aria-pressed={feedback === "pending"} onClick={() => setFeedback((value) => value === "pending" ? null : "pending")}>Pending</button>
+        <button type="button" className="prism-text-button" aria-pressed={feedback === "error"} onClick={() => setFeedback((value) => value === "error" ? null : "error")}>Error</button>
         {(["waiting", "scanned", "confirmed", "expired"] as const).map(
           (next) => (
             <button
@@ -518,6 +522,7 @@ export function QrSignInPreview({ active, onUsePassword }: QrProps) {
               className="prism-text-button"
               aria-pressed={status === next}
               onClick={() => {
+                setFeedback(null);
                 if (next === "waiting") refresh();
                 else setStatus(next);
               }}

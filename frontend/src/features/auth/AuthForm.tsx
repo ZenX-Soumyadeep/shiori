@@ -1,5 +1,6 @@
 import type { FocusEvent, FormEvent, InputHTMLAttributes } from "react";
 import { useId, useRef, useState } from "react";
+import { needsPhoneRegion } from "./auth.motion";
 
 import type { AuthNotice } from "./auth.hooks";
 import { useAuthAction, useDebouncedValue } from "./auth.hooks";
@@ -30,6 +31,8 @@ interface FormProps {
   onDraftChange: (patch: Partial<AuthDraft>) => void;
   onForgot: () => void;
   onQr: () => void;
+  preview?: boolean;
+  previewFeedback?: "pending" | "long-error" | null;
 }
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -114,16 +117,27 @@ export function AuthForm({
   onDraftChange,
   onForgot,
   onQr,
+  preview = false,
+  previewFeedback = null,
 }: FormProps) {
   const form = useRef<HTMLFormElement>(null);
   const touched = useRef(new Set<string>());
   const [errors, setErrors] = useState<FieldErrors>({});
   const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
   const action = useAuthAction(active);
+  const pending =
+    action.pending ||
+    (import.meta.env.DEV && preview && previewFeedback === "pending");
 
   const countryId = useId();
   const identifierHintId = useId();
   const termsErrorId = useId();
+  const countrySearchId = useId();
+  const [countrySearchOpen, setCountrySearchOpen] = useState(false);
+  const [countryQuery, setCountryQuery] = useState("");
+  const [regionOverride, setRegionOverride] = useState<{ phone: boolean; open: boolean } | null>(null);
+  const phoneIdentifier = needsPhoneRegion(draft.identifier);
+  const regionOpen = regionOverride?.phone === phoneIdentifier ? regionOverride.open : phoneIdentifier;
 
   const policy = getAuthAdapter()?.passwordPolicy ?? DEFAULT_PASSWORD_POLICY;
 
@@ -140,7 +154,7 @@ export function AuthForm({
   }
 
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
-    if (action.pending) return;
+    if (pending) return;
 
     const target = event.target;
 
@@ -195,7 +209,7 @@ export function AuthForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!active || action.pending) return;
+    if (!active || pending) return;
 
     const node = event.currentTarget;
     const data = new FormData(node);
@@ -213,6 +227,15 @@ export function AuthForm({
         node.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       });
 
+      return;
+    }
+
+    if (import.meta.env.DEV && preview) {
+      clearSecrets(node);
+      void action.run(
+        async () =>
+          "Preview only: validation passed. No authentication request was sent.",
+      );
       return;
     }
 
@@ -342,7 +365,7 @@ export function AuthForm({
         <button
           type="button"
           className="prism-submit"
-          disabled={!canContinue || action.pending}
+          disabled={!canContinue || pending}
           onClick={() => {
             void action.run(async (signal) => {
               const adapter = requireAuthAdapter();
@@ -359,7 +382,7 @@ export function AuthForm({
             });
           }}
         >
-          {action.pending ? "Verifying…" : "Continue verification"}
+          {pending ? "Verifying…" : "Continue verification"}
         </button>
 
         {!canContinue && (
@@ -372,7 +395,7 @@ export function AuthForm({
         <button
           type="button"
           className="prism-text-button"
-          disabled={action.pending}
+          disabled={pending}
           onClick={() => {
             setMfaChallenge(null);
             action.clearNotice();
@@ -381,7 +404,16 @@ export function AuthForm({
           Back to administrator sign-in
         </button>
 
-        <Notice notice={action.notice} />
+        <Notice
+          notice={
+            import.meta.env.DEV && preview && previewFeedback === "long-error"
+              ? {
+                  kind: "error",
+                  text: "Preview only: this deliberately long validation message checks wrapping and reachability at browser zoom and on small screens. No account request was sent. Please review your details and try again after checking your connection.",
+                }
+              : action.notice
+          }
+        />
       </section>
     );
   }
@@ -417,12 +449,54 @@ export function AuthForm({
           }
         }}
       >
-        {COUNTRY_OPTIONS.map((option) => (
+        {COUNTRY_OPTIONS.filter(
+          (option) =>
+            option.country === draft.country ||
+            !countrySearchOpen ||
+            option.label
+              .toLocaleLowerCase()
+              .includes(countryQuery.trim().toLocaleLowerCase()),
+        ).map((option) => (
           <option key={option.country} value={option.country}>
             {option.label}
           </option>
         ))}
       </select>
+      <button
+        type="button"
+        className="prism-text-button prism-country-toggle"
+        aria-expanded={countrySearchOpen}
+        aria-controls={countrySearchId}
+        onClick={() => setCountrySearchOpen((value) => !value)}
+      >
+        {countrySearchOpen ? "Close country search" : "Find a country"}
+      </button>
+      {countrySearchOpen && (
+        <div className="prism-country-filter" id={countrySearchId}>
+          <label htmlFor={`${countrySearchId}-input`}>
+            Filter country list
+          </label>
+          <input
+            id={`${countrySearchId}-input`}
+            className="prism-country-search"
+            type="search"
+            value={countryQuery}
+            autoComplete="off"
+            onChange={(event) => setCountryQuery(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              event.stopPropagation();
+              setCountrySearchOpen(false);
+              document.getElementById(countryId)?.focus();
+            }}
+          />
+          <p className="prism-help" role="status">
+            Matching countries appear in the country-code selector above. Your
+            current selection is retained.
+          </p>
+        </div>
+      )}
     </div>
   );
 
@@ -433,12 +507,12 @@ export function AuthForm({
         className="prism-form"
         noValidate
         aria-label={submitLabel}
-        aria-busy={action.pending}
+        aria-busy={pending}
         onSubmit={submit}
         onBlur={handleBlur}
         onInput={handleInput}
       >
-        <fieldset disabled={action.pending}>
+        <fieldset disabled={pending}>
           {mode === "signup" && (
             <Field
               label="Full name"
@@ -476,6 +550,7 @@ export function AuthForm({
                 }}
               />
 
+              <div className="prism-identifier-context">
               <p
                 id={identifierHintId}
                 className="prism-help prism-live-hint"
@@ -488,11 +563,37 @@ export function AuthForm({
                   : "Use your email or a verified phone number."}
               </p>
 
-              {countrySelector}
-
-              <p className="prism-help">
-                Country applies to numbers without an international + prefix.
-              </p>
+              <details
+                className="prism-phone-region"
+                open={regionOpen}
+                onToggle={(event) => {
+                  const open = event.currentTarget.open;
+                  if (open !== regionOpen) setRegionOverride({ phone: phoneIdentifier, open });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && event.currentTarget.open) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.currentTarget.open = false;
+                    setRegionOverride({ phone: phoneIdentifier, open: false });
+                    event.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
+              >
+                <summary>
+                  Phone region ·{" "}
+                  {
+                    COUNTRY_OPTIONS.find(
+                      (option) => option.country === draft.country,
+                    )?.label
+                  }
+                </summary>
+                {countrySelector}
+                <p className="prism-help">
+                  Applies to numbers without an international + prefix.
+                </p>
+              </details>
+              </div>
             </>
           )}
 
@@ -638,13 +739,22 @@ export function AuthForm({
           )}
 
           <button type="submit" className="prism-submit">
-            <span>{action.pending ? "Please wait…" : submitLabel}</span>
+            <span>{pending ? "Please wait…" : submitLabel}</span>
             <span aria-hidden="true">→</span>
           </button>
         </fieldset>
       </form>
 
-      <Notice notice={action.notice} />
+      <Notice
+        notice={
+          import.meta.env.DEV && preview && previewFeedback === "long-error"
+            ? {
+                kind: "error",
+                text: "Preview only: this deliberately long validation message checks wrapping and reachability at browser zoom and on small screens. No account request was sent. Please review your details and try again after checking your connection.",
+              }
+            : action.notice
+        }
+      />
 
       {mode === "signin" && (
         <>
@@ -653,9 +763,11 @@ export function AuthForm({
           <button
             type="button"
             className="prism-secondary"
-            disabled={action.pending}
+            disabled={pending}
             onClick={() => {
               void action.run(async (signal) => {
+                if (import.meta.env.DEV && preview)
+                  return "Preview only. Google sign-in was not started.";
                 await requireAuthAdapter().beginGoogle(signal);
 
                 const resumed = await resumeMemberSession(signal);

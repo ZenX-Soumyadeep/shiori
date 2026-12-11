@@ -6,7 +6,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 |---|---|
 | Frontend | Vite entry → Router → public landing/PRISM, Cinema DNA, or persistent AURA shell |
 | Data boundaries | Auth, preferences, catalogue and account adapters isolate rendering from server authority |
-| Backend | Current committed directory contains its guide only; Java/PostgreSQL/auth source is inspected on pinned origin/backend, with runtime/integration unverified |
+| Backend | Integration checkout 14435fd contains restored Java/PostgreSQL/auth source; earlier branch snapshots below remain historical, runtime/integration unverified |
 | Documentation | Product/design/contracts describe intent; Acceptance records evidence; this map owns paths |
 
 ## Root
@@ -60,6 +60,9 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | Path | Responsibility and architectural reason |
 |---|---|
 | [pages/public/LandingPage.tsx](../frontend/src/pages/public/LandingPage.tsx) | Composes intro, editorial navigation, 3D hero and landing sections/footer |
+| [pages/public/PublicShell.tsx](../frontend/src/pages/public/PublicShell.tsx) | Lazy public route boundary; keeps landing mounted between auth modes without loading its graphics in AURA |
+| [pages/public/EclipsePreview.tsx](../frontend/src/pages/public/EclipsePreview.tsx) | DEV-only Phantom/source-material comparison, recoverable legacy visuals, splash/dither and non-authenticating PRISM previews |
+| [pages/public/PhantomReference.tsx](../frontend/src/pages/public/PhantomReference.tsx) | DEV-only supplied Phantom baseline in a separate iframe document; real catalogue data replaces sample content, cleanup hardened |
 | [pages/onboarding/OnboardingPage.tsx](../frontend/src/pages/onboarding/OnboardingPage.tsx) | Four-act orchestration, retained draft navigation, fresh session access and honest completion; no obsolete home placeholder |
 | [layouts/AppShell.tsx](../frontend/src/layouts/AppShell.tsx) | Remains mounted across modules; member gating, scoped account/preferences, top header, credits and lazy overlays |
 | [pages/app/HomePage.tsx](../frontend/src/pages/app/HomePage.tsx) | Composes spotlight, deterministic DNA discovery, shelves and honest Arena/Planner widgets |
@@ -98,6 +101,22 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | Path | Responsibility and architectural reason |
 |---|---|
 | [features/landing/IntroLoader.tsx](../frontend/src/features/landing/IntroLoader.tsx) | Session-based 2.8-second panel entrance with motion/focus cancellation and cleanup |
+| [phantom/PhantomGallery.tsx](../frontend/src/features/landing/phantom/PhantomGallery.tsx) | Primary public hero: real catalogue artwork, loading/error geometry, accessible focus view and suspension boundary |
+| [phantom/phantomEngine.ts](../frontend/src/features/landing/phantom/phantomEngine.ts) | Supplied-reference DOM engine adapted to keyed viewport pooling, one RAF, native pan-y, hold/drag/throw, scoped focus/typewriter and complete cleanup |
+| [phantom/phantomCaption.ts](../frontend/src/features/landing/phantom/phantomCaption.ts) | Focus-only full-text measurement, line-size animation, explicit metadata expansion and owned cleanup; no gallery physics |
+| [phantom/phantomPhysics.ts](../frontend/src/features/landing/phantom/phantomPhysics.ts) | Original arc/constants, time-normalized easing, finite inertia, pinned zoom and identity-preserving rebasing |
+| [phantom/phantomArtwork.ts](../frontend/src/features/landing/phantom/phantomArtwork.ts) | Deduplicated real movie metadata and supported w780 landscape artwork mapping, with no fictional dataset |
+| [phantom/PhantomGallery.styles.css](../frontend/src/features/landing/phantom/PhantomGallery.styles.css) | Scoped reference composition, spotlight/vignette, empty caption reserve, focus perspective and accessible responsive alternatives |
+| [waterline/LiquidNavbar.tsx](../frontend/src/features/landing/waterline/LiquidNavbar.tsx) | Public-only Nimbus adaptation: controlled semantic links, instance-safe refraction, viewport/motion/auth lifecycle and CSS fallback |
+| [waterline/waterlinePhysics.ts](../frontend/src/features/landing/waterline/waterlinePhysics.ts) | Supplied leading/trailing springs, delayed body, deformation, bounded droplets and ripples |
+| [waterline/waterlineShader.ts](../frontend/src/features/landing/waterline/waterlineShader.ts) | Original SDF/smooth-min/waves/Fresnel/caustics shader with neutral/amber color adaptation and DEV-only original material |
+| [waterline/waterlineGL.ts](../frontend/src/features/landing/waterline/waterlineGL.ts) | Owned GPU allocation, compile/link failure cleanup, reused uniform arrays and runtime fallback signal |
+| [waterline/useLandingSections.ts](../frontend/src/features/landing/waterline/useLandingSections.ts) | Coalesced actual-section geometry tracking; no separate competing click-selection state |
+| [waterline/waterline.css](../frontend/src/features/landing/waterline/waterline.css) | Public liquid material, native-link focus and frosted/stretching-indicator fallback; no AURA styles |
+| [features/landing/SpiralGallery.tsx](../frontend/src/features/landing/SpiralGallery.tsx) | Catalogue-backed decorative hero, bounded static fallback, viewport/motion/error eligibility and lazy single canvas |
+| [features/landing/SpiralCanvas.tsx](../frontend/src/features/landing/SpiralCanvas.tsx) | Demand-rendered R3F helix, shared geometry/materials, bounded poster textures and GPU/image cleanup |
+| [features/landing/eclipse.model.ts](../frontend/src/features/landing/eclipse.model.ts) | Deduplicated poster cap, continuous bounded helical poses, native-scroll progress and deterministic dither cells |
+| [features/landing/EclipseDither.tsx](../frontend/src/features/landing/EclipseDither.tsx) | DEV experiment: one viewport-triggered amber CSS dissolve with reduced-motion static treatment |
 | [features/landing/LandingNavbar.tsx](../frontend/src/features/landing/LandingNavbar.tsx) | Editorial public navigation, authentication entry points and mobile disclosure |
 | [features/landing/LandingSections.tsx](../frontend/src/features/landing/LandingSections.tsx) | Landing story/feature/workflow/FAQ content and footer; distinct from authenticated modules |
 | [features/landing/HeroScene.tsx](../frontend/src/features/landing/HeroScene.tsx) | Visibility/GPU/error boundary coordinating lazy canvas, pointer input and fallback |
@@ -118,7 +137,8 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | Path | Responsibility and architectural reason |
 |---|---|
 | [features/auth/AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) | URL-mode dialog, transition orchestration, focus/lifecycle and QR view coordination |
-| [features/auth/AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx) | Clipped optical geometry, fragments, pointer tilt and layered PRISM shell; reference rights pending |
+| [features/auth/AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx) | Natural-content matte shell, bounded outer-size animation and inert outgoing content; former optics retired |
+| [features/auth/auth.motion.ts](../frontend/src/features/auth/auth.motion.ts) | Coalesced natural-height animation owner/cleanup and numeric phone-context detection; no validation or service authority |
 | [features/auth/AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) | Member forms and exported AdminAuthForm; shared controls retain separate admin service methods |
 | [features/auth/QrSignIn.tsx](../frontend/src/features/auth/QrSignIn.tsx) | Server-driven challenge/status/countdown UI plus explicitly isolated DEV visual preview |
 | [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | AuthAdapter, member/admin session, identifier, reset/MFA and QR internal contracts |
@@ -190,7 +210,8 @@ All paths are under `frontend/src/styles/`. These are active imports/feature sty
 | [intro-loader.css](../frontend/src/styles/intro-loader.css) | Panel-grid entrance and reduced-motion alternative |
 | [hero-scene.css](../frontend/src/styles/hero-scene.css) | Canvas/fallback layering, pointer glyph field and readable hero overlays |
 | [pane-button.css](../frontend/src/styles/pane-button.css) | Amber/platinum tile expansion, focus and reduced motion |
-| [auth.css](../frontend/src/styles/auth.css) | PRISM optics, convergence, controls, validation, QR and admin accent |
+| [auth.css](../frontend/src/styles/auth.css) | Scoped PRISM V3 matte dialog, natural overflow, native selects, validation, QR and restricted cyan accent |
+| [eclipse.css](../frontend/src/styles/eclipse.css) | Landing helix/static composition, restrained parallax, DEV dissolve and preview surfaces |
 | [onboarding.css](../frontend/src/styles/onboarding.css) | Four-act full-screen scenes, cards, navigation, DNA visualization and fallback layouts |
 | [optical-glass.css](../frontend/src/styles/optical-glass.css) | Shared AURA materials, specular surfaces and CSS/forced-color fallbacks |
 | [liquid-glass-navigation.css](../frontend/src/styles/liquid-glass-navigation.css) | Top bar layers, exact lens clipping, amber accent and accessible focus |
@@ -217,8 +238,16 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | [tests/aura.catalogue.test.ts](../frontend/tests/aura.catalogue.test.ts) | Discovery filters, metadata/provider/video mapping and upstream response cleanup |
 | [tests/aura.services.test.ts](../frontend/tests/aura.services.test.ts) | Account identity, personal-action ordering, logout and mismatch invalidation fixtures |
 | [tests/aura.markup.test.tsx](../frontend/tests/aura.markup.test.tsx) | Blind Mode privacy, link/current-page semantics and honest Home boundaries |
+| [tests/eclipse.test.tsx](../frontend/tests/eclipse.test.tsx) | Bounded continuous helix/dither, catalogue deduplication and retained auth validation/static semantics |
+| [tests/eclipse.lifecycle.test.ts](../frontend/tests/eclipse.lifecycle.test.ts) | Current-source hook/handler harness for stable glass observation, auth-preview reopen, QR fallback and transition cancellation; not browser acceptance |
+| [tests/phantom-waterline.test.tsx](../frontend/tests/phantom-waterline.test.tsx) | Reference constants, arc/pool/zoom/rebase/inertia, real artwork mapping, spring/drop/ripple/section math and static semantic links |
+| [tests/phantom.lifecycle.test.ts](../frontend/tests/phantom.lifecycle.test.ts) | Actual controller with DOM/clock doubles: focus identity, gestures/cancel/hold/touch, finite RAF, failures, suspension and cleanup |
+| [tests/r03-layout-motion.test.tsx](../frontend/tests/r03-layout-motion.test.tsx) | Auth disclosure/size/runtime-motion-hook and caption measured overflow/line-expansion/reduced-motion/cleanup regressions; not rendered layout |
+| [tests/waterline.gl.test.ts](../frontend/tests/waterline.gl.test.ts) | Allocation/compile/link/context-failure contracts and idempotent disposal using a GL double; not real shader compilation |
+| [tests/waterline.lifecycle.test.ts](../frontend/tests/waterline.lifecycle.test.ts) | Current-source hook harness for viewport/document/auth visibility, dynamic reduced motion, coalesced resize, StrictMode replay and context-loss fallback |
 | `public/artwork/` references | Four images remain named in committed heroArtwork.ts but are absent from HEAD; ignored local copies are not reproducible assets. Amber/background/poster-placeholder fallback source is committed; artwork rights remain unresolved. |
 | [public/credits/](../frontend/public/credits) | Official unmodified TMDB logo used by onboarding and shell Credits |
+| [reference-components.txt](../frontend/public/credits/reference-components.txt) | Build-shipped Phantom/Waterline attribution and MIT permission notice; not a project-wide licence |
 | [src/assets/](../frontend/src/assets) | Intentionally empty tracked placeholder for future source-bundled assets; not a removal candidate |
 
 `frontend/src/components/.gitkeep` is also retained as a harmless tracked scaffold marker. Individual binary assets, installed fonts, dependency files and generated distribution output are not inventoried.
@@ -227,8 +256,73 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 
 ## Backend
 
+### SENTINEL
+
+Approved SENTINEL adds a dedicated administrative realm; the original member source below remains unchanged. [Operating/security guide](SENTINEL.md) owns contracts, provisioning and isolated evidence.
+
 <details>
-<summary>Current documentation-only directory and separate backend branch</summary>
+<summary>Dedicated identity, MFA, session, frontend and tests</summary>
+
+| Path | Responsibility |
+|---|---|
+| [SentinelIdentity.java](../backend/src/main/java/com/shiori/sentinel/SentinelIdentity.java) | SecureRandom composed IDs/tokens and exact format; category/status enums |
+| [SentinelCrypto.java](../backend/src/main/java/com/shiori/sentinel/SentinelCrypto.java) | RFC6238/JCA verification, Base32, hash and account/version-bound AES-GCM |
+| [SentinelStore.java](../backend/src/main/java/com/shiori/sentinel/SentinelStore.java) | JDBC account/locking/transaction, bounded rate and non-secret audit primitives |
+| [SentinelService.java](../backend/src/main/java/com/shiori/sentinel/SentinelService.java) | Real provisioning/enrollment/credential/MFA/recovery/session/revocation invariants |
+| [SentinelSession.java](../backend/src/main/java/com/shiori/sentinel/SentinelSession.java) | Request-only server principal and secret-free response view |
+| [SentinelProblem.java](../backend/src/main/java/com/shiori/sentinel/SentinelProblem.java) | Explicit generic public administrative failures |
+| [SentinelConfiguration.java](../backend/src/main/java/com/shiori/sentinel/SentinelConfiguration.java) | Ordered default-deny admin SecurityFilterChain, CSRF, key/service wiring |
+| [SentinelSessionFilter.java](../backend/src/main/java/com/shiori/sentinel/SentinelSessionFilter.java) | Dedicated cookie lookup, current DB role/MFA/version/expiry and no-store response |
+| [SentinelController.java](../backend/src/main/java/com/shiori/sentinel/SentinelController.java) | Validated JSON API, cookie/CSRF/session rotation and method role checks |
+| [SentinelProvisioning.java](../backend/src/main/java/com/shiori/sentinel/SentinelProvisioning.java) | Explicit console bootstrap/offline recovery; no startup bean/HTTP endpoint/Flyway execution |
+| [V2__SentinelRealm.sql](../backend/src/main/resources/db/migration/V2__SentinelRealm.sql) | Additive dedicated schema, case-sensitive uniqueness, status/FK/index constraints; no member promotion |
+| [application-sentinel.properties](../backend/src/main/resources/application-sentinel.properties) | Opt-in secret placeholders, cookie/session/logging settings |
+| [backend environment example](../backend/.env.example) | Empty configuration names only; no automatic dotenv loading |
+| [backend notices](../backend/THIRD_PARTY_NOTICES.md) | Justified ZXing Core Apache-2.0 provenance; no project-wide licence selection |
+| [zxing-core-LICENSE.txt](../backend/src/main/resources/META-INF/licenses/zxing-core-LICENSE.txt) | Exact upstream Apache-2.0 text included as an application resource for redistribution |
+| [SentinelPrimitivesTest.java](../backend/src/test/java/com/shiori/sentinel/SentinelPrimitivesTest.java) | IDs, RFC vectors, AEAD, password-byte policy and console safety |
+| [SentinelPostgresTest.java](../backend/src/test/java/com/shiori/sentinel/SentinelPostgresTest.java) | Explicit disposable-loopback migration/concurrency/role/session/CSRF/HTTP integration; never shared DB |
+| [sentinel.service.ts](../frontend/src/features/auth/sentinel/sentinel.service.ts) | Real same-origin administrative adapter, transport cancellation/schema checks; separate from member adapter |
+| [SentinelAuth.tsx](../frontend/src/features/auth/sentinel/SentinelAuth.tsx) | Category/ID/password/MFA/enrollment/recovery UI, bound cancellation, no fake session |
+| [ControlRoom.tsx](../frontend/src/features/auth/sentinel/ControlRoom.tsx) | Minimal server-verified role destination, revalidation/logout/provisioning and identity-scoped secrets |
+| [sentinel.transport.test.tsx](../frontend/tests/sentinel.transport.test.tsx) | Exact body/CSRF/session/role parsing, failure/cancellation and unprivileged markup fixtures |
+| [sentinel.lifecycle.test.ts](../frontend/tests/sentinel.lifecycle.test.ts) | Actual component hooks/handlers for stage, reduced motion, stale MFA and cross-identity state cleanup |
+| [sentinel.http-probe.ts](../frontend/tests/sentinel.http-probe.ts) | Java-test-invoked real frontend adapter/HTTP/PostgreSQL flow; explicit disposable fixture guard, not an app module |
+| [docs/SENTINEL.md](SENTINEL.md) | Threat model, real contracts, secure operator procedures, evidence and deployment/browser limits |
+
+</details>
+
+<details>
+<summary>Current integration checkout inventory (14435fd)</summary>
+
+The owner merged backend source before ECLIPSE. These local paths are present in this checkout; ECLIPSE does not modify or run them. Java 25 / Boot 4.2.0 match the local POM. The following historical subsection records the earlier documentation-only snapshot and its pinned evidence, not the present directory state.
+
+| Local path | Responsibility |
+|---|---|
+| [pom.xml](../backend/pom.xml) | Maven dependency/build declarations |
+| [ShioriApplication.java](../backend/src/main/java/com/shiori/ShioriApplication.java) | Spring Boot application entry |
+| [AuthController.java](../backend/src/main/java/com/shiori/auth/AuthController.java) | CSRF, registration, login and current-session controller source |
+| [SecurityConfig.java](../backend/src/main/java/com/shiori/security/SecurityConfig.java) | Security/session/password-encoder configuration |
+| [ShioriUserDetailsService.java](../backend/src/main/java/com/shiori/security/ShioriUserDetailsService.java) | Username/email account lookup for Spring Security |
+| [User.java](../backend/src/main/java/com/shiori/user/User.java) | JPA identity/account entity |
+| [UserRepository.java](../backend/src/main/java/com/shiori/user/UserRepository.java) | JPA user persistence and account lookup |
+| [UserService.java](../backend/src/main/java/com/shiori/user/UserService.java) | Registration service boundary |
+| [RegistrationRequest.java](../backend/src/main/java/com/shiori/user/RegistrationRequest.java) | Validated registration input |
+| [LoginRequest.java](../backend/src/main/java/com/shiori/user/LoginRequest.java) | Validated credential input |
+| [LoginResponse.java](../backend/src/main/java/com/shiori/user/LoginResponse.java) | Session-login response shape |
+| [UserResponse.java](../backend/src/main/java/com/shiori/user/UserResponse.java) | Public user response mapping |
+| [Role.java](../backend/src/main/java/com/shiori/user/Role.java) / [AccountStatus.java](../backend/src/main/java/com/shiori/user/AccountStatus.java) | Server-owned role/account-state enums |
+| [UserAlreadyExistsException.java](../backend/src/main/java/com/shiori/user/UserAlreadyExistsException.java) | Registration conflict signal |
+| [ErrorResponse.java](../backend/src/main/java/com/shiori/error/ErrorResponse.java) / [GlobalExceptionHandler.java](../backend/src/main/java/com/shiori/error/GlobalExceptionHandler.java) | Shared API error shape/handling |
+| [application.properties](../backend/src/main/resources/application.properties) | Backend runtime configuration; values intentionally not reproduced |
+| [V1__CreateUsers.sql](../backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Initial users migration; execution not verified here |
+
+Source presence does not establish frontend adapter integration, database connectivity or production security. Backend implementation remains outside ECLIPSE.
+
+</details>
+
+<details>
+<summary>Historical documentation-only snapshot and separate backend branch</summary>
 
 The committed frontend snapshot `bf3dee2` contains [backend/README.md](../backend/README.md) only. Implementation was removed on the main line at `08a9949`; the reason is not confirmed. Do not restore code from the original ATLAS map. Ignored/generated/local leftovers are not committed implementation.
 
@@ -268,6 +362,9 @@ No wrapper or backend test source was found in that tree. Runtime, security, dat
 | [docs/DECISIONS.md](DECISIONS.md) | Approved/proposed/pending decisions without invented policy |
 | [docs/ACCEPTANCE.md](ACCEPTANCE.md) | Actual checks, reported acceptance and verification gaps |
 | [docs/AURA-V3.md](AURA-V3.md) | Scoped AURA implementation handover and reference provenance |
+| [docs/ECLIPSE.md](ECLIPSE.md) | ECLIPSE source changes, references, measured bundles, DEV preview and deferred browser acceptance |
+| [docs/ECLIPSE-R02.md](ECLIPSE-R02.md) | Reference acquisition/licensing, Phantom × Waterline adaptations, scoped regression evidence and unverified comparison/device behavior |
+| [docs/ECLIPSE-R03.md](ECLIPSE-R03.md) | Focused PRISM sizing/motion and PHANTOM caption causes/corrections, validation, performance and browser reproduction protocol |
 | [docs/ATLAS.md](ATLAS.md) | ATLAS findings/cleanup ledger, evidence and manual Git handover |
 | [docs/PROJECT_SCOPE.md](PROJECT_SCOPE.md) | Preserved historical academic baseline, including unresolved MySQL requirement |
 | [docs/assets/](assets) | Original local banner and individually wrapping technology SVG badges; no third-party artwork |

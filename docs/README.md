@@ -22,6 +22,14 @@ Start with [the product](PRODUCT.md), follow [Setup](SETUP.md), then use the [re
 
 ## Milestone handovers and historical context
 
+[SENTINEL](SENTINEL.md) owns the implemented dedicated admin realm, real HTTP contracts, MFA/provisioning/recovery, threat model and isolated-versus-production evidence.
+
+[ECLIPSE Revision 03](ECLIPSE-R03.md) records focused auth spacing/motion and caption corrections, source/test evidence and unavailable browser acceptance.
+
+[ECLIPSE Revision 02](ECLIPSE-R02.md) records supplied Phantom/Waterline source, MIT notices, engineering adaptations, preservation checks and outstanding rendered comparison/device evidence.
+
+[ECLIPSE](ECLIPSE.md) records the darker splash, scroll-driven gallery, isolated dissolve experiment and PRISM V3 matte refactor, with source/test evidence separated from unavailable browser acceptance.
+
 [AURA V3](AURA-V3.md) records its original implementation evidence. [ATLAS handover](ATLAS.md) records repository inspection, cleanup, validation and owner-only Git grouping. [Project Scope](PROJECT_SCOPE.md) retains the academic baseline; its MySQL requirement is historical, not verified production integration.
 
 Evidence vocabulary is defined in [Acceptance](ACCEPTANCE.md#status-vocabulary): source-confirmed, approved specification, reported acceptance, proposed and UNVERIFIED are different states. A passing build never closes an unrelated visual or backend requirement.

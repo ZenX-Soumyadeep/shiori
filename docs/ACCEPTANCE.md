@@ -1,6 +1,69 @@
 # Acceptance and evidence
 
+## PROJECT SENTINEL
+
+Evidence collected 2026-12-11 IST. [SENTINEL operating/security handover](SENTINEL.md) owns the exact contracts, source inventory, configuration/provisioning/recovery procedures and threat model. This is an approved full-stack security milestone, not reopening landing/ECLIPSE visual design.
+
+| Check | Actual evidence / limitation |
+|---|---|
+| Frontend | JavaScript source restored after a caught formatter-output incident; typecheck, 225 tests / 7,373 assertions / zero failures, and production build PASS. Includes existing 207 tests unchanged plus dedicated transport/current-component security fixtures. |
+| Backend | Java25 / Boot4.2 / Security7.2; clean compile PASS. Complete explicitly isolated suite: 29 tests, zero failures/errors/skips, including RFC vectors, AES-GCM, IDs/collisions, PostgreSQL races, role/CSRF/idle/absolute/session/recovery/final-admin and independent password/MFA-recency guards. |
+| Actual integration | Real TypeScript adapter → actual Spring HTTP server → disposable PostgreSQL enrollment/password/MFA/session/logout PASS. Positive MockMvc XOR-CSRF/cookie rotation and member-realm denial PASS. No fake production adapter/session. |
+| Persistence/migration | PostgreSQL18.7 disposable loopback only: V1+V2 apply/validate and C-collation case/unique/constraint checks PASS. Historical V1 unchanged. No shared Neon/private record access, migration or account provisioning. Generated fixture identities are test-only. |
+| QR/password cost | Local QR matrix decodes to the standard authenticator URI. Final configured cost12 probe: enrollment301.2ms/login235.8ms means over3samples, including local DB/QR. Production sizing/real authenticator scan unverified. |
+| Independent review | Passive polling previously refreshed idle; cross-identity UI retained secrets. Both corrected/re-probed with regressions. No remaining concrete hole found in the focused review; not a comprehensive production security clearance. |
+| Preservation | Final 159-path non-secret baseline has no missing files; existing modifications limited to five authorized frontend integration/style/config files, frontend README, backend POM and backend README. Member source/security/V1, PHANTOM/Waterline/AURA/DNA and dependencies/locks otherwise match. |
+| Browser / production | UNVERIFIED: Interceptor preflight exits2, executable absent. No rendered screenshot/scroll/keyboard/autofill/mobile/engine evidence or production TLS/proxy/key-custody/audit-policy acceptance. |
+| Documentation / cleanup | docs:check PASS: 33 documents / 521 links / 161 sources / 8 SVGs. docs:test PASS: 9 tests / 17 assertions; git diff --check PASS. Validator unchanged; backend example placeholder-only; production preview isolation probe PASS. Final clean compile copies the upstream ZXing Apache-2.0 text into application resources. Disposable test container stopped and removal verified; branch/HEAD/index unchanged. No Git write/deployment. |
+
+Source and isolated functional authentication are implemented. Shared deployment configuration, migration/provisioning approval, staff identity review and final visual acceptance remain separate; no production-ready claim.
+
+## ECLIPSE Revision 03: PRISM motion and PHANTOM captions
+
+Evidence collected 2026-12-11 IST; [focused report](ECLIPSE-R03.md) owns root causes, motion, changed files, performance and reproduction protocol. Both annotated owner screenshots were found as PNG equivalents and viewed; no new browser screenshot is claimed.
+
+| Check | Evidence / limitation |
+|---|---|
+| Source corrections | Compact matte forms, progressive email/phone region disclosure, one existing dialog scroll owner, bounded size motion and wrapped non-scrolling caption previews with measured Read more. Validation/session/QR boundaries unchanged. |
+| Automated | TypeScript/build PASS; 207 frontend tests / 7,303 assertions / zero failures across 18 files. Resize/disclosure/runtime-motion-hook, long metadata and early Read more preserving tilt regressions pass. Geometry doubles do not prove browser dimensions. |
+| Independent review | Early expansion cancelled focus readiness; dedicated typing timers and replay/regression now pass. Wrapped-title access uses actual width/height. No remaining concrete source defect found in focused review. |
+| Preservation | 177-path non-secret baseline: 7 existing source files and 2 tests changed, no missing files; Waterline/gallery physics, auth contracts/validation/QR, AURA/DNA/backend/dependencies unchanged. No Git writes. |
+| Browser / final visual acceptance | UNVERIFIED at all six sizes. Interceptor missing; permitted CUA fallback reports browser host unavailable. No fresh scroll measurements, before/after captures, native-keyboard/select/zoom or frame-time proof. Owner final visual acceptance pending. |
+| Documentation | docs:check PASS: 31 docs / 470 links / 142 sources / 8 SVGs. docs:test PASS: 9 tests / 17 assertions; git diff --check PASS. Validator unchanged. |
+
+This supersedes only R01/R02 auth sizing/motion and focused-caption presentation. Historical evidence and backend/licensing/device gaps remain separate.
+
+## ECLIPSE Revision 02: PHANTOM × WATERLINE
+
+The owner-supplied Phantom ZIP/source and subsequently pasted full Waterline source were read before adaptation. Both exact component listings identify MIT; attribution/permission notices ship with the build. The new public gallery/navigation replace R01's provisional spiral/plain section links, while earlier auth/onboarding/application evidence remains historical and preserved.
+
+| Check | Evidence / limitation |
+|---|---|
+| Source/physics | Supplied desktop constants, Phantom arc/focus/typewriter and Waterline SDF/springs/optics adopted; responsive/pooling/time/lifecycle/semantic adaptations are recorded in [R02](ECLIPSE-R02.md). |
+| Automated | Fresh frontend typecheck/tests/build pass; 200 tests / 7,237 assertions / zero failures. New DOM/clock/GL/hook fixtures do not establish browser behavior. |
+| Documentation / build isolation | Root docs:check passes 30 docs / 447 links / 139 sources / 8 SVGs; docs:test passes 9 tests / 17 assertions. DEV baseline/legacy graphics/proxy/credential-name/audio sentinels absent from compiled JS; attribution notice ships. |
+| Review corrections | Keyed cell ownership plus keyboard stabilization prevent focused-label recycling; focus perspective is scoped to the gallery. Runtime suspension/cleanup and StrictMode/context-loss fixtures pass. |
+| Preservation | 176-path pre-revision fingerprint comparison reports no missing files or protected changes. Auth/DNA/AURA/backend/dependencies match; no Git write, deployment or SENTINEL implementation. |
+| Browser / exact fidelity | UNVERIFIED: missing Interceptor, no screenshots, frame-timing captures, browser-engine or requested six-size acceptance. CSS detection is not refraction proof. |
+| Publication | MIT-listed source notices retained; TMDB/artwork rights, older reference provenance and production integration remain separate obligations. No production-readiness claim. |
+
 Evidence snapshot: 2026-12-08. This document separates implementation facts, approved intent, reported acceptance and unverified behavior. It does not repeat the earlier 81-requirement audit.
+
+## ECLIPSE scoped evidence (2026-12-10)
+
+The owner-approved PRISM V3 matte refactor supersedes V2 decorative optics; earlier acceptance/discrepancies below remain historical. Current source has darker splash panels, primary lazy helical gallery/static fallbacks, retained glass alternative, DEV-only dither and content-driven matte auth. See [ECLIPSE](ECLIPSE.md) for reference inspection, measured bundles and limitations.
+
+| Evidence | Status / scope |
+|---|---|
+| TypeScript / tests / build | PASS: fresh `bun run typecheck`, `bun run test` (172 tests, 6,062 assertions, zero failures), `bun run build` |
+| Existing catalogue transport | PASS: development popular catalogue returns HTTP 200, 20 results and poster paths. No browser or artwork-rights claim. |
+| Regression/source checks | Independent review found and corrected glass observer mount, DEV auth reopen/password fallback and canvas-readiness issues. Current-source handler tests cover glass mount, reopening, QR fallback and interrupted transitions; no browser pass inferred. |
+| Backend / contracts / dependencies | Preserved: integration checkout contains owner-merged backend source; no backend implementation, auth service/types/validation, production QR authority, catalogue transport or dependency changes. |
+| Production isolation / performance | DEV laboratory/route/dither controls and proxy/credential variable names absent from compiled JS. Entry chunk 610.15 → 265.31 kB; all-JS totals 1,634.68 → 1,639.42 kB raw. AURA static import closure excludes landing/Three/R3F. Existing large graphics chunk warning remains; GPU/device timing unverified. |
+| Browser acceptance | DEFERRED-VERIFY: Interceptor executable absent, preflight exit 2. No captures at requested six sizes; visual quality, focus/zoom/keyboard/virtual-keyboard/dropdown/QR-motion/GPU acceptance remains unverified. |
+| Licensing / real authentication | Pending independently of source checks; no production session or new licence clearance claimed. |
+
+No commits, deployment, backend restoration or database operation was performed. Documentation checks pass: 29 documents, 411 local links, 123 important-source entries and 8 SVGs; validator tests pass 9 tests/17 assertions. These counts describe this final documentation inventory, not historical snapshots below.
 
 ## Status vocabulary
 

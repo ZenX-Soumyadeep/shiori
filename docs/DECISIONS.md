@@ -1,5 +1,35 @@
 # Decisions
 
+## SENTINEL: approved administrative realm
+
+The supplied SENTINEL specification explicitly authorizes relevant backend/security/migration source, superseding earlier frontend-only/SENTINEL-deferred boundaries for this milestone. Shared Neon access, shared account provisioning, deployment and Git writes remain prohibited. Preserve ordinary member identity/contracts and all approved product surfaces.
+
+Use dedicated JDBC tables/explicit row locks with existing dependencies, request-only Spring admin authority and a separate hash-backed cookie, not client tokens/roles or legacy ADMIN elevation. Keep category immutable through this API; provision reviewed identities explicitly. Bootstrap/offline recovery are separate opt-in console programs requiring database-operator authority, never startup/public endpoints. Only one small dependency, ZXing Core3.5.4 Apache-2.0, is justified for local enrollment QR. No new frontend library.
+
+Isolated PostgreSQL18 validates additive migration and races; no shared data was inspected. Passive polls and failed reauthentication do not extend idle; identity replacement clears client secrets/actions. [SENTINEL](SENTINEL.md) owns threat/contract/operator detail and distinguishes isolated real integration from pending browser, deployment, key-custody and audit-policy review.
+
+## ECLIPSE R03: approved focused correction
+
+The R03 specification and two viewed annotated screenshots establish the correction target. Retain Obsidian Matte with restrained CSS/WAAPI motion; natural child sizing and one dialog scroll owner take precedence over hiding scrollbars. Keep native country selection and progressive phone context. Preserve validation, session and administrative-email boundaries; SENTINEL remains separate.
+
+PHANTOM keeps supplied physics and focus motion. Captions gain wrapping, full-text measurements, line expansion and Read more; expanded constrained content may use one bounded scroll owner. Dedicated typing timers cannot cancel focus readiness. No dependency or new reference-source import. [R03](ECLIPSE-R03.md) records independent review corrections and unavailable browser evidence.
+
+## ECLIPSE R02: supplied-source fidelity
+
+Adopt the supplied Phantom and Waterline sources under their exact MIT-labelled component listings; retain source attribution and a build-shipped permission notice. The prior independently approximated helix is replaced as the primary hero. Preserve old source as recoverable DEV-only alternatives, not concurrent production scenes. Do not recreate a generic carousel or sliding pill in their place.
+
+Keep the original desktop constants. Justified differences: scoped hero coordinates/layers rather than global fixed body effects, keyed viewport cells instead of 400 fixed cells, time-normalized 60Hz easing, finite inertia, periodic negative indexing/rebasing, native touch pan-y, accessible keyboard focus and tracked lifecycle ownership. Small/coarse/reduced-motion contexts simplify arc/parallax/tilt; huge viewports enlarge cells only when needed to preserve coverage under 600 cells. Waterline keeps original spring coefficients and subdivides slow frames; reference sound and unrelated icon animations are removed. Native anchors own scrolling, while actual section geometry owns the active indicator.
+
+DEV comparison uses a separate original Phantom document with real data and cleanup fixes; Waterline compares original material against SHIORI material using the hardened supplied physics. These are development comparison aids, not rendered fidelity evidence. Missing Interceptor keeps reference screenshots, engine/device frame timing and browser acceptance deferred.
+
+## ECLIPSE: approved 2026-12-10
+
+The supplied PROJECT ECLIPSE specification replaces PRISM V2 decorative optics with V3 Obsidian Matte. Preserve validation, fields, recovery, QR authority, admin separation and server-session safeguards. Natural dialog height and platform-native selects are preferred to measured optical shells and custom dropdown popup infrastructure. A visual-viewport bound supplements dynamic viewport units for mobile keyboards.
+
+Independently implement a bounded scroll-driven helix with existing R3F/catalogue utilities. Retain the old glass visual as a mutually exclusive selectable alternative; constrained contexts use static posters. Demand rendering avoids a continuous decorative loop. The dither treatment stays DEV-only pending actual visual/performance acceptance. No reference component source, paid bundle or new runtime dependency is adopted.
+
+The current integration checkout already contains backend code. Update inventory context without restoring or modifying implementation. Browser acceptance is deferred because required Interceptor tooling is unavailable; passing source/handler tests cannot close visual, motion, zoom or virtual-keyboard criteria.
+
 Recorded 2026-12-08. Status is explicit: approved, source-confirmed, proposed or pending. This is a compact decision register, not a transcript or a substitute for the owning specification.
 
 | ID | Status | Decision / consequence | Source / owner |
