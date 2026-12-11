@@ -56,8 +56,9 @@ public final class SentinelService {
         store.rate(action + ":account:" + account, limit, now());
     }
     private Account current(Account expected) {
-        Account a = expected == null ? null : store.byId(expected.id());
-        if (!active(a) || a.version() != expected.version()) throw SentinelProblem.credentials();
+        if (expected == null) throw SentinelProblem.credentials();
+        Account a = store.byId(expected.id());
+        if (a == null || !active(a) || a.version() != expected.version()) throw SentinelProblem.credentials();
         return a;
     }
     public Challenge login(String id, String password, Category selected, String context, String source) {
@@ -69,7 +70,7 @@ public final class SentinelService {
         Instant passwordVerifiedAt=now();
         return store.mutate(() -> {
             Account a = snapshot == null ? null : store.byId(snapshot.id());
-            if (!matches || !active(a) || a.version() != snapshot.version() || selected != a.category()) {
+            if (!matches || snapshot == null || a == null || !active(a) || a.version() != snapshot.version() || selected != a.category()) {
                 store.audit(null, a == null ? null : a.id(), "LOGIN_FAILED"); throw SentinelProblem.credentials();
             }
             store.audit(a.id(), a.id(), "PASSWORD_VERIFIED");

@@ -36,13 +36,13 @@ public final class SentinelStore {
         if (outcome.problem != null) throw outcome.problem;
         return outcome.value;
     }
-    private Account map(ResultSet r, int row) throws SQLException {
+    private Account map(ResultSet r) throws SQLException {
         return new Account(r.getObject("id", UUID.class), r.getString("administrator_id"), r.getString("display_name"), r.getString("password_hash"),
                 Category.valueOf(r.getString("category")), Status.valueOf(r.getString("status")), r.getBoolean("mfa_enrolled"),
                 r.getString("totp_ciphertext"), r.getString("totp_key_version"), r.getLong("last_totp_step"), r.getLong("credential_version"));
     }
-    public Account byId(UUID id) { return first(jdbc.query("SELECT * FROM sentinel_accounts WHERE id=?", this::map, id)); }
-    public Account byLogin(String id) { return first(jdbc.query("SELECT * FROM sentinel_accounts WHERE administrator_id=? COLLATE \"C\"", this::map, id)); }
+    public Account byId(UUID id) { return first(jdbc.query("SELECT * FROM sentinel_accounts WHERE id=?", (r, _) -> map(r), id)); }
+    public Account byLogin(String id) { return first(jdbc.query("SELECT * FROM sentinel_accounts WHERE administrator_id=? COLLATE \"C\"", (r, _) -> map(r), id)); }
     private static <T> T first(List<T> list) { return list.isEmpty() ? null : list.getFirst(); }
     public void audit(UUID actor, UUID target, String event) {
         jdbc.update("INSERT INTO sentinel_audit(id,actor_id,target_id,event) VALUES (?,?,?,?)", UUID.randomUUID(), actor, target, event);

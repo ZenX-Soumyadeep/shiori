@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.boot.WebApplicationType;
@@ -74,7 +73,7 @@ class SentinelPostgresTest {
     Actor initial(){return enroll(service.bootstrap("Initial Super Admin"),"browser-super");}
     SentinelProblem problem(org.junit.jupiter.api.function.Executable action,String code){var p=assertThrows(SentinelProblem.class,action);assertEquals(code,p.code);return p;}
     @Test void migrationIsPostgresAdditiveCaseSensitiveAndLegacyAdminStaysSeparate() {
-        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
+        assertEquals(3,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
         jdbc.update("INSERT INTO users(username,email,password_hash,role) VALUES('legacy','legacy@example.invalid','hash','ADMIN')");
         var invitation=service.bootstrap("Initial");
         assertNotNull(store.byLogin(invitation.administratorId()));
