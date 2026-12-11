@@ -3,7 +3,6 @@ package com.shiori.sentinel;
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.Base64;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -26,8 +25,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Configuration
 @EnableMethodSecurity
 public class SentinelConfiguration {
-    @Bean @ConditionalOnMissingBean(Clock.class) Clock sentinelClock() { return Clock.systemUTC(); }
-    @Bean SentinelCrypto sentinelCrypto(@Value("${shiori.sentinel.totp-key:}") String key,
+    @Bean @ConditionalOnMissingBean(Clock.class) public Clock sentinelClock() { return Clock.systemUTC(); }
+    @Bean public SentinelCrypto sentinelCrypto(@Value("${shiori.sentinel.totp-key:}") String key,
             @Value("${shiori.sentinel.key-version:v1}") String version,
             @Value("${shiori.sentinel.previous-totp-key:}") String previous,
             @Value("${shiori.sentinel.previous-key-version:}") String previousVersion) {
@@ -41,15 +40,15 @@ public class SentinelConfiguration {
         } catch(IllegalArgumentException e) { throw new IllegalStateException("Invalid SENTINEL encryption configuration"); }
         return new SentinelCrypto(keys,version);
     }
-    @Bean SentinelStore sentinelStore(JdbcTemplate jdbc,PlatformTransactionManager manager) { return new SentinelStore(jdbc,new TransactionTemplate(manager)); }
-    @Bean SentinelService sentinelService(SentinelStore store,SentinelCrypto crypto,Clock clock,
+    @Bean public SentinelStore sentinelStore(JdbcTemplate jdbc,PlatformTransactionManager manager) { return new SentinelStore(jdbc,new TransactionTemplate(manager)); }
+    @Bean public SentinelService sentinelService(SentinelStore store,SentinelCrypto crypto,Clock clock,
             @Value("${shiori.sentinel.enabled:false}") boolean enabled,
             @Value("${shiori.sentinel.idle-seconds:900}") long idle,
             @Value("${shiori.sentinel.absolute-seconds:28800}") long absolute) {
         return new SentinelService(store,crypto,new SentinelIdentity(),new BCryptPasswordEncoder(12),clock,enabled,idle,absolute);
     }
     @Bean @Order(1) @ConditionalOnWebApplication
-    SecurityFilterChain sentinelChain(HttpSecurity http,SentinelService service) throws Exception {
+    public SecurityFilterChain sentinelChain(HttpSecurity http,SentinelService service) throws Exception {
         HttpSessionCsrfTokenRepository csrf = new HttpSessionCsrfTokenRepository();
         csrf.setHeaderName("X-SENTINEL-CSRF"); csrf.setSessionAttributeName("SENTINEL_CSRF");
         http.securityMatcher("/api/admin/**")

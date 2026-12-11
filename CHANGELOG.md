@@ -6,6 +6,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Fixed
 
+- Addressed the reported SENTINEL editor diagnostics with explicit null guards, public Spring bean factories, unused-import/mapper cleanup, metadata for custom configuration and current Spring Boot property names. Added profile-binding regressions; the complete 34-test backend suite passes against disposable PostgreSQL, including the real TypeScript HTTP probe.
+
 - Renumbered the Sentinel migration to V3 to resolve the duplicate Flyway V2 startup failure. Preserved the existing V1/V2 scripts and Sentinel SQL contents; added an offline migration-version regression check and updated the isolated integration test's migration count.
 
 ### Added

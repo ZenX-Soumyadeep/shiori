@@ -130,6 +130,16 @@ Audit records cover password/MFA outcomes, enrollment, provisioning, recovery/co
 
 Vite proxies only `/api/admin` to fixed loopback `http://127.0.0.1:8080`. It adds no member proxy or arbitrary forwarding. Activate the `sentinel` Spring profile explicitly; supply `SENTINEL_ENABLED=true` and durable TOTP key configuration. Secure cookies default true. For HTTP-only isolated development, `SENTINEL_SECURE_COOKIE=false` is accepted only with explicit server.address127.0.0.1. Production TLS/cookie/SPA-rewrite/proxy setup remains unverified. Never start Spring with shared database configuration merely to preview the UI: ordinary existing Flyway startup can apply migrations.
 
+The profile uses Spring Boot 4.2's `server.request.header.forwarded.strategy=none`
+and `spring.web.error.include-message`, `include-stacktrace` and
+`include-binding-errors` set to `never`. The older `server.forward-headers-strategy`
+and `server.error.*` names are deprecated. The application ships
+[configuration metadata](../backend/src/main/resources/META-INF/spring-configuration-metadata.json)
+for all eight custom `shiori.sentinel.*` properties so Spring-aware editors can
+recognize their names and types. Secret key values have no metadata defaults.
+The existing `@Value` wiring and environment names are retained; no configuration
+processor or additional dependency is required.
+
 With Java25 selected, approved database/migration permission already granted, and all configuration injected privately, the actual web startup command is:
 
 ```bash
@@ -140,7 +150,7 @@ This command **was not run against shared configuration**. Use Secure cookies wi
 
 ## Safe validation and evidence limits
 
-Default `mvn test` runs primitive tests and skips PostgreSQL tests unless `sentinel.test.jdbc` is explicitly supplied. Persistence tests reject everything except `jdbc:postgresql://127.0.0.1:<port>/sentinel_test` plus `-Dsentinel.test.disposable=true`; there is no private environment fallback. They truncate only the acknowledged disposable test database. Do not point them at shared data.
+Default `mvn test` runs offline tests, including [profile binding and metadata checks](../backend/src/test/java/com/shiori/sentinel/SentinelConfigurationTest.java), and skips PostgreSQL tests unless `sentinel.test.jdbc` is explicitly supplied. Persistence tests reject everything except `jdbc:postgresql://127.0.0.1:<port>/sentinel_test` plus `-Dsentinel.test.disposable=true`; there is no private environment fallback. They truncate only the acknowledged disposable test database. Do not point them at shared data.
 
 ```bash
 # Start a new throwaway local instance; no volumes/shared database:

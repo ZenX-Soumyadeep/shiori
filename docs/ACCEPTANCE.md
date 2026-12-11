@@ -1,5 +1,59 @@
 # Acceptance and evidence
 
+## Backend editor diagnostics (2026-12-11)
+
+The owner supplied 25 warning diagnostics covering five backend files. The unused
+`List` import was reported by two editor providers. Five package-private Spring
+bean factories were flagged as unused, four null-flow warnings concerned
+`current`/`login`, one mapper row-number parameter was unused, eight custom
+properties lacked metadata, four Spring property names were deprecated, and one
+test import was unused.
+
+Removed both unused imports, made Spring bean factory entry points public, added
+explicit null guards while retaining generic credential failures, and used an
+unnamed Java 25 lambda parameter for the unused row index. Added manually authored
+`META-INF/spring-configuration-metadata.json` for the eight custom properties with
+no secret defaults or new dependencies. Updated the profile to the forwarded-header
+and error-property replacements confirmed in the installed Spring Boot 4.2.0
+metadata. Member contracts, SQL/migrations, frontend source and dependency manifests
+were preserved.
+
+| Check | Actual evidence / limitation |
+|---|---|
+| Before correction | Fresh `mvn -B -o clean verify` compiled 27 main/four test sources; seven tests passed and 24 explicitly gated database tests skipped. The supplied diagnostics were editor warnings, not compiler failures. |
+| Regression reproduction | Three new configuration tests failed before the configuration changes: forwarded-header strategy was not bound to the current property, current error settings were unbound, and custom metadata was absent. All three passed after correction. |
+| Complete backend verification | `mvn -B -o clean verify` with explicit disposable-loopback JDBC/acknowledgement properties PASS: 34 tests, zero failures/errors/skips. Java 25.0.5.1, Maven 3.9.11, Bun 1.4.5 and a new PostgreSQL 17 container were used. Includes the actual TypeScript adapter → Spring HTTP → database probe and the existing account/MFA/session/authorization/concurrency regressions. |
+| Packaged resources | Application JAR contains the eight-property configuration metadata and exactly V1 users, V2 onboarding and V3 SENTINEL migrations. |
+| Documentation | Validation on a tracked-files-only snapshot reports the same nine pre-existing issues: 34 documents, 560 local links, 165 important sources and 10 SVG assets. The new metadata and test are mapped. `git diff --check` passed; no validator change was made. |
+| Cleanup / limits | The task's disposable container was stopped and its automatic removal verified. No shared database, account, deployment or Git write was performed. Maven/Mockito still emit existing JVM deprecation/dynamic-agent warnings. The live editor Problems counter was not directly inspected; an editor refresh may be needed to replace cached diagnostics. |
+
+This adds fresh isolated backend evidence without replacing earlier records or
+claiming production deployment or complete browser acceptance.
+
+## Frontend build baseline (2026-12-11)
+
+Fresh checks in the current `78eef02` checkout restored the incomplete local
+frontend dependency installation with Bun 1.4.5 and
+`bun install --frozen-lockfile`. The toolchain used Bun 1.4.5 and Node 24.22.2. The
+frontend manifest, Bun lockfile and application/backend source were preserved.
+This records the existing frontend build; it does not complete member integration
+or the remaining application modules.
+
+| Check | Actual evidence / limitation |
+|---|---|
+| TypeScript | `bun --no-env-file run typecheck` PASS; no diagnostics. |
+| Frontend tests | `bun --no-env-file run test` PASS: 225 tests across 20 files, 7,373 assertions, zero failures. The separately Java-invoked HTTP probe was not run. |
+| Production build | `bun --no-env-file run build` PASS: Vite 7.3.8 transformed 261 modules and generated `frontend/dist/`. React Router's ignored `use client` directive is a nonfatal bundler warning. |
+| Documentation fixtures | `bun --no-env-file run docs:test` PASS: 9 tests, 17 assertions. |
+| Documentation validation | `bun --no-env-file run docs:check` on a tracked-files-only snapshot reports the same nine existing missing-path/anchor/source-map issues: 34 documents, 556 local links, 164 important sources and 10 SVG assets. Private ignored Markdown was excluded from this check. No validator change or unrelated documentation repair was made. |
+| Chromium smoke check | Built landing renders with its unavailable-artwork fallback. At 1440×900 and 390×844, direct `/login` opens the native dialog with its password field, stays within the viewport and has no document horizontal overflow. `/app/home` redirects to `/login` without a configured member session; production `/dev/app/home` renders Not Found. No uncaught JavaScript errors occurred during these route checks. |
+| Browser limitations | The browser requested an absent favicon and received HTTP 404. Production catalogue/member adapters remain unconfigured. No real authentication, backend/database request, graphics parity, animation smoothness, full keyboard/screen-reader flow or alternate-engine/device acceptance was established. |
+
+Automatic Bun environment-file loading was disabled for verification scripts;
+the tests use isolated fixtures. The local preview is not a deployment. Generated
+dependencies/build output are not source changes, and no Git write or backend
+operation was performed.
+
 ## Flyway duplicate-version correction (2026-12-11)
 
 The supplied Render log reports two V2 migrations in the packaged application.

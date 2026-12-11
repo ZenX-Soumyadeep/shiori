@@ -278,10 +278,12 @@ Approved SENTINEL adds a dedicated administrative realm; the original member sou
 | [V3__SentinelRealm.sql](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Additive dedicated schema, case-sensitive uniqueness, status/FK/index constraints; no member promotion |
 | [MigrationTest.java](../backend/src/test/java/com/shiori/MigrationTest.java) | Checks classpath SQL migration version uniqueness without database access |
 | [application-sentinel.properties](../backend/src/main/resources/application-sentinel.properties) | Opt-in secret placeholders, cookie/session/logging settings |
+| [spring-configuration-metadata.json](../backend/src/main/resources/META-INF/spring-configuration-metadata.json) | IDE-discoverable names, types and non-secret defaults for the eight custom SENTINEL properties; no annotation processor dependency |
 | [backend environment example](../backend/.env.example) | Empty configuration names only; no automatic dotenv loading |
 | [backend notices](../backend/THIRD_PARTY_NOTICES.md) | Justified ZXing Core Apache-2.0 provenance; no project-wide licence selection |
 | [zxing-core-LICENSE.txt](../backend/src/main/resources/META-INF/licenses/zxing-core-LICENSE.txt) | Exact upstream Apache-2.0 text included as an application resource for redistribution |
 | [SentinelPrimitivesTest.java](../backend/src/test/java/com/shiori/sentinel/SentinelPrimitivesTest.java) | IDs, RFC vectors, AEAD, password-byte policy and console safety |
+| [SentinelConfigurationTest.java](../backend/src/test/java/com/shiori/sentinel/SentinelConfigurationTest.java) | Offline profile binding to current forwarded-header/error settings and custom-property metadata coverage |
 | [SentinelPostgresTest.java](../backend/src/test/java/com/shiori/sentinel/SentinelPostgresTest.java) | Explicit disposable-loopback migration/concurrency/role/session/CSRF/HTTP integration; never shared DB |
 | [sentinel.service.ts](../frontend/src/features/auth/sentinel/sentinel.service.ts) | Real same-origin administrative adapter, transport cancellation/schema checks; separate from member adapter |
 | [SentinelAuth.tsx](../frontend/src/features/auth/sentinel/SentinelAuth.tsx) | Category/ID/password/MFA/enrollment/recovery UI, bound cancellation, no fake session |
