@@ -244,13 +244,13 @@ class MemberPersistencePostgresTest {
         assertEquals(200, browser.get("/api/admin/auth/csrf").statusCode());
         String anonymousSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
-                .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
+                .map(cookie -> cookie.getValue()).findFirst().orElseThrow();
         HttpResponse<String> login = browser.post("/api/auth/login", browser.csrf(),
                 Map.of("email", "http@example.test", "password", "member-local-test-passphrase"));
         assertEquals(204, login.statusCode());
         String authenticatedSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
-                .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
+                .map(cookie -> cookie.getValue()).findFirst().orElseThrow();
         assertNotEquals(anonymousSessionId, authenticatedSessionId,
                 "Login rotates the anonymous session identifier");
         String sessionCookieHeader = login.headers().allValues("set-cookie").stream()
@@ -271,7 +271,7 @@ class MemberPersistencePostgresTest {
 
         String oldSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
-                .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
+                .map(cookie -> cookie.getValue()).findFirst().orElseThrow();
         assertEquals(204, browser.post("/api/auth/logout", browser.csrf(), Map.of()).statusCode());
         assertEquals(401, browser.get("/api/auth/me").statusCode());
         HttpResponse<String> replay = HttpClient.newHttpClient().send(
@@ -353,7 +353,7 @@ class MemberPersistencePostgresTest {
                 Map.of("email", "status@example.test", "password", "member-local-test-passphrase")).statusCode());
         String sessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
-                .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
+                .map(cookie -> cookie.getValue()).findFirst().orElseThrow();
         jdbc.update("UPDATE users SET status='SUSPENDED' WHERE email='status@example.test'");
         assertEquals(401, browser.get("/api/auth/me").statusCode());
         HttpResponse<String> replay = HttpClient.newHttpClient().send(

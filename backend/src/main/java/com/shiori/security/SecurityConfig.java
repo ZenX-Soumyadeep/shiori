@@ -65,7 +65,9 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(java.util.Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim).filter(origin -> !origin.isEmpty()).toList());
+                .map(origin -> origin.trim())
+                .filter(origin -> !origin.isEmpty())
+                .toList());
 
         configuration.setAllowedMethods(List.of(
                 "GET",

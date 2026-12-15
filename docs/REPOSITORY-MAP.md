@@ -316,7 +316,7 @@ Administrator Authentication uses a dedicated realm and `/api/admin` adapter. Me
 | [MigrationTest.java](../backend/src/test/java/com/shiori/MigrationTest.java) | Checks classpath SQL migration version uniqueness without database access |
 | [application-admin.properties](../backend/src/main/resources/application-admin.properties) | Opt-in secret placeholders, cookie/session/logging settings |
 | [application-sentinel.properties](../backend/src/main/resources/application-sentinel.properties) | Legacy compatibility profile name that imports the current admin configuration |
-| [spring-configuration-metadata.json](../backend/src/main/resources/META-INF/spring-configuration-metadata.json) | IDE-discoverable names, types and non-secret defaults for the eight custom admin security properties; no annotation processor dependency |
+| [spring-configuration-metadata.json](../backend/src/main/resources/META-INF/spring-configuration-metadata.json) | IDE-discoverable names, types and non-secret defaults for custom admin, member-terms and member-security properties; no annotation processor dependency |
 | [backend environment example](../backend/.env.example) | Empty configuration names only; no automatic dotenv loading |
 | [backend notices](../backend/THIRD_PARTY_NOTICES.md) | Justified ZXing Core Apache-2.0 provenance; no project-wide licence selection |
 | [zxing-core-LICENSE.txt](../backend/src/main/resources/META-INF/licenses/zxing-core-LICENSE.txt) | Exact upstream Apache-2.0 text included as an application resource for redistribution |

@@ -364,3 +364,15 @@ The synced update includes the member Spring registration/session/terms source, 
 | Screenshot/artifact scope | No screenshot or `.png` file was added to the project. Browser snapshots and logs remain in the ignored local Playwright directory. |
 
 Browser/device/accessibility coverage beyond the stated local viewport and production acceptance remain UNVERIFIED. The full upstream auth update is source-integrated; this does not establish deployed backend behavior.
+
+## Backend editor diagnostics (2026-12-15 IST)
+
+Addressed the 15 supplied Java/Spring diagnostics: one CORS nullness warning, ten unknown-property hints for the member-terms and member-security settings, and four `HttpCookie` method-reference nullness warnings. Replaced the CORS `String::trim` method reference and cookie getter method references with lambdas, and added IDE metadata entries for the five custom member/security properties. Runtime values and security defaults were not changed.
+
+| Check | Result / limitation |
+|---|---|
+| `mvn -B -o -f backend/pom.xml -DskipTests test-compile` | PASS: 32 main and 8 test source files compiled; tests were not executed. |
+| Spring configuration metadata | PASS: JSON parsed; all five custom property names, types, descriptions and defaults are present. |
+| Root `bun run docs:check` | PASS: 37 documents, 771 local links, 217 inventoried sources and 10 SVG assets. |
+| `git diff --check` | PASS. |
+| IDE diagnostic refresh | UNVERIFIED: the Java/Spring language server was not available to re-publish its Problems panel after these edits. |

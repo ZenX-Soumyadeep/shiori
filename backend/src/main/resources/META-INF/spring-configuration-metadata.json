@@ -1,12 +1,57 @@
 {
   "groups": [
     {
+      "name": "shiori.member.terms",
+      "type": "com.shiori.user.MemberTermsService",
+      "sourceType": "com.shiori.user.MemberTermsService"
+    },
+    {
+      "name": "shiori.security",
+      "type": "com.shiori.security.SecurityConfig",
+      "sourceType": "com.shiori.security.SecurityConfig"
+    },
+    {
       "name": "shiori.admin",
       "type": "com.shiori.admin.AdminConfiguration",
       "sourceType": "com.shiori.admin.AdminConfiguration"
     }
   ],
   "properties": [
+    {
+      "name": "shiori.member.terms.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether member registration accepts the currently configured terms version.",
+      "sourceType": "com.shiori.user.MemberTermsService",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.member.terms.version",
+      "type": "java.lang.String",
+      "description": "Current member terms version accepted during registration. Keep legal text and production approval separate.",
+      "sourceType": "com.shiori.user.MemberTermsService",
+      "defaultValue": ""
+    },
+    {
+      "name": "shiori.member.terms.development-fixture",
+      "type": "java.lang.Boolean",
+      "description": "Whether the configured terms content is an explicitly development-only fixture.",
+      "sourceType": "com.shiori.user.MemberTermsService",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.security.cookies.secure",
+      "type": "java.lang.Boolean",
+      "description": "Whether the member CSRF cookie requires HTTPS. Disable only for loopback development.",
+      "sourceType": "com.shiori.security.SecurityConfig",
+      "defaultValue": true
+    },
+    {
+      "name": "shiori.security.cors.allowed-origins",
+      "type": "java.lang.String",
+      "description": "Comma-separated origins allowed to make credentialed member API requests.",
+      "sourceType": "com.shiori.security.SecurityConfig",
+      "defaultValue": "https://shiori.cinema-labs.workers.dev"
+    },
     {
       "name": "shiori.admin.enabled",
       "type": "java.lang.Boolean",

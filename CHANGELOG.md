@@ -6,6 +6,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Fixed
 
+- Cleared backend IDE diagnostics by adding metadata for member-terms/session properties and replacing nullable method references in CORS and cookie parsing.
+
 - Integrated the incoming Admin Dashboard naming/routes with the existing member Spring adapter; retained R03–R05 session/CSRF/registration behavior and V1–V5 migrations. Retired member QR UI remains replaced by the native passkey boundary; administrator TOTP enrollment QR remains intact.
 
 - Replaced enrollment QR's broad exception catch with explicit ZXing/runtime failure types while retaining the generic, secret-safe error response.
