@@ -281,3 +281,86 @@ This merge joins the existing member auth backend to the frontend/Admin naming u
 | Runtime scope | Both local servers use the isolated loopback PostgreSQL test database and development terms fixture. No Neon or production service was accessed. Development preview route source is guarded by `import.meta.env.DEV`; production bundle check remains source/build evidence, not a browser route attempt. |
 
 The historical browser 403 is not declared fixed. Manual browser verification, with the local backend and Vite running, is: open `http://127.0.0.1:5173/register`; use a disposable name/email/password, accept the clearly labelled development terms fixture and submit; then open `/login`, sign in with the same credentials and verify the browser reaches `/onboarding` and `/api/auth/me` reports that account's real ID with `onboardingComplete:false`. Independently open `/dev/onboarding`, `/dev/app/home`, `/dev/app/discover` and `/dev/preview` to check the development-only previews. Logout is covered by the isolated real-HTTP integration test; the authenticated dashboard journey still requires a persisted account with onboarding complete, which this merge does not implement. After testing, stop the local Spring/Vite/PostgreSQL processes; no shared database is involved.
+## Local Admin Dashboard preview (2026-12-14 IST)
+
+The development-only route `/dev/admin-dashboard` renders the existing Super Admin dashboard with an explicitly labelled sample profile and local audit events. It does not create an administrator session or call `/api/admin`; invitation, reauthentication, recovery-code and logout actions are disabled. Dashboard card rearrangement remains in component state and is not written to the account layout key. The route is omitted from production routing. The protected `/admin/dashboard` behavior is unchanged. The later authentication update changes the shared login presentation while retaining the separate administrator role, ID and MFA flow; see the sync evidence below.
+
+| Check | Result / limit |
+|---|---|
+| Frontend typecheck | PASS: `bun --no-env-file run typecheck` in `frontend/`. |
+| Production build and preview isolation | PASS: `bun --no-env-file run build` in `frontend/` (Vite 7.3.8, 264 modules). The built assets contain no preview route or fixture identity. React Router's ignored `use client` directive remains a nonfatal warning. |
+| Browser appearance and interactions | PASS: local Playwright inspection at 1440×1000 and 390×844; Overview, Administrators, Security and Audit log displayed. The mobile viewport had no horizontal overflow. Preview controls were disabled, and the browser recorded no `/api/admin` requests. One `/favicon.ico` request returned 404. |
+| Documentation and diff | PASS: `bun --no-env-file run docs:check` (36 documents, 639 local links, 170 inventoried sources, 10 SVG assets) and `git diff --check`. No test suite was run. Browser keyboard, screen-reader and reduced-motion behavior were not separately checked. |
+
+## V4 Theatre Entrance
+
+### Source implementation
+
+Implemented the supplied V4 theatre experience in `frontend/src/features/landing/theatre/` and wrapped the existing Landing Page hero in it. The original auditorium photograph and SVG mark were copied unchanged and matched to the supplied manifest; three small supplied artwork files are used only as story decoration. The existing catalogue-driven Interactive Movie Gallery remains the projected content. No sample movie catalogue, new service contract, dependency or login-card change was introduced. The standalone reference header was not substituted for SHIORI's existing public navbar.
+
+The implementation uses the supplied image ratio, projection rectangle, desktop/tablet/reduced-motion stage heights, reveal window, camera scale/shift, parallax, dust count and six story bands. The scroll controller batches native scroll/resize work into one animation frame, suspends interaction until the projection is complete and visible, and cleans up on lifecycle changes. Reduced motion, Skip Intro and failed-image fallback paths were exercised.
+
+### Browser evidence
+
+On 2026-12-14, compared the supplied standalone reference and the running SHIORI application in Chromium at all 36 combinations of six entrance positions (0%, 25%, 50%, 75%, 90%, 100%) and six viewports (1920×1080; 1440×900; 1280×720; 768×1024; 390×844; 320×568). Room, projection, reveal and hero bounds matched the reference at every sampled point (maximum measured rectangle difference 0.0px at 0.1px rounding); computed reveal clipping matched exactly. Neither page overflowed horizontally at any viewport. At mobile portrait ratios the room uses the specified portrait framing/letterbox behavior.
+
+Further browser checks at that V4 checkpoint: native wheel forward and reverse, native touch scrolling at 390×844, PageDown/PageUp, resize, Skip Intro, reduced-motion snap behavior, failed room/story image fallback, six changing story bands, and mobile navbar open/close. User Authentication at `/login` and Administrator Authentication at `/admin/login` opened and closed; their sign-in forms were not modified at that checkpoint. The later full authentication update changes shared login styling. Public navigation still reached the existing feature section. A forward/reverse motion recording and screenshots are saved under the ignored local `.playwright-mcp/` folder and are not project assets or Git changes.
+
+Expected application/reference differences: SHIORI retains its existing Liquid Glass public navbar, Poppins typography, existing hero copy and real Interactive Movie Gallery rather than the standalone reference's demo header/type/sample cards. During this run the local development catalogue proxy returned HTTP 503 (`/__dev/catalog/movie/popular`), so real poster artwork was unavailable and the existing gallery displayed its own unavailable state. No supplied demo artwork was used as a substitute. The reference's entrance camera/projection/story composition was compared; live movie artwork composition could not be compared during the 503.
+
+| Check | Result / limitation |
+|---|---|
+| `bun run typecheck` in `frontend/` | PASS; run as the first stage of the production build. |
+| `bun run build` in `frontend/` | PASS; Vite 7.3.8 built 267 modules. React Router's existing ignored `use client` directive remains a nonfatal bundler warning. |
+| Theatre focused tests | PASS: 9 tests, 47 assertions across `theatre.model.test.ts` and `theatre.lifecycle.test.ts`. |
+| Full `bun run test` in `frontend/` | FAIL: 201 pass, 25 fail, one suite error across 226 tests / 6,261 assertions. Failures are outside the theatre tests, in existing preview/admin lifecycle and member gesture/account tests; the output includes readonly `globalThis.window` setup errors in Bun. Every theatre test passed. |
+| Browser visual and interaction checks | PASS for the stated local Chromium viewports/positions and behaviors. Physical device, other browser engines, screen-reader output, and production catalogue delivery remain UNVERIFIED. |
+| Catalogue artwork | UNAVAILABLE in this run: local Vite catalogue request returned HTTP 503. Existing error handling appeared; catalogue service configuration was not changed. |
+| `bun run docs:check` at repository root | PASS: 36 documents, 657 local links, 177 inventoried sources and 10 SVG assets. |
+| `git diff --check` | PASS. No Git write operation was performed. |
+
+## Director’s Cut Landing Page
+
+Evidence collected 2026-12-15 IST.
+
+This landing evidence predates the full authentication sync below; current login presentation is recorded separately.
+
+### Source implementation
+
+At this landing milestone, the production Landing Page rendered the owner-supplied HTML experience as React components in `frontend/src/features/landing/cinema/`. The existing amber IntroLoader still ran first. The auditorium and SHIORI emblem remained fixed supplied assets; the nine supplied film stills remained illustrative fallback material. That landing change did not alter backend source, endpoints, credentials, the Admin Dashboard, or administrator login forms. `/dev/landing-final` is a development-only route to repeat the intro while reviewing the same Landing Page.
+
+The existing `MovieCatalogAdapter.popular()` service feeds the rolling film strips, floating artwork and interior cinema backgrounds. Each movie’s ID, title, poster and backdrop remain one record. Selections are deduplicated and bounded; the landing refreshes on a five-minute window, retains at most nine recent records for up to 24 hours, decodes incoming poster/backdrop files before updating, and cross-fades while preserving current art. The scroll/projection animation remains mounted while artwork changes. Current catalogue support is movies only. The TV Series category remains with supplied illustrative scenes until the existing service supports TV; Anime is removed from this landing per the owner’s final scope. Arena example candidates remain fixed once voting/alignment starts and change only on explicit round reset.
+
+### Browser evidence and fidelity notes
+
+Compared the supplied standalone HTML and the app composition in Chromium. At 1440×900, theatre screen and landing-plane bounds matched at the 0%, 25%, 50%, 75% and 100% scroll positions (0.0px difference at 0.1px rounding). Also inspected `/dev/landing-final` at 1440×900, 780×1024 and 390×844: the existing intro appeared first, the theatre reached its entered state, local assets loaded, and document width did not exceed the viewport at any sampled size. The Discover filters showed All, Movies and TV Series; Anime was absent. Selecting TV Series showed its two illustrative examples and an explicit catalogue-support status. At `/login` and `/admin/login`, the prior form fields and Super Admin/Moderator role choices remained present; neither route overflowed horizontally. The existing `/dev/admin-dashboard` preview still opened at 390×844, showed its Super Admin Overview, and made no `/api/admin` requests. Local Cinema Arena voting enabled Vote Lock only after both choices were made; the same two candidates appeared in Final Cut and vote controls became disabled after locking.
+
+The development catalogue request returned HTTP 503 (`/__dev/catalog/movie/popular`) because live TMDB was not configured in this run. The landing displayed supplied fallback artwork and all sampled image requests loaded; live movie artwork and production catalogue delivery remain unverified. The supplied font metrics were wider than the standalone reference’s browser fallback, so the desktop hero heading uses `clamp(18px, 6.4cqw, 96px)` instead of `clamp(18px, 7.4cqw, 112px)` to retain the same three-line composition. This measured typography adjustment is the recorded visual deviation. Browser checks do not establish physical-device, alternate-engine, screen-reader or production acceptance. The complete frontend test suite was not rerun for this milestone. No screenshot files were added to the project.
+
+| Check | Result / limit |
+|---|---|
+| `bun run typecheck` in `frontend/` | PASS. |
+| `bun run build` in `frontend/` | PASS: Vite 7.3.8 transformed 264 modules. React Router’s ignored `use client` directive remains a nonfatal warning. |
+| Focused artwork tests | PASS: `bun test tests/landingArtwork.test.ts`, 4 tests and 9 assertions. |
+| Browser review | PASS for the described local Chromium routes, three viewport sizes, intro/entrance state, fallback artwork, no horizontal overflow and the local vote lock flow. Other browser/device and accessibility acceptance remains UNVERIFIED. |
+| Live catalogue | UNAVAILABLE in this run: local development proxy returned HTTP 503; fallback rendering was observed. |
+| `bun run docs:check` at repository root | PASS: 36 documents, 700 local links, 196 inventoried sources and 10 SVG assets. |
+| `git diff --check` | PASS. No staging, commit, push, pull, merge or other Git write was performed. |
+
+## Full authentication and local design sync (2026-12-15 IST)
+
+Adopted the complete Zenx update from `upstream/main` at `de57222` on `feat/auth-and-landing-sync`. The branch fast-forwarded from local `main`; the existing landing/dashboard/docs work was preserved in a Git stash and reapplied. Text conflicts in `.gitignore`, this document and [Architecture](ARCHITECTURE.md) were resolved by retaining both sets of current facts and updating superseded authentication claims. `App.tsx` combined automatically. No source changes were discarded.
+
+The synced update includes the member Spring registration/session/terms source, updated member authentication UI, frontend passkey support and related admin shared-style changes. Member QR sign-in is removed; administrator TOTP enrollment QR and separate role/ID/MFA handling remain. WebAuthn server endpoints are not present in the current contract, so member passkey entry is not operational. The production Admin Dashboard remains separate. The local Director’s Cut landing and development-only dashboard preview were retained.
+
+| Check | Result / limitation |
+|---|---|
+| Frontend typecheck | PASS: `bun run typecheck` from `frontend/`. |
+| Frontend production build | PASS: `bun run build`; Vite transformed 271 modules. The existing ignored React Router `use client` directive remains a nonfatal warning. |
+| Documentation | PASS: root `bun run docs:check` reported 37 documents, 770 local links, 217 inventoried sources and 10 SVG assets. |
+| Browser presentation | PASS at 390×844 in an isolated local browser context: `/login` showed email/password and the passkey option; `/admin/login` showed Super Admin/Moderator, Administrator ID/password, identity verification and recovery controls. Neither page exceeded the viewport width; no browser console errors were reported. |
+| Authentication operations | NOT TESTED: no credentials were submitted; this check does not prove Spring runtime/database connectivity, real member sessions or WebAuthn server support. |
+| Automated tests | NOT RUN for this local sync. Upstream’s earlier acceptance report is historical evidence, not a fresh run against this combined tree. |
+| Screenshot/artifact scope | No screenshot or `.png` file was added to the project. Browser snapshots and logs remain in the ignored local Playwright directory. |
+
+Browser/device/accessibility coverage beyond the stated local viewport and production acceptance remain UNVERIFIED. The full upstream auth update is source-integrated; this does not establish deployed backend behavior.

@@ -3,8 +3,14 @@ import { BrowserRouter, Route, Routes } from "react-router";
 
 const PublicShell = lazy(() => import("./pages/public/PublicShell"));
 const AdminRoute = lazy(() => import("./features/admin/AdminRoute"));
+const AdminDashboardPreview = import.meta.env.DEV
+  ? lazy(() => import("./features/admin/AdminDashboardPreview"))
+  : null;
 const DevelopmentPreview = import.meta.env.DEV
   ? lazy(() => import("./pages/public/DevelopmentPreview"))
+  : null;
+const LandingFinalPreview = import.meta.env.DEV
+  ? lazy(() => import("./pages/public/LandingFinalPreview"))
   : null;
 const PosterGalleryReference = import.meta.env.DEV
   ? lazy(() => import("./pages/public/PosterGalleryReference"))
@@ -41,6 +47,9 @@ export default function App() {
       <Suspense fallback={<p role="status">Preparing SHIORI…</p>}>
         <Routes>
           <Route path="admin/dashboard" element={<AdminRoute />} />
+          {import.meta.env.DEV && AdminDashboardPreview && (
+            <Route path="dev/admin-dashboard" element={<AdminDashboardPreview />} />
+          )}
           <Route path="onboarding" element={<OnboardingPage />} />
           {import.meta.env.DEV && (
             <Route path="dev/onboarding" element={<OnboardingPage preview />} />
@@ -60,6 +69,9 @@ export default function App() {
           )}
           {import.meta.env.DEV && DevelopmentPreview && (
             <Route path="dev/preview" element={<DevelopmentPreview />} />
+          )}
+          {import.meta.env.DEV && LandingFinalPreview && (
+            <Route path="dev/landing-final" element={<LandingFinalPreview />} />
           )}
           {import.meta.env.DEV && PosterGalleryReference && (
             <Route

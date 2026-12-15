@@ -79,3 +79,9 @@ frontend/public/artwork/spirited-away.jpg
 /docs/assets/eclipse-r021/
 /docs/assets/eclipse-r022/
 /docs/assets/prism-r01/
+
+# Required public artwork extracted from the approved landing reference
+!frontend/public/landing/*.jpg
+
+# Supplied assets used by the retained V4 theatre implementation
+!frontend/public/theatre/*.jpg

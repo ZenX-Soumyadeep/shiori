@@ -12,9 +12,9 @@ The supplied files contain no separate dated copyright statement; no year or pro
 
 ## Dependencies inspected
 
-Installed package metadata declares MIT for React, React DOM, React Router, Three.js, React Three Fiber, libphonenumber-js and Vite; Apache-2.0 for TypeScript; OFL-1.1 for `@fontsource/poppins`. Versions are in [the manifest](package.json) and [Bun lock](bun.lock). Transitive notices remain relevant and must be retained in the eventual distribution; this table is not an exhaustive legal review.
+Installed package metadata declares MIT for React, React DOM, React Router, Three.js, React Three Fiber, libphonenumber-js, Vite and the Barlow Condensed/Space Grotesk Fontsource packages; Apache-2.0 for TypeScript; OFL-1.1 for Poppins, Barlow Condensed and Space Grotesk. Versions are in [the manifest](package.json) and [Bun lock](bun.lock). Transitive notices remain relevant and must be retained in the eventual distribution; this table is not an exhaustive legal review.
 
-Poppins font files are supplied by Fontsource, not copied into repository handover SVGs. The README art uses generic/system font fallbacks without downloading fonts. Verify the font licence/notice included with the installed package before redistribution.
+Poppins, Barlow Condensed and Space Grotesk font files are supplied by Fontsource. The respective OFL notices are retained in [public/fonts](public/fonts/). The README art uses generic/system font fallbacks without downloading fonts. Verify all font and transitive notices before redistribution.
 
 ## authentication reference components: unresolved
 

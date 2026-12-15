@@ -9,6 +9,19 @@
   font-family: var(--shiori-font);
 }
 
+.admin-preview-banner {
+  box-sizing: border-box;
+  width: min(1372px, calc(100% - 40px));
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 194 71 / 34%);
+  border-radius: 10px;
+  background: rgb(255 194 71 / 8%);
+  color: var(--platinum);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .admin-dashboard button,
 .admin-dashboard input,
 .admin-dashboard select {
@@ -196,6 +209,11 @@
   border-radius: 50%;
   background: var(--mint);
   box-shadow: 0 0 10px rgb(50 230 197 / 38%);
+}
+.admin-live-badge.is-preview i,
+.admin-dashboard[data-preview="true"] .admin-dashboard-status > span {
+  background: var(--amber);
+  box-shadow: 0 0 10px rgb(255 194 71 / 35%);
 }
 
 .admin-dashboard-alert,

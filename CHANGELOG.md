@@ -16,6 +16,12 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Added
 
+- Director’s Cut Landing Page based on the supplied HTML, following the existing amber intro; dynamic movie artwork uses the existing catalogue adapter, bounded caching, decoded cross-fades and fixed Cinema Arena example candidates. TV Series examples remain illustrative; Anime is omitted. The Admin Dashboard remains separate from landing changes.
+
+- Retained the earlier supplied V4 Theatre Entrance implementation and comparison evidence; the newer Director’s Cut composition is the production Landing Page.
+
+- Development-only `/dev/admin-dashboard` preview using the existing Admin Dashboard, clearly marked sample data and disabled server actions; no real admin session or API calls.
+
 - Separate SUPER_ADMIN/MODERATOR access with secure IDs, mandatory encrypted RFC6238 TOTP, one-time enrollment/recovery, explicit console provisioning and role/CSRF/version/expiry-protected sessions. Shared Neon remains untouched.
 
 - Real administrative HTTP adapter, authentication category/ID/MFA/enrollment/recovery interfaces and minimal server-verified Admin dashboard; isolated PostgreSQL/HTTP and frontend lifecycle regressions plus operator/threat documentation.

@@ -1,0 +1,26 @@
+.cinema-page {
+  min-height: 100vh;
+  background: #090d11;
+}
+
+.cinema-page #main-content {
+  min-height: 100vh;
+}
+
+.cinema-skip-link {
+  position: fixed;
+  z-index: 10001;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  background: #090d11;
+  color: #f4f5f7;
+  text-decoration: none;
+}
+
+.cinema-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #ffc247;
+  outline-offset: 3px;
+}

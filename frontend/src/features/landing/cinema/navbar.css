@@ -1,0 +1,273 @@
+.cinema-landing .cinema-nav {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 4vw;
+  background: linear-gradient(#050505b5, transparent);
+  transition: background 500ms, padding 500ms;
+}
+
+.cinema-landing .cinema-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f4f5f7;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: filter 400ms, transform 400ms var(--ease-cinematic);
+}
+
+.cinema-landing .cinema-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.cinema-landing .cinema-brand:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 12px #ffc24750);
+}
+
+.cinema-landing .cinema-nav-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-18px) scale(0.94);
+  transition:
+    opacity 650ms,
+    transform 650ms var(--ease-cinematic),
+    background 600ms,
+    border-color 600ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-links {
+  border-color: #ffffff38;
+  background: linear-gradient(135deg, #181a1eea, #11161bf2);
+  box-shadow: inset 0 1px 1px #ffffff19, 0 8px 36px #0005;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.cinema-landing .cinema-nav-links a {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px clamp(8px, 1.8vw, 14px);
+  color: #f7f7f8;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 350ms, transform 300ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-links a {
+  animation: cinema-nav-item-enter 650ms var(--ease-cinematic) both;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-links a:nth-of-type(2) {
+  animation-delay: 75ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-links a:nth-of-type(3) {
+  animation-delay: 150ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-links a:nth-of-type(4) {
+  animation-delay: 225ms;
+}
+
+.cinema-landing .cinema-nav-links a:active {
+  transform: scale(0.94);
+}
+
+.cinema-landing .cinema-nav-links a[aria-current="location"] {
+  color: #fff;
+}
+
+.cinema-landing .cinema-nav-lens {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--lens-w, 90px);
+  border: 1px solid #e6d6b260;
+  border-radius: 99px;
+  background:
+    radial-gradient(ellipse at 35% 5%, #ffe3b15c, transparent 74%),
+    linear-gradient(135deg, #ffffff28, #b7a17d2c);
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -2px 8px #0004, 0 3px 10px #0005;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--lens-x, 4px));
+  transition:
+    transform 600ms cubic-bezier(0.2, 0.92, 0.23, 1.1),
+    width 600ms var(--ease-cinematic),
+    opacity 250ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav-lens {
+  opacity: 1;
+}
+
+.cinema-landing .cinema-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: cinema-nav-item-enter 1s var(--ease-cinematic) both;
+}
+
+.cinema-landing .cinema-nav-signin,
+.cinema-landing .cinema-nav-start {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.cinema-landing .cinema-nav-signin {
+  padding: 8px 7px;
+}
+
+.cinema-landing .cinema-nav-signin::after {
+  position: absolute;
+  right: 12%;
+  bottom: 4px;
+  left: 12%;
+  height: 1px;
+  background: var(--amber);
+  content: "";
+  transform: scaleX(0);
+  transition: transform 400ms var(--ease-cinematic);
+}
+
+.cinema-landing .cinema-nav-signin:hover::after {
+  transform: scaleX(1);
+}
+
+.cinema-landing .cinema-nav-start {
+  min-height: 44px;
+  gap: 8px;
+  overflow: hidden;
+  padding: 9px 10px;
+  border-radius: 2px;
+  background: var(--amber);
+  color: #14100b;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.cinema-landing .cinema-nav-start::after {
+  position: absolute;
+  inset: -80% -20%;
+  background: linear-gradient(110deg, transparent 40%, #fff5 50%, transparent 60%);
+  content: "";
+  animation: cinema-button-light 6.5s ease-in-out infinite;
+}
+
+.cinema-landing .cinema-nav-start:hover::after {
+  animation-duration: 1.5s;
+}
+
+.cinema-landing[data-motion-paused="true"] .cinema-nav * {
+  animation-play-state: paused !important;
+}
+
+@keyframes cinema-nav-item-enter {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cinema-button-light {
+  0%, 75% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (max-width: 700px) {
+  .cinema-landing .cinema-nav {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 13px 4vw;
+  }
+
+  .cinema-landing .cinema-nav-links {
+    order: 3;
+    display: none;
+    width: 100%;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .cinema-landing[data-entered="true"] .cinema-nav-links {
+    display: flex;
+    max-width: 100%;
+    margin: auto;
+  }
+
+  .cinema-landing .cinema-nav-links a {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+  }
+
+  .cinema-landing .cinema-brand {
+    gap: 5px;
+    font-size: 16px;
+  }
+
+  .cinema-landing .cinema-brand img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cinema-landing .cinema-nav-actions {
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .cinema-landing .cinema-nav-signin {
+    min-height: 40px;
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+
+  .cinema-landing .cinema-nav-start {
+    min-height: 40px;
+    padding: 8px 8px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-landing .cinema-nav,
+  .cinema-landing .cinema-nav *,
+  .cinema-landing .cinema-nav *::before,
+  .cinema-landing .cinema-nav *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -59,7 +59,8 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 
 | Path | Responsibility and architectural reason |
 |---|---|
-| [pages/public/LandingPage.tsx](../frontend/src/pages/public/LandingPage.tsx) | Composes intro, editorial navigation, 3D hero and landing sections/footer |
+| [pages/public/LandingPage.tsx](../frontend/src/pages/public/LandingPage.tsx) | Current public Landing Page entry; composes the Director’s Cut experience and leaves Authentication route modes in PublicShell |
+| [pages/public/LandingFinalPreview.tsx](../frontend/src/pages/public/LandingFinalPreview.tsx) | DEV-only repeatable IntroLoader preview of the same Landing Page; route is excluded from production |
 | [pages/public/PublicShell.tsx](../frontend/src/pages/public/PublicShell.tsx) | Lazy public route boundary; keeps Landing Page mounted between auth modes without loading its graphics in User Dashboard |
 | [pages/public/DevelopmentPreview.tsx](../frontend/src/pages/public/DevelopmentPreview.tsx) | DEV-only Interactive Movie Gallery/source-material comparison, recoverable legacy visuals, splash/dither and non-authenticating User Authentication previews |
 | [pages/public/PosterGalleryReference.tsx](../frontend/src/pages/public/PosterGalleryReference.tsx) | Development-only supplied Interactive Movie Gallery baseline in a separate iframe document; real catalogue data replaces sample content, cleanup hardened |
@@ -96,10 +97,33 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 </details>
 
 <details>
-<summary>Feature: public landing and 3D hero</summary>
+<summary>Feature: public landing, theatre and retained visuals</summary>
 
 | Path | Responsibility and architectural reason |
 |---|---|
+| [features/landing/cinema/CinemaLanding.tsx](../frontend/src/features/landing/cinema/CinemaLanding.tsx) | Current Landing Page composition: amber IntroLoader, public navbar, theatre entrance and interior sections |
+| [features/landing/cinema/Navbar.tsx](../frontend/src/features/landing/cinema/Navbar.tsx) | Public section navigation and existing member/admin authentication entry points |
+| [features/landing/cinema/Entrance.tsx](../frontend/src/features/landing/cinema/Entrance.tsx) | Stable theatre entrance/projection composition, scroll timeline, film strips and floating catalogue-art cards |
+| [features/landing/cinema/projection.ts](../frontend/src/features/landing/cinema/projection.ts) | Canvas projection/world rendering and owned rendering lifecycle |
+| [features/landing/cinema/Interior.tsx](../frontend/src/features/landing/cinema/Interior.tsx) | Interior story, discovery, feature content and local Cinema Arena demonstration orchestration |
+| [features/landing/cinema/background.ts](../frontend/src/features/landing/cinema/background.ts) | Interior cinematic canvas, staged image decoding and atomic art replacement |
+| [features/landing/cinema/artwork.ts](../frontend/src/features/landing/cinema/artwork.ts) | Movie identity/poster/backdrop mapping, title/ID deduplication and exact supplied illustrative fallback asset list |
+| [features/landing/cinema/useLandingArtwork.ts](../frontend/src/features/landing/cinema/useLandingArtwork.ts) | Existing catalogue adapter integration, 5-minute refresh, bounded local cache, image decoding, retained art and sanitized failure state |
+| [features/landing/cinema/discover.tsx](../frontend/src/features/landing/cinema/discover.tsx) and [features/landing/cinema/features.tsx](../frontend/src/features/landing/cinema/features.tsx) | Landing discovery cards and feature sections using current artwork, separate from member app modules |
+| [features/landing/cinema/arena.tsx](../frontend/src/features/landing/cinema/arena.tsx) and [arena.model.ts](../frontend/src/features/landing/cinema/arena.model.ts) | Local-only demo votes and candidate-pair selection/freeze; no server authority |
+| [features/landing/cinema/cinema.css](../frontend/src/features/landing/cinema/cinema.css), [navbar.css](../frontend/src/features/landing/cinema/navbar.css), [entrance.css](../frontend/src/features/landing/cinema/entrance.css), [interior.css](../frontend/src/features/landing/cinema/interior.css) | Scoped responsive, reduced-motion and SHIORI brand presentation for the Director’s Cut landing |
+| [public/landing/auditorium.jpg](../frontend/public/landing/auditorium.jpg), [public/landing/shiori-mark.svg](../frontend/public/landing/shiori-mark.svg) | Permanent supplied theatre environment and SHIORI brand asset |
+| [public/landing/fallback-city.jpg](../frontend/public/landing/fallback-city.jpg), [fallback-city-dark.jpg](../frontend/public/landing/fallback-city-dark.jpg), [fallback-group.jpg](../frontend/public/landing/fallback-group.jpg), [fallback-landscape.jpg](../frontend/public/landing/fallback-landscape.jpg), [fallback-landscape-dark.jpg](../frontend/public/landing/fallback-landscape-dark.jpg), [fallback-adventure.jpg](../frontend/public/landing/fallback-adventure.jpg), [fallback-drama.jpg](../frontend/public/landing/fallback-drama.jpg), [fallback-fantasy.jpg](../frontend/public/landing/fallback-fantasy.jpg), [fallback-space.jpg](../frontend/public/landing/fallback-space.jpg) | Unchanged illustrative images extracted from the supplied HTML; fallback use only when catalogue records are unavailable or unsupported |
+| [tests/landingArtwork.test.ts](../frontend/tests/landingArtwork.test.ts) | Focused mapping, relationship, uniqueness and bounded-selection regressions for landing catalogue art |
+| [public/fonts/OFL-Barlow-Condensed.txt](../frontend/public/fonts/OFL-Barlow-Condensed.txt) and [OFL-Space-Grotesk.txt](../frontend/public/fonts/OFL-Space-Grotesk.txt) | Font redistribution notices for the supplied HTML landing typography |
+| [styles/cinema-page.css](../frontend/src/styles/cinema-page.css) | Landing-only document scroll/layout and skip-link styles; does not change authenticated Admin or member pages |
+| [features/landing/theatre/TheatreEntrance.tsx](../frontend/src/features/landing/theatre/TheatreEntrance.tsx) | Retained earlier V4 implementation; not imported by the current production Landing Page |
+| [features/landing/theatre/TheatreStory.tsx](../frontend/src/features/landing/theatre/TheatreStory.tsx) | Six supplied problem/solution story bands and decorative artwork cards |
+| [features/landing/theatre/theatre.model.ts](../frontend/src/features/landing/theatre/theatre.model.ts) | Reference image/projection constants, scroll-frame equations, responsive dimensions and story copy |
+| [features/landing/theatre/useTheatreScroll.ts](../frontend/src/features/landing/theatre/useTheatreScroll.ts) | One coalesced RAF for native scroll, resize, visibility and reduced-motion lifecycle; gates hero interaction |
+| [features/landing/theatre/theatre.css](../frontend/src/features/landing/theatre/theatre.css) | Scoped SHIORI theatre stage/story styling, supplied motion, responsive and reduced-motion behavior |
+| [public/theatre/auditorium.jpg](../frontend/public/theatre/auditorium.jpg) and [public/theatre/shiori-mark.svg](../frontend/public/theatre/shiori-mark.svg) | Unchanged supplied room photograph and brand mark |
+| [public/theatre/artwork-desert.jpg](../frontend/public/theatre/artwork-desert.jpg), [public/theatre/artwork-anime.jpg](../frontend/public/theatre/artwork-anime.jpg), [public/theatre/artwork-space.jpg](../frontend/public/theatre/artwork-space.jpg) | Decorative story images only; not catalogue data |
 | [features/landing/IntroLoader.tsx](../frontend/src/features/landing/IntroLoader.tsx) | Session-based 2.8-second panel entrance with motion/focus cancellation and cleanup |
 | [Interactive Movie Gallery/PosterGallery.tsx](../frontend/src/features/landing/poster-gallery/PosterGallery.tsx) | Primary Interactive Movie Gallery hero: real catalogue artwork, loading/error geometry, accessible focus view and suspension boundary |
 | [Interactive Movie Gallery/posterEngine.ts](../frontend/src/features/landing/poster-gallery/posterEngine.ts) | Interactive Movie Gallery DOM engine adapted to keyed viewport pooling, one RAF, native pan-y, hold/drag/throw, scoped focus/typewriter and complete cleanup |
@@ -128,6 +152,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | [features/landing/HeroGlyphField.tsx](../frontend/src/features/landing/HeroGlyphField.tsx) | Cursor-reactive cinematic glyph field, separate from 3D geometry |
 | [features/landing/ArenaDemo.tsx](../frontend/src/features/landing/ArenaDemo.tsx) | Explicit simulated collaborative-selection landing interaction |
 | [features/landing/arenaDemoModel.ts](../frontend/src/features/landing/arenaDemoModel.ts) | Demo reducer, fixtures and phases; constants do not define production voting rules |
+| [tests/theatre.model.test.ts](../frontend/tests/theatre.model.test.ts) and [tests/theatre.lifecycle.test.ts](../frontend/tests/theatre.lifecycle.test.ts) | V4 viewport/projection/story math and RAF lifecycle regressions |
 
 </details>
 
@@ -302,6 +327,7 @@ Administrator Authentication uses a dedicated realm and `/api/admin` adapter. Me
 | [AdminAuth.tsx](../frontend/src/features/admin/AdminAuth.tsx) | Category/ID/password/MFA/enrollment/recovery UI, bound cancellation, no fake session |
 | [AdminRoute.tsx](../frontend/src/features/admin/AdminRoute.tsx) | Server-verified role destination, revalidation/logout and identity-scoped secrets |
 | [AdminDashboard.tsx](../frontend/src/features/admin/AdminDashboard.tsx) | Overview, administrator invitation, security and audit pages; capability-aware actions and explicit missing-directory state |
+| [AdminDashboardPreview.tsx](../frontend/src/features/admin/AdminDashboardPreview.tsx) | Development-only local preview with sample administrator/audit data; no admin HTTP requests or active session |
 | [CellContributionChart.tsx](../frontend/src/features/admin/CellContributionChart.tsx) | Keyboard-accessible cell chart for counts derived from the latest server audit events |
 | [admin-dashboard.css](../frontend/src/features/admin/admin-dashboard.css) | Responsive admin shell, cards, chart and interaction states using SHIORI colors |
 | [admin security.transport.test.tsx](../frontend/tests/admin.transport.test.tsx) | Exact body/CSRF/session/role parsing, failure/cancellation and unprivileged markup fixtures |
