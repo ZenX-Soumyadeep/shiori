@@ -197,7 +197,7 @@ describe("auth V3 keeps authentication validation and semantics", () => {
     expect(output).not.toContain("auth-optics");
   });
   test("member registration has only required fields and accessible password controls", () => {
-    const output = renderToStaticMarkup(<AuthForm {...props} mode="signup" />);
+    const output = renderToStaticMarkup(<AuthForm {...props} active mode="signup" />);
     for (const name of [
       "fullName",
       "email",
@@ -210,6 +210,19 @@ describe("auth V3 keeps authentication validation and semantics", () => {
     expect(output).not.toContain('name="country"');
     expect(output).toContain('aria-label="Show new password"');
     expect(output).toContain('aria-label="Show confirm password"');
+    expect(output.indexOf('name="fullName"')).toBeLessThan(output.indexOf('name="email"'));
+    expect(output.indexOf('name="email"')).toBeLessThan(output.indexOf('name="password"'));
+    expect(output.indexOf('name="confirmation"')).toBeLessThan(output.indexOf('name="terms"'));
+    expect(output.indexOf('name="terms"')).toBeLessThan(output.indexOf('class="prism-turnstile-wrap"'));
+    expect(output.indexOf('class="prism-turnstile-wrap"')).toBeLessThan(output.indexOf('class="prism-submit"'));
+    expect(output).toContain('class="prism-field prism-field-wide"');
+  });
+  test("member sign-in places security verification after existing-account options and before submit", () => {
+    const output = renderToStaticMarkup(<AuthForm {...props} active mode="signin" />);
+    expect(output.indexOf('name="identifier"')).toBeLessThan(output.indexOf('name="password"'));
+    expect(output.indexOf("Forgot password?")).toBeLessThan(output.indexOf('class="prism-turnstile-wrap"'));
+    expect(output.indexOf('class="prism-turnstile-wrap"')).toBeLessThan(output.indexOf('class="prism-submit"'));
+    expect(output).toContain('data-verified="false"');
   });
   test("passkey activation remains a native non-submitting button", () => {
     const output = renderToStaticMarkup(<AuthForm {...props} mode="signin" />);

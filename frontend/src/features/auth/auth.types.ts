@@ -28,6 +28,7 @@ export interface RegistrationTerms {
   version: string;
   developmentOnly: boolean;
   notice: string;
+  content: string;
 }
 
 export type ServerSession =
@@ -56,6 +57,7 @@ export interface AuthAdapter {
     input: {
       identifier: AuthIdentifier;
       password: string;
+      turnstileToken: string;
     },
     signal: AbortSignal,
   ): Promise<void>;
@@ -67,6 +69,7 @@ export interface AuthAdapter {
       password: string;
       acceptedTerms: true;
       termsVersion: string;
+      turnstileToken: string;
     },
     signal: AbortSignal,
   ): Promise<void>;

@@ -15,23 +15,37 @@ public class MemberTermsService {
     private final String currentVersion;
     private final boolean enabled;
     private final boolean developmentFixture;
+    private final String document;
 
     @Autowired
     public MemberTermsService(
             JdbcTemplate jdbcTemplate,
             @Value("${shiori.member.terms.version:}") String currentVersion,
             @Value("${shiori.member.terms.enabled:false}") boolean enabled,
-            @Value("${shiori.member.terms.development-fixture:false}") boolean developmentFixture
+            @Value("${shiori.member.terms.development-fixture:false}") boolean developmentFixture,
+            @Value("${shiori.member.terms.content:}") String document
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.currentVersion = currentVersion;
         this.enabled = enabled;
         this.developmentFixture = developmentFixture;
+        this.document = document;
     }
 
     /** Test constructor; production configuration must opt in explicitly. */
     public MemberTermsService(JdbcTemplate jdbcTemplate, String currentVersion) {
-        this(jdbcTemplate, currentVersion, true, true);
+        this(jdbcTemplate, currentVersion, true, true,
+                "Development-only fixture; this is not production legal text.");
+    }
+
+    public MemberTermsService(
+            JdbcTemplate jdbcTemplate,
+            String currentVersion,
+            boolean enabled,
+            boolean developmentFixture
+    ) {
+        this(jdbcTemplate, currentVersion, enabled, developmentFixture,
+                developmentFixture ? "Development-only fixture; this is not production legal text." : "");
     }
 
     public void requireCurrentVersion(String acceptedVersion) {
@@ -52,13 +66,17 @@ public class MemberTermsService {
         requireAvailable();
         return new TermsDisclosure(
                 currentVersion,
-                true,
-                "Development-only terms fixture. This is not legal terms and must not be used for production accounts.");
+                developmentFixture,
+                developmentFixture
+                        ? "Development-only terms fixture. This is not legal terms and must not be used for production accounts."
+                        : "Review the complete published terms below.",
+                document);
     }
 
     private void requireAvailable() {
-        if (!enabled || !developmentFixture || currentVersion == null
-                || currentVersion.isBlank() || currentVersion.length() > 64) {
+        if (!enabled || currentVersion == null || currentVersion.isBlank()
+                || currentVersion.length() > 64 || document == null
+                || document.isBlank() || document.length() > 100_000) {
             throw new MemberTermsUnavailableException();
         }
     }
@@ -93,7 +111,8 @@ public class MemberTermsService {
     public record TermsDisclosure(
             String version,
             boolean developmentOnly,
-            String notice
+            String notice,
+            String content
     ) {
     }
 }

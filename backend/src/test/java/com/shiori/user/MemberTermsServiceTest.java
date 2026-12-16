@@ -34,6 +34,28 @@ class MemberTermsServiceTest {
     }
 
     @Test
+    void configuredPublishedTermsDoNotRequireDevelopmentFixture() {
+        var published = new MemberTermsService(
+                jdbcTemplate, "approved-2026-12", true, false,
+                "Approved terms document supplied by production configuration.");
+
+        assertDoesNotThrow(() -> published.requireCurrentVersion("approved-2026-12"));
+        assertEquals(false, published.currentTerms().developmentOnly());
+        assertEquals("Approved terms document supplied by production configuration.",
+                published.currentTerms().content());
+    }
+
+    @Test
+    void productionTermsFailClosedWithoutDocumentContent() {
+        var incomplete = new MemberTermsService(
+                jdbcTemplate, "approved-2026-12", true, false, "  ");
+
+        assertThrows(IllegalStateException.class, incomplete::currentTerms);
+        assertThrows(IllegalStateException.class,
+                () -> incomplete.requireCurrentVersion("approved-2026-12"));
+    }
+
+    @Test
     void rejectsOutdatedTermsVersion() {
         assertThrows(
                 IllegalArgumentException.class,

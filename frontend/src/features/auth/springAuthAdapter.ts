@@ -1,5 +1,6 @@
 import type { AuthAdapter, RegistrationTerms, ServerSession } from "./auth.types";
 import type { AppAccountAdapter } from "../app/app.services";
+import type { OnboardingPreferenceAdapter, OnboardingPreferences, PreferenceSnapshot } from "../onboarding/onboarding.types";
 import { AuthProblem } from "./auth.service";
 
 type Csrf = { headerName?: string; token?: string };
@@ -25,9 +26,9 @@ async function csrf(fetcher: typeof fetch, signal: AbortSignal): Promise<{ heade
   return { header: body.headerName, token };
 }
 
-async function post(fetcher: typeof fetch, path: string, body: unknown, signal: AbortSignal): Promise<Response> {
+async function post(fetcher: typeof fetch, path: string, body: unknown, signal: AbortSignal, method = "POST"): Promise<Response> {
   const token = await csrf(fetcher, signal);
-  return fetcher(path, { method: "POST", credentials: "include", signal, headers: { Accept: "application/json", "Content-Type": "application/json", [token.header]: token.token }, body: JSON.stringify(body) });
+  return fetcher(path, { method, credentials: "include", signal, headers: { Accept: "application/json", "Content-Type": "application/json", [token.header]: token.token }, body: JSON.stringify(body) });
 }
 
 async function assertOk(response: Response, unauthorizedMessage = "Email or password was not accepted."): Promise<void> {
@@ -36,11 +37,12 @@ async function assertOk(response: Response, unauthorizedMessage = "Email or pass
   if (response.status === 401) throw new AuthProblem(unauthorizedMessage);
   if (response.status === 403) throw new AuthProblem(body.message ?? "This request was not permitted. Refresh the page and try again.");
   if (response.status === 409) throw new AuthProblem("An account already exists for these details.");
+  if (response.status === 429) throw new AuthProblem(body.message ?? "Too many attempts. Wait briefly and try again.");
   if (response.status === 400) throw new AuthProblem(body.message ?? "Please check the information and try again.");
   throw new AuthProblem("Authentication is temporarily unavailable. Please try again later.");
 }
 
-export function createSpringAuthAdapter(fetcher: typeof fetch = fetch): AuthAdapter & AppAccountAdapter {
+export function createSpringAuthAdapter(fetcher: typeof fetch = fetch): AuthAdapter & AppAccountAdapter & OnboardingPreferenceAdapter {
   const request = async (input: RequestInfo | URL, init?: RequestInit) => fetcher(input, init);
   return {
     destinations: { memberOnboarding: "/onboarding", memberDashboard: "/app/home", adminDashboard: "/admin/dashboard" },
@@ -53,9 +55,9 @@ export function createSpringAuthAdapter(fetcher: typeof fetch = fetch): AuthAdap
       if (data.kind !== "member" || data.role !== "USER" || typeof data.userId !== "string" || !data.userId.trim() || typeof data.onboardingComplete !== "boolean") return null;
       return { kind: "member", userId: data.userId, onboardingComplete: data.onboardingComplete };
     },
-    async memberSignIn({ identifier, password }, signal) {
+    async memberSignIn({ identifier, password, turnstileToken }, signal) {
       if (identifier.kind !== "email") throw new AuthProblem("Sign in with email is currently supported.");
-      const response = await post(request, "/api/auth/login", { email: identifier.value.trim(), password }, signal);
+      const response = await post(request, "/api/auth/login", { email: identifier.value.trim(), password, turnstileToken }, signal);
       await assertOk(response);
     },
     async getRegistrationTerms(signal): Promise<RegistrationTerms> {
@@ -63,14 +65,33 @@ export function createSpringAuthAdapter(fetcher: typeof fetch = fetch): AuthAdap
       if (response.status === 503) throw new AuthProblem("Account creation is unavailable because published terms are not configured.");
       if (!response.ok) throw new AuthProblem("The current terms could not be loaded.");
       const data = await response.json() as Partial<RegistrationTerms>;
-      if (typeof data.version !== "string" || !data.version || typeof data.developmentOnly !== "boolean" || typeof data.notice !== "string") {
+      if (typeof data.version !== "string" || !data.version || typeof data.developmentOnly !== "boolean" || typeof data.notice !== "string" || typeof data.content !== "string" || !data.content.trim()) {
         throw new AuthProblem("The current terms could not be verified.");
       }
-      return { version: data.version, developmentOnly: data.developmentOnly, notice: data.notice };
+      return { version: data.version, developmentOnly: data.developmentOnly, notice: data.notice, content: data.content };
     },
-    async register({ fullName, email, password, acceptedTerms, termsVersion }, signal) {
-      const response = await post(request, "/api/auth/register", { fullName, email, password, acceptedTerms, termsVersion }, signal);
+    async register({ fullName, email, password, acceptedTerms, termsVersion, turnstileToken }, signal) {
+      const response = await post(request, "/api/auth/register", { fullName, email, password, acceptedTerms, termsVersion, turnstileToken }, signal);
       await assertOk(response);
+    },
+    async load(userId, signal): Promise<PreferenceSnapshot | null> {
+      if (!userId.trim()) throw new AuthProblem("Your member session could not be confirmed.");
+      const response = await request("/api/onboarding/preferences", { credentials: "include", cache: "no-store", signal, headers: { Accept: "application/json" } });
+      if (response.status === 404) return null;
+      if (!response.ok) throw new AuthProblem("Your preferences could not be loaded.");
+      return await response.json() as PreferenceSnapshot;
+    },
+    async saveDraft(userId, draft: OnboardingPreferences, signal): Promise<PreferenceSnapshot> {
+      if (!userId.trim()) throw new AuthProblem("Your member session could not be confirmed.");
+      const response = await post(request, "/api/onboarding/preferences", draft, signal, "PUT");
+      await assertOk(response, "Your preferences could not be saved.");
+      return await response.json() as PreferenceSnapshot;
+    },
+    async complete(userId, draft: OnboardingPreferences, signal): Promise<PreferenceSnapshot> {
+      if (!userId.trim()) throw new AuthProblem("Your member session could not be confirmed.");
+      const response = await post(request, "/api/onboarding/preferences/complete", draft, signal);
+      await assertOk(response, "Your preferences could not be saved.");
+      return await response.json() as PreferenceSnapshot;
     },
     async requestPasswordReset() { throw new AuthProblem("Password recovery is not connected yet."); },
     readResetContext() { return null; },

@@ -41,7 +41,7 @@ class AdminPostgresTest {
         assertTrue(Boolean.getBoolean("admin.test.disposable"),"Explicit disposable-database acknowledgement required");
         assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/admin_test"),"Only the named loopback disposable database is allowed");
         byte[] key=new byte[32];new java.security.SecureRandom().nextBytes(key);
-        context=new SpringApplicationBuilder(ShioriApplication.class).web(WebApplicationType.SERVLET)
+        context=new SpringApplicationBuilder(ShioriApplication.class,com.shiori.auth.MemberTurnstileTestConfiguration.class).web(WebApplicationType.SERVLET)
             .initializers(c -> c.getBeanFactory().registerSingleton("adminTestClock",clock))
             .run("--server.port=0","--server.address=127.0.0.1","--spring.profiles.active=admin",
                 "--spring.datasource.url="+url,"--spring.datasource.username=postgres","--spring.datasource.password=",
@@ -49,7 +49,10 @@ class AdminPostgresTest {
                 "--spring.jpa.show-sql=false","--shiori.admin.enabled=true","--shiori.admin.secure-cookie=false",
                 "--shiori.admin.totp-key="+Base64.getEncoder().encodeToString(key),
                 "--shiori.member.terms.enabled=true","--shiori.member.terms.version=development-fixture-v1",
-                "--shiori.member.terms.development-fixture=true","--logging.level.root=WARN");
+                "--shiori.member.terms.content=Development-only test fixture.",
+                "--shiori.member.terms.development-fixture=true",
+                "--shiori.turnstile.secret-key=1x0000000000000000000000000000000AA",
+                "--shiori.turnstile.allow-test-credentials=true","--logging.level.root=WARN");
         service=context.getBean(AdminService.class); store=context.getBean(AdminStore.class);crypto=context.getBean(AdminCrypto.class);jdbc=context.getBean(JdbcTemplate.class);
         assertEquals("admin_test",jdbc.queryForObject("select current_database()",String.class));
         mvc=MockMvcBuilders.webAppContextSetup((WebApplicationContext)context).apply(springSecurity()).build();
@@ -75,7 +78,7 @@ class AdminPostgresTest {
     Actor initial(){return enroll(service.bootstrap("Initial Super Admin"),"browser-super");}
     AdminProblem problem(org.junit.jupiter.api.function.Executable action,String code){var p=assertThrows(AdminProblem.class,action);assertEquals(code,p.code);return p;}
     @Test void migrationIsPostgresAdditiveCaseSensitiveAndLegacyAdminStaysSeparate() {
-        assertEquals(5,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
+        assertEquals(7,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
         jdbc.update("INSERT INTO users(username,email,password_hash,role) VALUES('legacy','legacy@example.invalid','hash','ADMIN')");
         var invitation=service.bootstrap("Initial");
         assertNotNull(store.byLogin(invitation.administratorId()));
@@ -256,12 +259,12 @@ class AdminPostgresTest {
     }
     @Test void realMemberRegistrationNeverGrantsAdminAndMemberContextCannotEnterRealm() throws Exception {
         mvc.perform(post("/api/auth/register").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"fullName\":\"Member Fixture\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"acceptedTerms\":true,\"termsVersion\":\"development-fixture-v1\",\"role\":\"SUPER_ADMIN\"}"))
+            .contentType("application/json").content("{\"fullName\":\"Member Fixture\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"acceptedTerms\":true,\"termsVersion\":\"development-fixture-v1\",\"turnstileToken\":\"member-registration-test-token\",\"role\":\"SUPER_ADMIN\"}"))
             .andExpect(status().isCreated());
         assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE email='member@example.invalid'",String.class));
         assertNull(jdbc.queryForObject("SELECT username FROM users WHERE email='member@example.invalid'",String.class));
         var login=mvc.perform(post("/api/auth/login").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\"}"))
+            .contentType("application/json").content("{\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"turnstileToken\":\"member-login-test-token\"}"))
             .andExpect(status().isNoContent()).andReturn();
         mvc.perform(get("/api/admin/dashboard").session((MockHttpSession)login.getRequest().getSession(false))).andExpect(status().isUnauthorized());
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM sentinel_accounts",Integer.class));

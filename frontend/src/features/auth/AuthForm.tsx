@@ -1,5 +1,5 @@
 import type { FocusEvent, FormEvent, InputHTMLAttributes } from "react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { AuthNotice } from "./auth.hooks";
 import { useAuthAction } from "./auth.hooks";
@@ -14,6 +14,7 @@ import {
 } from "./auth.service";
 import type { AuthDraft, MemberAuthFormMode } from "./auth.types";
 import type { FieldErrors } from "./auth.validation";
+import { TurnstileWidget } from "./TurnstileWidget";
 import {
   DEFAULT_PASSWORD_POLICY,
   hasErrors,
@@ -37,12 +38,14 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string;
   error?: string | undefined;
   secret?: boolean;
+  wrapperClassName?: string;
 }
 function Field({
   label,
   name,
   error,
   secret = false,
+  wrapperClassName,
   type = "text",
   ...props
 }: FieldProps) {
@@ -54,7 +57,7 @@ function Field({
       .join(" ") || undefined;
 
   return (
-    <div className="prism-field">
+    <div className={["prism-field", wrapperClassName].filter(Boolean).join(" ")}>
       <label htmlFor={id}>{label}</label>
 
       <div className="prism-input-wrap">
@@ -125,12 +128,21 @@ export function AuthForm({
   const [termsNotice, setTermsNotice] = useState<string | null>(null);
   const [termsLoading, setTermsLoading] = useState(false);
   const [termsFailure, setTermsFailure] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [turnstileUnavailable, setTurnstileUnavailable] = useState(false);
   const action = useAuthAction(active);
   const pending =
     action.pending ||
     (import.meta.env.DEV && preview && previewFeedback === "pending");
 
   const termsErrorId = useId();
+
+  const onTurnstileToken = useCallback((token: string | null) => {
+    setTurnstileToken(token);
+    if (token) setTurnstileUnavailable(false);
+  }, []);
+  const onTurnstileUnavailable = useCallback(() => setTurnstileUnavailable(true), []);
 
   const policy = DEFAULT_PASSWORD_POLICY;
 
@@ -255,6 +267,12 @@ export function AuthForm({
       return;
     }
 
+    const protectedMemberSubmission = mode === "signin" || mode === "signup";
+    if (!(import.meta.env.DEV && preview) && protectedMemberSubmission && !turnstileToken) {
+      void action.run(async () => { throw new AuthProblem("Complete the security check before continuing."); });
+      return;
+    }
+
     if (import.meta.env.DEV && preview) {
       clearSecrets(node);
       void action.run(
@@ -265,7 +283,8 @@ export function AuthForm({
     }
 
     void action.run(async (signal) => {
-        clearSecrets(node);
+      const verifiedHumanToken = turnstileToken;
+      try {
         const adapter = requireAuthAdapter();
 
         if (mode === "signin") {
@@ -275,12 +294,14 @@ export function AuthForm({
             {
               identifier,
               password: text(data, "password"),
+              turnstileToken: verifiedHumanToken!,
             },
             signal,
           );
 
           signal.throwIfAborted();
           await finishAuthentication("member", signal);
+          clearSecrets(node);
           return;
         }
 
@@ -299,10 +320,12 @@ export function AuthForm({
               password: text(data, "password"),
               acceptedTerms: true,
               termsVersion: termsVersion ?? "development-preview",
+              turnstileToken: verifiedHumanToken!,
             },
             signal,
           );
 
+          clearSecrets(node);
           return "Account created. Sign in with your email address and password.";
         }
 
@@ -337,7 +360,15 @@ export function AuthForm({
 
           return "Password updated. Sign in with your new password.";
         }
-
+      } finally {
+        // Siteverify consumes a token when the request reaches the server. Keep it
+        // available while fields are edited or the request is pending, then reset
+        // after the attempt resolves. Failed credentials retain the entered values.
+        if (protectedMemberSubmission) {
+          setTurnstileToken(null);
+          setTurnstileResetKey((value) => value + 1);
+        }
+      }
     });
   }
 
@@ -366,6 +397,7 @@ export function AuthForm({
             <Field
               label="Full name"
               name="fullName"
+              wrapperClassName="prism-field-wide"
               autoComplete="name"
               autoCapitalize="words"
               required
@@ -405,6 +437,7 @@ export function AuthForm({
             <Field
               label="Email address"
               name="email"
+              wrapperClassName={mode === "signup" ? "prism-field-wide" : undefined}
               type="email"
               autoComplete="email"
               autoCapitalize="none"
@@ -516,7 +549,20 @@ export function AuthForm({
             </p>
           )}
 
-          <button type="submit" className="prism-submit" disabled={mode === "signup" && !preview && (termsLoading || !termsVersion)}>
+          {!preview && active && (mode === "signin" || mode === "signup") && (
+            <TurnstileWidget
+              action={mode === "signup" ? "register" : "login"}
+              resetKey={turnstileResetKey}
+              verified={Boolean(turnstileToken)}
+              onToken={onTurnstileToken}
+              onUnavailable={onTurnstileUnavailable}
+            />
+          )}
+
+          <button type="submit" className="prism-submit" disabled={
+            (mode === "signup" && !preview && (termsLoading || !termsVersion)) ||
+            (!preview && (mode === "signin" || mode === "signup") && (!turnstileToken || turnstileUnavailable))
+          }>
             <span>{pending ? "Please wait…" : submitLabel}</span>
             <span aria-hidden="true">→</span>
           </button>

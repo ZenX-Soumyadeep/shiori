@@ -15,6 +15,9 @@ import com.shiori.user.InvalidPasswordException;
 import com.shiori.user.InvalidMemberTermsVersionException;
 import com.shiori.user.MemberTermsUnavailableException;
 import com.shiori.user.UserAlreadyExistsException;
+import com.shiori.onboarding.MemberPreferenceAccessException;
+import com.shiori.auth.MemberRateLimitException;
+import com.shiori.auth.TurnstileException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -48,6 +51,14 @@ public class GlobalExceptionHandler {
     ) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "TERMS_UNAVAILABLE",
                 "Account creation is unavailable because published terms are not configured.");
+    }
+
+    @ExceptionHandler(MemberPreferenceAccessException.class)
+    public ResponseEntity<ErrorResponse> handlePreferenceAccess(
+            MemberPreferenceAccessException exception
+    ) {
+        return error(HttpStatus.FORBIDDEN, "PREFERENCE_ACCESS_DENIED",
+                "The member account could not be confirmed.");
     }
 
     @ExceptionHandler(InvalidPasswordException.class)
@@ -110,6 +121,19 @@ public class GlobalExceptionHandler {
     ) {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "REQUEST_FAILED",
                 "The request could not be completed.");
+    }
+
+    @ExceptionHandler(TurnstileException.class)
+    public ResponseEntity<ErrorResponse> handleTurnstile(TurnstileException exception) {
+        return error(exception.status(), exception.code(), exception.getMessage());
+    }
+
+    @ExceptionHandler(MemberRateLimitException.class)
+    public ResponseEntity<ErrorResponse> handleMemberRateLimit(MemberRateLimitException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", Long.toString(exception.retryAfterSeconds()))
+                .body(new ErrorResponse("RATE_LIMITED",
+                        "Too many attempts. Wait briefly and try again.", Instant.now()));
     }
 
     @ExceptionHandler(Exception.class)

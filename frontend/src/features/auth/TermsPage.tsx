@@ -26,17 +26,18 @@ export default function TermsPage() {
       <article>
         <p className="prism-eyebrow">SHIORI · ACCOUNT TERMS</p>
         <h1 id="terms-title">Terms of use</h1>
-        {terms?.developmentOnly ? (
+        {terms ? (
           <>
-            <p><strong>Development-only acceptance fixture</strong></p>
+            {terms.developmentOnly && <p><strong>Development-only acceptance fixture</strong></p>}
             <p>{terms.notice}</p>
             <p>Version: <code>{terms.version}</code></p>
-            <p>No production legal terms are published in this environment.</p>
+            {terms.developmentOnly && <p>No production legal terms are published in this environment.</p>}
+            <div className="prism-terms-content" aria-label="Complete terms of use">
+              {terms.content}
+            </div>
           </>
         ) : unavailable ? (
           <p role="status">Published terms are unavailable. Account creation is currently closed.</p>
-        ) : terms ? (
-          <p role="status">Terms version <code>{terms.version}</code>: {terms.notice}</p>
         ) : (
           <p role="status">Loading the currently presented terms…</p>
         )}

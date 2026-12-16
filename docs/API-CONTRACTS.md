@@ -15,13 +15,29 @@ The current frontend initializes `createSpringAuthAdapter()` before React render
 | Request | Contract and authority |
 |---|---|
 | `GET /api/auth/csrf` | Initializes the member CSRF cookie; the SPA sends the decoded raw cookie value in `X-XSRF-TOKEN`, never the masked JSON token. |
-| `GET /api/auth/terms` | Returns the configured terms version and development-only disclosure, or unavailable when no terms document/configuration is approved. |
-| `POST /api/auth/register` | `{ "fullName": string, "email": string, "password": string, "acceptedTerms": true, "termsVersion": string }`; returns `201` with no session. The server chooses role/status, normalizes email, hashes the password, records terms transactionally and leaves username null. |
-| `POST /api/auth/login` | `{ "email": string, "password": string }`; returns `204` after session fixation protection and session-context persistence. Invalid credentials remain generic. |
+| `GET /api/auth/terms` | Returns the configured terms version, complete document text, notice and development-only flag. Returns `503` unless terms are enabled and both nonblank version and document text are configured. |
+| `POST /api/auth/register` | `{ "fullName": string, "email": string, "password": string, "acceptedTerms": true, "termsVersion": string, "turnstileToken": string }`; returns `201` with no session. The server verifies action `register`, chooses role/status, normalizes email, hashes the password, records terms transactionally and leaves username null. |
+| `POST /api/auth/login` | `{ "email": string, "password": string, "turnstileToken": string }`; returns `204` after action `login` verification, session fixation protection and session-context persistence. Invalid credentials remain generic. |
 | `GET /api/auth/me` | Returns `{ "kind":"member", "userId":string, "role":"USER", "onboardingComplete":boolean }` from the current database account, or `401`. |
 | `POST /api/auth/logout` | Requires current CSRF, invalidates the server session and returns `204`. |
 
 The member session uses the HTTP-only `JSESSIONID` cookie and server-side `HttpSessionSecurityContextRepository`; production cookies are Secure/SameSite=Lax. Development's `dev` profile disables Secure only for the loopback HTTP environment. The frontend routes only after a fresh server session lookup: incomplete members to `/onboarding`, completed members to `/app/home`. Registration itself does not authenticate.
+
+Cloudflare Turnstile is rendered from the official explicit-render API for member login and registration only. The browser sends the fresh widget token in the corresponding JSON body; the server posts it to the fixed Cloudflare Siteverify endpoint and requires success, exact production hostname and expected action. Tokens are atomically consumed by fingerprint in V7 to reject replays across instances. The official dummy pair is enabled only for local development/tests; production rejects dummy or missing secrets. Admin TOTP QR enrollment is separate and unchanged.
+
+V7 adds hashed PostgreSQL rate-limit buckets and consumed-token fingerprints. Registration is limited per IP and normalized email. Login applies a bounded IP request ceiling and progressive temporary backoff after repeated credential failures; successful login clears failure buckets. Only `CF-Connecting-IP` is considered in production, and only when the backend is reachable through the trusted Cloudflare Worker binding; `X-Forwarded-For` is ignored. Direct development requests use the socket peer. No raw email, IP, Turnstile token, password or Turnstile secret is stored in the abuse tables or logged.
+
+## Member preferences API
+
+The current frontend adapter is configured before React renders and sends the verified member session cookie with every request. The server derives identity from `MemberPrincipal`; no user ID is accepted from a request body or path. All mutations require the same raw `XSRF-TOKEN` cookie value in `X-XSRF-TOKEN`.
+
+| Request | Contract and authority |
+|---|---|
+| `GET /api/onboarding/preferences` | Returns `{ "userId": string, "preferences": OnboardingPreferences }`; an account with no saved draft receives version-1 defaults. |
+| `PUT /api/onboarding/preferences` | Saves a validated version-1 draft as JSONB. Body fields mirror `OnboardingPreferences`; caller-supplied completion is ignored and cannot clear completed account state. |
+| `POST /api/onboarding/preferences/complete` | Saves the validated document, normalizes progress to `reveal`, and marks `users.onboarding_complete=true` in the same transaction. Empty preference selections support the existing skip flow. |
+
+Flyway V6 adds `member_preferences` with a user foreign key, JSON-object constraint and update timestamp. No V1–V5 migration is edited. Only active USER sessions may read or mutate their own data; administrators and unauthenticated callers are denied.
 
 The backend-branch observations below are a dated historical snapshot, not the current integration contract.
 

@@ -63,7 +63,8 @@ class MemberRegistrationRequestTest {
                     "member@example.test",
                     "abcdefgh",
                     true,
-                    "test-terms-v1"
+                    "test-terms-v1",
+                    "test-turnstile-token"
             );
 
             assertTrue(
@@ -84,7 +85,8 @@ class MemberRegistrationRequestTest {
                     "invalid-email",
                     "short",
                     false,
-                    ""
+                    "",
+                    "test-turnstile-token"
             );
 
             assertEquals(
@@ -103,7 +105,8 @@ class MemberRegistrationRequestTest {
                 "member@example.test",
                 "private-password",
                 true,
-                "test-terms-v1"
+                "test-terms-v1",
+                "private-turnstile-token"
         );
 
         assertFalse(
@@ -113,5 +116,6 @@ class MemberRegistrationRequestTest {
         assertFalse(
                 request.toString().contains("member@example.test")
         );
+        assertFalse(request.toString().contains("private-turnstile-token"));
     }
 }
