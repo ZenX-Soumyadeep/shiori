@@ -406,6 +406,25 @@
   display: block;
   margin: 3px auto 0;
 }
+.prism-turnstile-wrap {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 88px;
+}
+.prism-turnstile {
+  width: min(100%, 304px);
+  min-height: 65px;
+  display: flex;
+  justify-content: flex-start;
+  overflow: visible;
+}
+.prism-turnstile iframe { max-width: 100%; color-scheme: dark; }
+.prism-turnstile-status { min-height: 16px; }
+.prism-turnstile-retry { justify-self: start; min-height: 32px; padding-block: 2px; }
 .prism-notice {
   margin: 14px 0 0;
   padding: 12px;
@@ -476,12 +495,7 @@
   .prism-dialog[data-view="signup"] .prism-form fieldset > * {
     grid-column: 1 / -1;
   }
-  .prism-dialog[data-view="signup"]
-    .prism-form
-    fieldset
-    > .prism-field:nth-child(-n + 2) {
-    grid-column: auto;
-  }
+  .prism-dialog[data-view="signup"] .prism-form fieldset > .prism-field-wide { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
   .prism-dialog {
@@ -640,3 +654,9 @@
 }
 .prism-terms-document h1 { margin: 8px 0 24px; }
 .prism-terms-document p { line-height: 1.7; }
+.prism-terms-content {
+  color: var(--platinum);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

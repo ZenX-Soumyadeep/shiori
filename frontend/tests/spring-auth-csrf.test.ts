@@ -20,18 +20,19 @@ describe("Spring member authentication CSRF cookie contract", () => {
     const adapter = createSpringAuthAdapter((async (input, init) => {
       const url = String(input); calls.push({ url, init });
       if (url.endsWith("/csrf")) return Response.json({ headerName: "X-XSRF-TOKEN", token: "masked-json-token" });
-      if (url.endsWith("/terms")) return Response.json({ version: "dev-v1", developmentOnly: true, notice: "Not legal terms." });
+      if (url.endsWith("/terms")) return Response.json({ version: "dev-v1", developmentOnly: true, notice: "Not legal terms.", content: "Development fixture only." });
       return new Response(null, { status: 201 });
     }) as typeof fetch);
 
     const terms = await adapter.getRegistrationTerms?.(new AbortController().signal);
     expect(terms?.version).toBe("dev-v1");
-    await adapter.register({ fullName: "Member", email: "member@example.test", password: "password", acceptedTerms: true, termsVersion: "dev-v1" }, new AbortController().signal);
+    expect(terms?.content).toBe("Development fixture only.");
+    await adapter.register({ fullName: "Member", email: "member@example.test", password: "password", acceptedTerms: true, termsVersion: "dev-v1", turnstileToken: "register-token" }, new AbortController().signal);
     expect(calls.map((call) => call.url)).toEqual(["/api/auth/terms", "/api/auth/csrf", "/api/auth/register"]);
     expect(calls.every((call) => call.init?.credentials === "include")).toBe(true);
     expect(new Headers(calls[2]?.init?.headers).get("X-XSRF-TOKEN")).toBe("raw+csrf=");
     expect(new Headers(calls[2]?.init?.headers).get("X-XSRF-TOKEN")).not.toBe("masked-json-token");
-    expect(JSON.parse(String(calls[2]?.init?.body))).toEqual({ fullName: "Member", email: "member@example.test", password: "password", acceptedTerms: true, termsVersion: "dev-v1" });
+    expect(JSON.parse(String(calls[2]?.init?.body))).toEqual({ fullName: "Member", email: "member@example.test", password: "password", acceptedTerms: true, termsVersion: "dev-v1", turnstileToken: "register-token" });
   });
 
   test("maps only the authoritative member session contract and sends email login fields", async () => {
@@ -43,8 +44,8 @@ describe("Spring member authentication CSRF cookie contract", () => {
       if (url.endsWith("/login")) return new Response(null, { status: 204 });
       return Response.json({ kind: "member", userId: "42", role: "USER", onboardingComplete: true });
     }) as typeof fetch);
-    await adapter.memberSignIn({ identifier: { kind: "email", value: "  member@example.test " }, password: "short" }, new AbortController().signal);
-    expect(JSON.parse(String(calls[1]?.init?.body))).toEqual({ email: "member@example.test", password: "short" });
+    await adapter.memberSignIn({ identifier: { kind: "email", value: "  member@example.test " }, password: "short", turnstileToken: "login-token" }, new AbortController().signal);
+    expect(JSON.parse(String(calls[1]?.init?.body))).toEqual({ email: "member@example.test", password: "short", turnstileToken: "login-token" });
     expect(await adapter.getServerSession(new AbortController().signal)).toEqual({ kind: "member", userId: "42", onboardingComplete: true });
   });
 
@@ -55,7 +56,7 @@ describe("Spring member authentication CSRF cookie contract", () => {
       if (String(input).endsWith("/csrf")) return Response.json({ headerName: "X-XSRF-TOKEN", token: "masked" });
       dispatched = true; return Response.json({});
     }) as typeof fetch);
-    await expect(adapter.memberSignIn({ identifier: { kind: "email", value: "m@example.test" }, password: "x" }, new AbortController().signal)).rejects.toThrow();
+    await expect(adapter.memberSignIn({ identifier: { kind: "email", value: "m@example.test" }, password: "x", turnstileToken: "test" }, new AbortController().signal)).rejects.toThrow();
     expect(dispatched).toBe(false);
   });
 
@@ -64,7 +65,7 @@ describe("Spring member authentication CSRF cookie contract", () => {
     const adapter = createSpringAuthAdapter((async (input) => String(input).endsWith("/csrf")
       ? Response.json({ headerName: "X-XSRF-TOKEN", token: "masked" })
       : Response.json({ code: "CSRF_REJECTED", message: "The security token expired. Refresh and try again." }, { status: 403 })) as typeof fetch);
-    await expect(adapter.memberSignIn({ identifier: { kind: "email", value: "member@example.test" }, password: "pw" }, new AbortController().signal))
+    await expect(adapter.memberSignIn({ identifier: { kind: "email", value: "member@example.test" }, password: "pw", turnstileToken: "test" }, new AbortController().signal))
       .rejects.toThrow("The security token expired. Refresh and try again.");
   });
 

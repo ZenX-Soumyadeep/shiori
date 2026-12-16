@@ -48,7 +48,7 @@ Member auth completion uses `/onboarding` for incomplete server sessions and `/a
 
 ## Backend: current integration checkout
 
-This checkout contains the restored Java source under `backend/`, including member authentication and the separate `com.shiori.admin` security package. Flyway migrations V1–V5 provide the member identity/terms foundation, onboarding state and separate administrator schema. [Backend README](../backend/README.md) owns the current source map and safe commands.
+This checkout contains the restored Java source under `backend/`, including member authentication and the separate `com.shiori.admin` security package. Flyway V1–V5 provide member identity/terms, onboarding status and the separate administrator schema; V6 stores validated member preferences as JSONB; V7 adds hashed member-auth throttles and single-use Turnstile token fingerprints. The authenticated onboarding API derives the account ID from the server principal and commits preference completion with the users flag transactionally. Member login/registration verify Turnstile server-side; abuse controls use PostgreSQL and the trusted Worker client-IP header. [Backend README](../backend/README.md) owns the current source map and safe commands.
 
 Source inspection does not prove a connected database, live server, production profile, deployed migration or working member browser session. The admin frontend adapter is wired to the implemented `/api/admin` source boundary; production routing and browser acceptance remain unverified. Earlier backend-absent and origin/backend snapshots remain dated history in [Repository handover](REPOSITORY-HANDOVER.md) and [Acceptance](ACCEPTANCE.md).
 

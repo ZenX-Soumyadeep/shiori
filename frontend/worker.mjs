@@ -149,6 +149,7 @@ export default {
 
       if (
         path.startsWith("/api/auth/") ||
+        path.startsWith("/api/onboarding/") ||
         path.startsWith("/api/admin/")
       ) {
         const target =

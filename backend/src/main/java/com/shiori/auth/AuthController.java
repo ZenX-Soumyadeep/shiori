@@ -43,6 +43,8 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
+    private final TurnstileVerifier turnstileService;
+    private final MemberAbusePreventionService abusePrevention;
 
     public AuthController(
             UserService userService,
@@ -50,7 +52,9 @@ public class AuthController {
             MemberTermsService memberTermsService,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
-            SessionAuthenticationStrategy sessionAuthenticationStrategy
+            SessionAuthenticationStrategy sessionAuthenticationStrategy,
+            TurnstileVerifier turnstileService,
+            MemberAbusePreventionService abusePrevention
     ) {
         this.userService = userService;
         this.userRepository = userRepository;
@@ -58,6 +62,8 @@ public class AuthController {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
+        this.turnstileService = turnstileService;
+        this.abusePrevention = abusePrevention;
     }
 
     @GetMapping("/csrf")
@@ -72,7 +78,12 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public void register(@Valid @RequestBody MemberRegistrationRequest request) {
+    public void register(@Valid @RequestBody MemberRegistrationRequest request,
+            HttpServletRequest httpRequest) {
+        String clientIp = abusePrevention.clientIp(httpRequest);
+        abusePrevention.checkRegistrationIp(clientIp);
+        turnstileService.verify(request.turnstileToken(), "register", clientIp);
+        abusePrevention.checkRegistrationEmail(request.email());
         userService.registerMember(request);
     }
 
@@ -83,14 +94,24 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String clientIp = abusePrevention.clientIp(httpRequest);
+        abusePrevention.checkLogin(email, clientIp);
+        turnstileService.verify(request.turnstileToken(), "login", clientIp);
+
         if (!MemberPasswordPolicy.isBcryptCompatible(request.password())) {
+            abusePrevention.recordLoginFailure(email, clientIp);
             throw new BadCredentialsException("Invalid email or password");
         }
 
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(
-                        email, request.password()));
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()));
+        } catch (org.springframework.security.core.AuthenticationException exception) {
+            abusePrevention.recordLoginFailure(email, clientIp);
+            throw new BadCredentialsException("Invalid email or password");
+        }
 
         if (!(authentication.getPrincipal() instanceof MemberPrincipal)) {
             throw new BadCredentialsException("Invalid email or password");
@@ -103,6 +124,7 @@ public class AuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, httpRequest, httpResponse);
+        abusePrevention.clearLoginFailures(email, clientIp);
     }
 
     @GetMapping("/me")

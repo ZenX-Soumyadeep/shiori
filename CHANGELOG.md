@@ -4,7 +4,19 @@ No formal project release has been recorded. This file starts with the current w
 
 ## Unreleased
 
+### Added
+
+- Added authenticated member preference load/draft/complete endpoints and forward-only V6 JSONB persistence. Completion stores the preferences and onboarding flag transactionally; the frontend adapter initializes before React and the Worker forwards the API namespace.
+
+- Added server-verified Cloudflare Turnstile to member login and registration, bounded HMAC-keyed PostgreSQL rate limiting, and one-use token replay persistence in forward-only V7. Official Cloudflare dummy credentials are restricted to development/test profiles.
+
+### Changed
+
+- Production registration accepts only an explicitly enabled, versioned terms document supplied by the operator. The frontend displays the server-provided text; missing configuration keeps registration closed. The development fixture remains isolated.
+
 ### Fixed
+
+- Fixed member Turnstile integration for official development dummy credentials without weakening production token replay checks; preserve registration/login values until the server response, reset consumed widget tokens afterward, and align widget/form ordering and field widths.
 
 - Integrated the incoming Admin Dashboard naming/routes with the existing member Spring adapter; retained R03–R05 session/CSRF/registration behavior and V1–V5 migrations. Retired member QR UI remains replaced by the native passkey boundary; administrator TOTP enrollment QR remains intact.
 

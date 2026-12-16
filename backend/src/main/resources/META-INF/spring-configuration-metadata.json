@@ -8,6 +8,58 @@
   ],
   "properties": [
     {
+      "name": "shiori.member.terms.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables registration only when a nonblank terms version and complete terms document are configured.",
+      "sourceType": "com.shiori.user.MemberTermsService",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.member.terms.version",
+      "type": "java.lang.String",
+      "description": "Operator-approved current terms version presented to members and recorded on acceptance.",
+      "sourceType": "com.shiori.user.MemberTermsService"
+    },
+    {
+      "name": "shiori.member.terms.content",
+      "type": "java.lang.String",
+      "description": "Complete operator-approved terms document text. Blank content keeps registration closed.",
+      "sourceType": "com.shiori.user.MemberTermsService"
+    },
+    {
+      "name": "shiori.member.terms.development-fixture",
+      "type": "java.lang.Boolean",
+      "description": "Labels the explicitly non-legal development fixture; it is not required for configured production terms.",
+      "sourceType": "com.shiori.user.MemberTermsService",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.turnstile.secret-key",
+      "type": "java.lang.String",
+      "description": "Server-side Cloudflare Turnstile secret; required and must not use a dummy value outside isolated development and tests.",
+      "sourceType": "com.shiori.auth.TurnstileService"
+    },
+    {
+      "name": "shiori.turnstile.expected-hostname",
+      "type": "java.lang.String",
+      "description": "Exact hostname required in production Siteverify responses.",
+      "sourceType": "com.shiori.auth.TurnstileService",
+      "defaultValue": "shiori.cinema-labs.workers.dev"
+    },
+    {
+      "name": "shiori.turnstile.allow-test-credentials",
+      "type": "java.lang.Boolean",
+      "description": "Allows Cloudflare's documented test secrets only for local development and automated tests.",
+      "sourceType": "com.shiori.auth.TurnstileService",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.security.client-ip-header",
+      "type": "java.lang.String",
+      "description": "Trusted edge-generated client address header; set only when requests can reach the backend exclusively through that proxy.",
+      "sourceType": "com.shiori.auth.MemberAbusePreventionService"
+    },
+    {
       "name": "shiori.admin.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether the dedicated administrative authentication service is enabled.",

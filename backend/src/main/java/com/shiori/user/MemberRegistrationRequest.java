@@ -26,7 +26,11 @@ public record MemberRegistrationRequest(
 
         @NotBlank
         @Size(max = 64)
-        String termsVersion
+        String termsVersion,
+
+        @NotBlank
+        @Size(max = 2048)
+        String turnstileToken
 
 ) {
 
@@ -34,6 +38,12 @@ public record MemberRegistrationRequest(
         if (fullName != null) fullName = fullName.trim();
         if (email != null) email = email.trim();
         if (termsVersion != null) termsVersion = termsVersion.trim();
+    }
+
+    /** Domain-only construction for persistence tests; HTTP validation requires a token. */
+    public MemberRegistrationRequest(String fullName, String email, String password,
+            Boolean acceptedTerms, String termsVersion) {
+        this(fullName, email, password, acceptedTerms, termsVersion, null);
     }
 
     @AssertTrue(

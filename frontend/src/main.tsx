@@ -15,6 +15,7 @@ import "./styles/global.css";
 import { configureAuthAdapter } from "./features/auth/auth.service";
 import { createSpringAuthAdapter } from "./features/auth/springAuthAdapter";
 import { configureAppAccountAdapter } from "./features/app/app.services";
+import { configureOnboardingPreferences } from "./features/onboarding/onboarding.service";
 
 const rootElement = document.getElementById("root");
 
@@ -28,6 +29,7 @@ if (import.meta.env.PROD) {
 const springAuthAdapter = createSpringAuthAdapter();
 configureAuthAdapter(springAuthAdapter);
 configureAppAccountAdapter(springAuthAdapter);
+configureOnboardingPreferences(springAuthAdapter);
 createRoot(rootElement).render(
   <StrictMode>
     <App />

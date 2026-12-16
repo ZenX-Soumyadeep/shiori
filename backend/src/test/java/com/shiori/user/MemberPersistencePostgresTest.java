@@ -35,6 +35,7 @@ class MemberPersistencePostgresTest {
     private static UserRepository users;
     private static JdbcTemplate jdbc;
     private static PasswordEncoder passwordEncoder;
+    private static com.shiori.auth.MemberAbusePreventionService abusePrevention;
     private static URI baseUri;
 
     @BeforeAll
@@ -45,7 +46,7 @@ class MemberPersistencePostgresTest {
         assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/member_test"),
                 "Only the named loopback member_test database is allowed");
 
-        context = new SpringApplicationBuilder(ShioriApplication.class)
+        context = new SpringApplicationBuilder(ShioriApplication.class, com.shiori.auth.MemberTurnstileTestConfiguration.class)
                 .web(WebApplicationType.SERVLET)
                 .run(
                         "--server.address=127.0.0.1",
@@ -66,7 +67,10 @@ class MemberPersistencePostgresTest {
                         "--shiori.security.cors.allowed-origins=http://127.0.0.1:5173",
                         "--shiori.member.terms.enabled=true",
                         "--shiori.member.terms.version=member-test-terms-v1",
+                        "--shiori.member.terms.content=Isolated test-only terms fixture.",
                         "--shiori.member.terms.development-fixture=true",
+                        "--shiori.turnstile.secret-key=1x0000000000000000000000000000000AA",
+                        "--shiori.turnstile.allow-test-credentials=true",
                         "--shiori.admin.enabled=true",
                         "--shiori.admin.totp-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
 
@@ -74,11 +78,12 @@ class MemberPersistencePostgresTest {
         users = context.getBean(UserRepository.class);
         jdbc = context.getBean(JdbcTemplate.class);
         passwordEncoder = context.getBean(PasswordEncoder.class);
+        abusePrevention = context.getBean(com.shiori.auth.MemberAbusePreventionService.class);
         int port = Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
         baseUri = URI.create("http://127.0.0.1:" + port);
         assertEquals("member_test",
                 jdbc.queryForObject("SELECT current_database()", String.class));
-        assertEquals(List.of(1, 2, 3, 4, 5), jdbc.queryForList(
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), jdbc.queryForList(
                 "SELECT version::integer FROM flyway_schema_history WHERE success ORDER BY installed_rank",
                 Integer.class));
     }
@@ -87,7 +92,8 @@ class MemberPersistencePostgresTest {
     void clearOnlyTheNamedDisposableDatabase() {
         assertEquals("member_test",
                 jdbc.queryForObject("SELECT current_database()", String.class));
-        jdbc.execute("TRUNCATE member_terms_acceptance, users RESTART IDENTITY CASCADE");
+        jdbc.execute("TRUNCATE member_auth_consumed_tokens, member_auth_rate_limits, "
+                + "member_terms_acceptance, users RESTART IDENTITY CASCADE");
     }
 
     @AfterAll
@@ -228,7 +234,7 @@ class MemberPersistencePostgresTest {
         HttpResponse<String> registration = browser.post("/api/auth/register", csrf,
                 Map.of("fullName", "HTTP Member", "email", " HTTP@Example.Test ",
                         "password", "member-local-test-passphrase", "acceptedTerms", true,
-                        "termsVersion", termsVersion));
+                        "termsVersion", termsVersion, "turnstileToken", "register-token"));
         assertEquals(201, registration.statusCode());
         assertEquals("", registration.body());
         assertTrue(browser.cookies().getCookieStore().get(baseUri).stream()
@@ -239,14 +245,14 @@ class MemberPersistencePostgresTest {
         assertEquals(409, browser.post("/api/auth/register", browser.csrf(),
                 Map.of("fullName", "Duplicate Member", "email", "http@example.test",
                         "password", "member-local-test-passphrase", "acceptedTerms", true,
-                        "termsVersion", termsVersion)).statusCode());
+                        "termsVersion", termsVersion, "turnstileToken", "register-token-2")).statusCode());
 
         assertEquals(200, browser.get("/api/admin/auth/csrf").statusCode());
         String anonymousSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
                 .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
         HttpResponse<String> login = browser.post("/api/auth/login", browser.csrf(),
-                Map.of("email", "http@example.test", "password", "member-local-test-passphrase"));
+                Map.of("email", "http@example.test", "password", "member-local-test-passphrase", "turnstileToken", "login-token"));
         assertEquals(204, login.statusCode());
         String authenticatedSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
@@ -269,6 +275,23 @@ class MemberPersistencePostgresTest {
             assertTrue(session.body().contains("\"onboardingComplete\":false"));
         }
 
+        HttpResponse<String> initialPreferences = browser.get("/api/onboarding/preferences");
+        assertEquals(200, initialPreferences.statusCode());
+        assertTrue(initialPreferences.body().contains("\"userId\":\"1\""));
+        assertTrue(initialPreferences.body().contains("\"onboardingComplete\":false"));
+        String preferences = "{\"version\":1,\"genreIds\":[28],\"languageCodes\":[\"en\"],"
+                + "\"moodIds\":[\"wonder\"],\"favouriteMovieIds\":[],\"runtime\":\"any\","
+                + "\"company\":[],\"providerIds\":[],\"region\":\"IN\","
+                + "\"progress\":{\"stage\":\"habits\"},\"onboardingComplete\":false}";
+        assertEquals(200, browser.put("/api/onboarding/preferences", browser.csrf(), preferences).statusCode());
+        assertTrue(browser.get("/api/onboarding/preferences").body().contains("\"genreIds\":[28]"));
+        String skipped = "{\"version\":1,\"genreIds\":[],\"languageCodes\":[],\"moodIds\":[],"
+                + "\"favouriteMovieIds\":[],\"runtime\":\"any\",\"company\":[],"
+                + "\"providerIds\":[],\"region\":\"IN\",\"progress\":{\"stage\":\"opening\"},"
+                + "\"onboardingComplete\":false}";
+        assertEquals(200, browser.postJson("/api/onboarding/preferences/complete", browser.csrf(), skipped).statusCode());
+        assertTrue(browser.get("/api/auth/me").body().contains("\"onboardingComplete\":true"));
+
         String oldSessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
                 .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
@@ -288,19 +311,19 @@ class MemberPersistencePostgresTest {
         assertEquals(400, browser.post("/api/auth/register", csrf,
                 Map.of("fullName", "Invalid Terms", "email", "invalid-terms@example.test",
                         "password", "member-local-test-passphrase", "acceptedTerms", false,
-                        "termsVersion", "member-test-terms-v1")).statusCode());
+                        "termsVersion", "member-test-terms-v1", "turnstileToken", "invalid-terms-token")).statusCode());
         assertEquals(400, browser.post("/api/auth/register", browser.csrf(),
                 Map.of("fullName", "Stale Terms", "email", "stale-terms@example.test",
                         "password", "member-local-test-passphrase", "acceptedTerms", true,
-                        "termsVersion", "stale-v0")).statusCode());
+                        "termsVersion", "stale-v0", "turnstileToken", "stale-terms-token")).statusCode());
         assertEquals(400, browser.post("/api/auth/register", browser.csrf(),
                 Map.of("fullName", " ", "email", "bad-email",
                         "password", "short", "acceptedTerms", true,
-                        "termsVersion", "member-test-terms-v1")).statusCode());
+                        "termsVersion", "member-test-terms-v1", "turnstileToken", "bad-request-token")).statusCode());
         assertEquals(400, browser.post("/api/auth/register", browser.csrf(),
                 Map.of("fullName", "Missing Acceptance", "email", "missing-terms@example.test",
                         "password", "member-local-test-passphrase",
-                        "termsVersion", "member-test-terms-v1")).statusCode());
+                        "termsVersion", "member-test-terms-v1", "turnstileToken", "missing-acceptance-token")).statusCode());
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
     }
 
@@ -311,10 +334,54 @@ class MemberPersistencePostgresTest {
         HttpResponse<String> response = browser.post("/api/auth/register", "not-the-cookie-token",
                 Map.of("fullName", "CSRF Member", "email", "csrf@example.test",
                         "password", "member-local-test-passphrase", "acceptedTerms", true,
-                        "termsVersion", "member-test-terms-v1"));
+                        "termsVersion", "member-test-terms-v1", "turnstileToken", "csrf-token"));
         assertEquals(403, response.statusCode());
         assertTrue(response.body().contains("CSRF_REJECTED"));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+    }
+
+    @Test
+    void invalidTurnstileTokenIsRejectedBeforeRegistrationPersistence() throws Exception {
+        Browser browser = browser();
+        HttpResponse<String> response = browser.post("/api/auth/register", browser.csrf(),
+                Map.of("fullName", "Bot Probe", "email", "bot@example.test",
+                        "password", "member-local-test-passphrase", "acceptedTerms", true,
+                        "termsVersion", "member-test-terms-v1", "turnstileToken", "bad-invalid"));
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains("BOT_CHECK_FAILED"));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+    }
+
+    @Test
+    void registrationRateLimitIsSharedAndBoundedInPostgres() {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            abusePrevention.checkRegistrationIp("192.0.2.14");
+        }
+        assertThrows(com.shiori.auth.MemberRateLimitException.class,
+                () -> abusePrevention.checkRegistrationIp("192.0.2.14"));
+    }
+
+    @Test
+    void registrationAccountLimitUsesNormalizedEmailAfterVerification() {
+        for (int attempt = 0; attempt < 4; attempt++) {
+            abusePrevention.checkRegistrationEmail(" Member@Example.Test ");
+        }
+        assertThrows(com.shiori.auth.MemberRateLimitException.class,
+                () -> abusePrevention.checkRegistrationEmail("member@example.test"));
+    }
+
+    @Test
+    void loginFailuresApplyTemporaryProgressiveDelayWithoutPermanentLockout() {
+        String email = "throttle@example.test";
+        String ip = "192.0.2.15";
+        for (int attempt = 0; attempt < 5; attempt++) {
+            abusePrevention.checkLogin(email, ip);
+            abusePrevention.recordLoginFailure(email, ip);
+        }
+        assertThrows(com.shiori.auth.MemberRateLimitException.class,
+                () -> abusePrevention.checkLogin(email, ip));
+        assertTrue(jdbc.queryForObject("SELECT blocked_until IS NOT NULL FROM member_auth_rate_limits "
+                + "WHERE scope='login_fail_email'", Boolean.class));
     }
 
     @Test
@@ -331,7 +398,7 @@ class MemberPersistencePostgresTest {
         for (String email : List.of("unknown@example.test", "suspended@example.test", "admin@example.test")) {
             Browser browser = browser();
             HttpResponse<String> failure = browser.post("/api/auth/login", browser.csrf(),
-                    Map.of("email", email, "password", "member-local-test-passphrase"));
+                    Map.of("email", email, "password", "member-local-test-passphrase", "turnstileToken", "login-token-" + email));
             assertEquals(401, failure.statusCode());
             assertTrue(failure.body().contains("Email or password was not accepted."));
             assertTrue(browser.cookies().getCookieStore().get(baseUri).stream()
@@ -339,7 +406,7 @@ class MemberPersistencePostgresTest {
         }
         Browser wrongPassword = browser();
         HttpResponse<String> rejected = wrongPassword.post("/api/auth/login", wrongPassword.csrf(),
-                Map.of("email", "active@example.test", "password", "not-the-password"));
+                Map.of("email", "active@example.test", "password", "not-the-password", "turnstileToken", "wrong-password-token"));
         assertEquals(401, rejected.statusCode());
         assertTrue(rejected.body().contains("Email or password was not accepted."));
     }
@@ -350,7 +417,7 @@ class MemberPersistencePostgresTest {
                 "member-local-test-passphrase", true, "member-test-terms-v1"));
         Browser browser = browser();
         assertEquals(204, browser.post("/api/auth/login", browser.csrf(),
-                Map.of("email", "status@example.test", "password", "member-local-test-passphrase")).statusCode());
+                Map.of("email", "status@example.test", "password", "member-local-test-passphrase", "turnstileToken", "status-login-token")).statusCode());
         String sessionId = browser.cookies().getCookieStore().get(baseUri).stream()
                 .filter(cookie -> cookie.getName().equals("JSESSIONID"))
                 .map(java.net.HttpCookie::getValue).findFirst().orElseThrow();
@@ -393,12 +460,24 @@ class MemberPersistencePostgresTest {
         }
 
         HttpResponse<String> post(String path, String csrf, Map<String, ?> body) throws Exception {
+            return mutate(path, csrf, json(body), "POST");
+        }
+
+        HttpResponse<String> put(String path, String csrf, String body) throws Exception {
+            return mutate(path, csrf, body, "PUT");
+        }
+
+        HttpResponse<String> postJson(String path, String csrf, String body) throws Exception {
+            return mutate(path, csrf, body, "POST");
+        }
+
+        private HttpResponse<String> mutate(String path, String csrf, String body, String method) throws Exception {
             return client.send(HttpRequest.newBuilder(baseUri.resolve(path))
                     .header("Accept", "application/json")
                     .header("Origin", "http://127.0.0.1:5173")
                     .header("Content-Type", "application/json")
                     .header("X-XSRF-TOKEN", csrf)
-                    .POST(HttpRequest.BodyPublishers.ofString(json(body), StandardCharsets.UTF_8))
+                    .method(method, HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                     .build(), HttpResponse.BodyHandlers.ofString());
         }
     }

@@ -140,6 +140,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | [features/auth/AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx) | Natural-content matte shell, bounded outer-size animation and inert outgoing content; former optics retired |
 | [features/auth/auth.motion.ts](../frontend/src/features/auth/auth.motion.ts) | Coalesced natural-height animation owner and cleanup; no validation or service authority |
 | [features/auth/AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) | Member email/password, registration, recovery and reset forms; administrator credentials are handled by the separate admin feature |
+| [features/auth/TurnstileWidget.tsx](../frontend/src/features/auth/TurnstileWidget.tsx) | Official explicit-render member Turnstile widget with token expiry, retry and cleanup; no admin realm usage |
 | [features/auth/PasskeyPanel.tsx](../frontend/src/features/auth/PasskeyPanel.tsx) | Native WebAuthn presentation boundary; backend transport remains unavailable and no member QR credential is generated |
 | [features/auth/springAuthAdapter.ts](../frontend/src/features/auth/springAuthAdapter.ts) | Same-origin Spring member API adapter, raw cookie CSRF header, authoritative session parsing and app account boundary |
 | [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | Typed member adapter/session, registration terms and optional passkey boundaries |
@@ -255,6 +256,7 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | [tests/passkey-lifecycle.test.ts](../frontend/tests/passkey-lifecycle.test.ts) | Canvas/RAF visibility, resize, reduced-motion, cleanup and fallback lifecycle |
 | [tests/passkey-management.test.tsx](../frontend/tests/passkey-management.test.tsx) | Authenticated enrollment, credential listing/revocation and authorization boundaries |
 | [tests/spring-auth-csrf.test.ts](../frontend/tests/spring-auth-csrf.test.ts) | Spring member cookie/header CSRF matching, session parsing and safe error mapping |
+| [tests/spring-onboarding-adapter.test.ts](../frontend/tests/spring-onboarding-adapter.test.ts) | Same-origin preference requests, CSRF mutation headers and no client-supplied member identity |
 | [tests/navigation.gl.test.ts](../frontend/tests/navigation.gl.test.ts) | Allocation/compile/link/context-failure contracts and idempotent disposal using a GL double; not real shader compilation |
 | [tests/navigation.lifecycle.test.ts](../frontend/tests/navigation.lifecycle.test.ts) | Current-source hook harness for viewport/document/auth visibility, dynamic reduced motion, coalesced resize, StrictMode replay and context-loss fallback |
 | `public/artwork/` references | Four images remain named in committed heroArtwork.ts but are absent from HEAD; ignored local copies are not reproducible assets. Amber/background/poster-placeholder fallback source is committed; artwork rights remain unresolved. |
@@ -321,6 +323,11 @@ These local paths are present in this integration checkout. Java 25 / Spring Boo
 | [pom.xml](../backend/pom.xml) | Maven dependency/build declarations |
 | [ShioriApplication.java](../backend/src/main/java/com/shiori/ShioriApplication.java) | Spring Boot application entry |
 | [AuthController.java](../backend/src/main/java/com/shiori/auth/AuthController.java) | CSRF, registration, login and current-session controller source |
+| [TurnstileService.java](../backend/src/main/java/com/shiori/auth/TurnstileService.java) / [TurnstileVerifier.java](../backend/src/main/java/com/shiori/auth/TurnstileVerifier.java) | Server Siteverify transport, hostname/action validation and single-use token persistence; verifier interface isolates test fixtures |
+| [TurnstileException.java](../backend/src/main/java/com/shiori/auth/TurnstileException.java) | Safe rejection/unavailable errors for member challenge verification |
+| [TurnstileHttpConfiguration.java](../backend/src/main/java/com/shiori/auth/TurnstileHttpConfiguration.java) | Bounded Java HTTP client used for the fixed Cloudflare Siteverify endpoint |
+| [MemberAbusePreventionService.java](../backend/src/main/java/com/shiori/auth/MemberAbusePreventionService.java) | HMAC-keyed PostgreSQL rate-limit counters and trusted client-IP resolution for member endpoints |
+| [MemberRateLimitException.java](../backend/src/main/java/com/shiori/auth/MemberRateLimitException.java) | Retry-aware member authentication throttling response |
 | [SecurityConfig.java](../backend/src/main/java/com/shiori/security/SecurityConfig.java) | Security/session/password-encoder configuration |
 | [ShioriUserDetailsService.java](../backend/src/main/java/com/shiori/security/ShioriUserDetailsService.java) | Username/email account lookup for Spring Security |
 | [User.java](../backend/src/main/java/com/shiori/user/User.java) | JPA identity/account entity |
@@ -331,6 +338,10 @@ These local paths are present in this integration checkout. Java 25 / Spring Boo
 | [MemberSessionResponse.java](../backend/src/main/java/com/shiori/auth/MemberSessionResponse.java) | Current authoritative member ID, role and onboarding response |
 | [MemberPasswordPolicy.java](../backend/src/main/java/com/shiori/user/MemberPasswordPolicy.java) | Code-point and UTF-8 BCrypt input limits shared by member flows |
 | [MemberTermsService.java](../backend/src/main/java/com/shiori/user/MemberTermsService.java) | Server terms disclosure/version and transactional acceptance persistence |
+| [MemberPreferencesController.java](../backend/src/main/java/com/shiori/onboarding/MemberPreferencesController.java) | Authenticated load/draft/complete endpoints derive member identity from the security principal |
+| [MemberPreferencesService.java](../backend/src/main/java/com/shiori/onboarding/MemberPreferencesService.java) | Validated JSONB preference persistence and transactional onboarding completion |
+| [MemberPreferences.java](../backend/src/main/java/com/shiori/onboarding/MemberPreferences.java) / [MemberPreferencesSnapshot.java](../backend/src/main/java/com/shiori/onboarding/MemberPreferencesSnapshot.java) | Version-1 onboarding schema and server-confirmed user-scoped response |
+| [MemberPreferenceAccessException.java](../backend/src/main/java/com/shiori/onboarding/MemberPreferenceAccessException.java) | Safe rejection when an active member account cannot be confirmed |
 | [Role.java](../backend/src/main/java/com/shiori/user/Role.java) / [AccountStatus.java](../backend/src/main/java/com/shiori/user/AccountStatus.java) | Server-owned role/account-state enums |
 | [UserAlreadyExistsException.java](../backend/src/main/java/com/shiori/user/UserAlreadyExistsException.java) | Registration conflict signal |
 | [InvalidPasswordException.java](../backend/src/main/java/com/shiori/user/InvalidPasswordException.java) | Invalid member password failure type |
@@ -343,14 +354,19 @@ These local paths are present in this integration checkout. Java 25 / Spring Boo
 | [MemberTermsUnavailableException.java](../backend/src/main/java/com/shiori/user/MemberTermsUnavailableException.java) | Fail-closed signal when server-published terms are not available |
 | [InvalidMemberTermsVersionException.java](../backend/src/main/java/com/shiori/user/InvalidMemberTermsVersionException.java) | Rejects stale or unaccepted current terms versions |
 | [MemberTermsServiceTest.java](../backend/src/test/java/com/shiori/user/MemberTermsServiceTest.java) | Terms disclosure/version and acceptance-service behavior |
+| [MemberPreferencesServiceTest.java](../backend/src/test/java/com/shiori/onboarding/MemberPreferencesServiceTest.java) | Draft/completion behavior, stage normalization and member-only access |
 | [V1__CreateUsers.sql](../backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Initial member table; immutable applied migration |
 | [V2__AddOnboardingStatus.sql](../backend/src/main/resources/db/migration/V2__AddOnboardingStatus.sql) | Member onboarding status; immutable applied migration |
 | [V3__SentinelRealm.sql](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Separate administrator tables; historical filename/table names retained |
 | [V4__MemberIdentityFoundation.sql](../backend/src/main/resources/db/migration/V4__MemberIdentityFoundation.sql) | Full name, email verification and terms acceptance foundation |
 | [V5__AllowNullableUsername.sql](../backend/src/main/resources/db/migration/V5__AllowNullableUsername.sql) | Allows username-free new members while preserving legacy values |
+| [V6__MemberPreferences.sql](../backend/src/main/resources/db/migration/V6__MemberPreferences.sql) | Forward-only JSONB preference storage; V1–V5 remain unchanged |
 
 | [MemberPersistencePostgresTest.java](../backend/src/test/java/com/shiori/user/MemberPersistencePostgresTest.java) | Disposable-loopback persistence, transaction rollback, identity and session HTTP integration |
 | [MemberRegistrationRequestTest.java](../backend/src/test/java/com/shiori/user/MemberRegistrationRequestTest.java) | Member registration request and password/terms validation |
+| [TurnstileServiceTest.java](../backend/src/test/java/com/shiori/auth/TurnstileServiceTest.java) | Siteverify success/rejection/replay/hostname/action/provider failure and dummy-secret policy |
+| [MemberTurnstileTestConfiguration.java](../backend/src/test/java/com/shiori/auth/MemberTurnstileTestConfiguration.java) | Test-only verifier that isolates HTTP flow tests from Cloudflare |
+| [V7__MemberAuthAbuseProtection.sql](../backend/src/main/resources/db/migration/V7__MemberAuthAbuseProtection.sql) | Forward-only HMAC rate-limit and consumed-token persistence; V1–V6 unchanged |
 
 The frontend adapter is configured, but source presence and isolated tests do not establish an actual browser journey, shared-database connectivity or production security.
 
