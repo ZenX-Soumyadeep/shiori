@@ -223,3 +223,18 @@ Independent security review reproduced session-switch acknowledgement and cancel
 Acceptance: deferred 2026-12-08; source implementation complete and three live catalogue transport probes pass. Browser acceptance and production integration remain unverified. The phase remains climbing rather than claiming those pending criteria passed.
 
 Configuration follow-up, 2026-12-08: with explicit permission, the credential-bearing .env.example was relocated to ignored frontend/.env.local without exposing its contents, permissions set to 0600, and the empty example restored. Initial authorized-file probes returned HTTP 401. After the locally configured token was corrected and Vite restarted, all three tested operations returned HTTP 200. The proxy uses an API Read Access Token via Bearer; no credential value was inspected or printed.
+
+## Onboarding write ordering
+
+The first committed completion fixes the member's onboarding snapshot. Drafts remain writable up to completion, and valid retries return the saved snapshot. This milestone excludes post-onboarding editing, migration changes, and production access.
+
+| ID | Criterion | Falsifying probe |
+|---|---|---|
+| ONB01 | A draft or repeat completion cannot replace completed preferences. | Real PostgreSQL tests queue the competing transaction behind an observed row lock and assert both stored JSON and the account flag. |
+| ONB02 | Completion commits or rolls back preferences and the account flag together. | Real PostgreSQL transaction rolls back after both writes and checks the original draft and flag. |
+| ONB03 | Write ordering is scoped to active members and one account at a time. | A different member completes while the held row blocks a same-account writer; anonymous and suspended requests are denied. |
+| ONB04 | The existing HTTP contract supports uninterrupted progression and refresh. | Isolated R02 frontend adapter and real backend journey, including authenticated reload and logout. |
+
+ONB01–ONB03 passed against disposable PostgreSQL 17.12. The baseline failed three overwrite checks. The fixed backend passed 87 tests with zero failures or skips, including queued writes, rollback, cross-member isolation and denial after a concurrent suspension.
+
+ONB04 passed in isolated Chromium 159 with the R02 build, the real Spring backend, development terms, and official Turnstile test credentials. Registration, login, draft save and refresh, completion, late retry, Home refresh and logout passed. The database confirmed the completed short-runtime snapshot. Production infrastructure was outside this run.

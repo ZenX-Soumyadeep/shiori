@@ -7,10 +7,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.LockSupport;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterAll;
@@ -23,8 +30,15 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.shiori.ShioriApplication;
+import com.shiori.onboarding.MemberPreferenceAccessException;
+import com.shiori.onboarding.MemberPreferences;
+import com.shiori.onboarding.MemberPreferencesService;
+import com.shiori.onboarding.MemberPreferencesSnapshot;
+import tools.jackson.databind.ObjectMapper;
 
 /** PostgreSQL mapping and transaction checks; enabled only for a named disposable loopback database. */
 @EnabledIfSystemProperty(named = "member.test.jdbc", matches = ".+")
@@ -428,6 +442,217 @@ class MemberPersistencePostgresTest {
                         .header("Cookie", "JSESSIONID=" + sessionId).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(401, replay.statusCode());
+    }
+
+    @Test
+    void draftThenCompletionPersistsAndLateHttpRetriesReturnTheCompletedSnapshot() throws Exception {
+        long member = newOnboardingMember("preferences");
+        Browser browser = signInForPreferences("preferences");
+        var draft = preferences(28);
+        var completed = preferences(18).withCompletion(true);
+
+        assertEquals(200, browser.put("/api/onboarding/preferences", browser.csrf(), mapper().writeValueAsString(draft)).statusCode());
+        assertStoredPreferences(member, draft);
+
+        var response = browser.postJson("/api/onboarding/preferences/complete", browser.csrf(),
+                mapper().writeValueAsString(preferences(18)));
+        assertEquals(200, response.statusCode());
+        var snapshot = new MemberPreferencesSnapshot(Long.toString(member), completed);
+        assertEquals(snapshot, mapper().readValue(response.body(), MemberPreferencesSnapshot.class));
+        assertStoredPreferences(member, completed);
+        var savedAt = jdbc.queryForObject("SELECT updated_at FROM member_preferences WHERE user_id = ?", OffsetDateTime.class, member);
+
+        String stale = mapper().writeValueAsString(draft);
+        for (var retry : List.of(
+                browser.put("/api/onboarding/preferences", browser.csrf(), stale),
+                browser.postJson("/api/onboarding/preferences/complete", browser.csrf(), stale),
+                browser.get("/api/onboarding/preferences"))) {
+            assertEquals(200, retry.statusCode());
+            assertEquals(snapshot, mapper().readValue(retry.body(), MemberPreferencesSnapshot.class));
+        }
+        assertTrue(browser.get("/api/auth/me").body().contains("\"onboardingComplete\":true"));
+        assertStoredPreferences(member, completed);
+        assertEquals(savedAt, jdbc.queryForObject(
+                "SELECT updated_at FROM member_preferences WHERE user_id = ?", OffsetDateTime.class, member));
+    }
+
+    @Test
+    void draftWaitingForCompletionCannotOverwriteTheCommittedSnapshot() {
+        assertFirstCompletionWins(false);
+    }
+
+    @Test
+    void concurrentCompletionKeepsTheFirstCommittedPreferences() {
+        assertFirstCompletionWins(true);
+    }
+
+    @Test
+    void completionQueuedBehindDraftUsesItsOwnSnapshot() {
+        long member = newOnboardingMember("draft-first");
+        var draft = preferences(28);
+        var completed = preferences(18).withCompletion(true);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var completionPid = new CompletableFuture<Integer>();
+            var completion = transaction().execute(status -> {
+                preferenceService().saveDraft(member, draft);
+                assertStoredPreferences(member, draft);
+                var pending = executor.submit(() -> transaction().execute(inner -> {
+                    completionPid.complete(backendPid());
+                    return preferenceService().complete(member, completed);
+                }));
+                awaitBlockedByCurrentTransaction(await(completionPid));
+                return pending;
+            });
+            assertEquals(completed, await(completion).preferences());
+        }
+        assertStoredPreferences(member, completed);
+    }
+
+    @Test
+    void rollingBackCompletionRestoresBothExistingDraftAndAccountFlag() {
+        long member = newOnboardingMember("rollback");
+        var draft = preferences(28);
+        var completed = preferences(18).withCompletion(true);
+        preferenceService().saveDraft(member, draft);
+
+        transaction().executeWithoutResult(status -> {
+            preferenceService().complete(member, completed);
+            assertStoredPreferences(member, completed);
+            status.setRollbackOnly();
+        });
+
+        assertStoredPreferences(member, draft);
+        assertEquals(draft, preferenceService().load(member).preferences());
+    }
+
+    @Test
+    void anonymousAndSuspendedSessionsCannotWritePreferences() throws Exception {
+        long member = newOnboardingMember("locked-out");
+        String body = mapper().writeValueAsString(preferences(28));
+        Browser anonymous = browser();
+        assertEquals(401, anonymous.put("/api/onboarding/preferences", anonymous.csrf(), body).statusCode());
+        assertEquals(401, anonymous.postJson("/api/onboarding/preferences/complete", anonymous.csrf(), body).statusCode());
+
+        Browser suspended = signInForPreferences("locked-out");
+        String csrfBeforeSuspension = suspended.csrf();
+        jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE id = ?", member);
+        assertEquals(401, suspended.put("/api/onboarding/preferences", csrfBeforeSuspension, body).statusCode());
+        assertEquals(401, suspended.postJson("/api/onboarding/preferences/complete", csrfBeforeSuspension, body).statusCode());
+        assertFalse(jdbc.queryForObject("SELECT onboarding_complete FROM users WHERE id = ?", Boolean.class, member));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM member_preferences WHERE user_id = ?", Integer.class, member));
+    }
+
+    @Test
+    void waitingWriterRechecksEligibilityAfterAnAccountIsSuspended() {
+        long member = newOnboardingMember("suspending");
+        var draft = preferences(28);
+        preferenceService().saveDraft(member, draft);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var waitingPid = new CompletableFuture<Integer>();
+            var pending = transaction().execute(status -> {
+                jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE id = ?", member);
+                var waiting = executor.submit(() -> assertThrows(MemberPreferenceAccessException.class,
+                        () -> transaction().execute(inner -> {
+                            waitingPid.complete(backendPid());
+                            return preferenceService().complete(member, preferences(18));
+                        })));
+                awaitBlockedByCurrentTransaction(await(waitingPid));
+                return waiting;
+            });
+            await(pending);
+        }
+        assertStoredPreferences(member, draft);
+    }
+
+    private static void assertFirstCompletionWins(boolean retryCompletion) {
+        long member = newOnboardingMember("first");
+        long otherMember = newOnboardingMember("other");
+        var original = preferences(18).withCompletion(true);
+        var incoming = preferences(28);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var competingPid = new CompletableFuture<Integer>();
+            var pending = transaction().execute(status -> {
+                preferenceService().complete(member, original);
+                var sameMember = executor.submit(() -> transaction().execute(inner -> {
+                    competingPid.complete(backendPid());
+                    return retryCompletion ? preferenceService().complete(member, incoming)
+                            : preferenceService().saveDraft(member, incoming);
+                }));
+                awaitBlockedByCurrentTransaction(await(competingPid));
+                var independent = executor.submit(() -> preferenceService().complete(otherMember, incoming));
+                assertEquals(incoming.withCompletion(true), await(independent).preferences());
+                assertStoredPreferences(otherMember, incoming.withCompletion(true));
+                return sameMember;
+            });
+            MemberPreferences acknowledged = await(pending).preferences();
+            assertAll(() -> assertEquals(original, acknowledged), () -> assertStoredPreferences(member, original));
+        }
+        assertStoredPreferences(otherMember, incoming.withCompletion(true));
+    }
+
+    private static void awaitBlockedByCurrentTransaction(int blockedPid) {
+        int blockingPid = backendPid();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        do {
+            if (Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT ? = ANY(pg_blocking_pids(?))", Boolean.class, blockingPid, blockedPid))) return;
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
+        } while (System.nanoTime() < deadline);
+        fail("PostgreSQL did not observe the competing transaction waiting for the held write");
+    }
+
+    private static <T> T await(Future<T> future) {
+        try {
+            return future.get(10, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("Interrupted while waiting for the competing transaction", exception);
+        } catch (ExecutionException | TimeoutException exception) {
+            throw new AssertionError("Competing transaction did not finish successfully", exception);
+        }
+    }
+
+    private static int backendPid() {
+        return jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class);
+    }
+
+    private static long newOnboardingMember(String account) {
+        return userService.registerMember(new MemberRegistrationRequest("Preferences Member",
+                account + "@example.test", "member-local-test-passphrase", true, "member-test-terms-v1")).getId();
+    }
+
+    private static Browser signInForPreferences(String account) throws Exception {
+        Browser browser = browser();
+        assertEquals(204, browser.post("/api/auth/login", browser.csrf(), Map.of(
+                "email", account + "@example.test", "password", "member-local-test-passphrase",
+                "turnstileToken", "preferences-login-" + account)).statusCode());
+        return browser;
+    }
+
+    private static MemberPreferences preferences(int genreId) {
+        return new MemberPreferences(1, List.of(genreId), List.of("en"), List.of(), List.of(),
+                MemberPreferences.RuntimePreference.shortDuration, List.of(), List.of(), "IN",
+                new MemberPreferences.Progress(MemberPreferences.Stage.habits), false);
+    }
+
+    private static void assertStoredPreferences(long member, MemberPreferences expected) {
+        String stored = jdbc.queryForObject(
+                "SELECT preferences::text FROM member_preferences WHERE user_id = ?", String.class, member);
+        assertEquals(expected, mapper().readValue(stored, MemberPreferences.class));
+        assertEquals(expected.onboardingComplete(), jdbc.queryForObject(
+                "SELECT onboarding_complete FROM users WHERE id = ?", Boolean.class, member));
+    }
+
+    private static TransactionTemplate transaction() {
+        return new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+    }
+
+    private static MemberPreferencesService preferenceService() {
+        return context.getBean(MemberPreferencesService.class);
+    }
+
+    private static ObjectMapper mapper() {
+        return context.getBean(ObjectMapper.class);
     }
 
     private static Browser browser() {

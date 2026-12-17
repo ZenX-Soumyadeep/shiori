@@ -16,6 +16,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Fixed
 
+- Onboarding now preserves the first committed completion across concurrent writes. Late drafts and repeat completions return the saved preferences without modifying them.
+
 - Fixed member Turnstile integration for official development dummy credentials without weakening production token replay checks; preserve registration/login values until the server response, reset consumed widget tokens afterward, and align widget/form ordering and field widths.
 
 - Integrated the incoming Admin Dashboard naming/routes with the existing member Spring adapter; retained R03–R05 session/CSRF/registration behavior and V1–V5 migrations. Retired member QR UI remains replaced by the native passkey boundary; administrator TOTP enrollment QR remains intact.

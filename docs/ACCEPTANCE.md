@@ -1,5 +1,13 @@
 # Acceptance and evidence
 
+## Onboarding write ordering (2026-12-17)
+
+Three baseline checks reproduced a late draft, queued draft and competing completion replacing completed preferences. Before the fix, each write read the user without a lock, then unconditionally upserted preferences. The two controlled races used independent transactions and PostgreSQL `pg_blocking_pids` to confirm the wait before releasing the winner.
+
+Both writes now lock the active member row before any preference access. The existing response shape and validation remain in use. The first committed completion wins, valid retries return the saved snapshot, and the read endpoint uses a single statement for preferences and the account flag. V1–V7 remain byte-for-byte identical.
+
+Disposable PostgreSQL 17.12 passed all 87 backend tests, zero failures or skips, including rollback, cross-member isolation, account suspension during a lock wait, HTTP access denial and the existing authentication regressions. The R02 candidate passed all 304 frontend tests, typecheck and production build. Isolated Chromium 159 verified registration, login, saving and refreshing an incomplete draft, completion, late draft retry, refreshed Home and logout. The run used official Turnstile test credentials with Siteverify, development-only terms and a local catalogue fixture. The disposable database independently confirmed the matching completed flag, JSON document and terms version. No production access or deployment occurred.
+
 ## Production authentication release preparation (2026-12-15)
 
 The owner reports successful local Firefox registration (201), login (204), `/api/auth/me` (200) and redirect to `/onboarding` against development Neon PostgreSQL 17.12. This is owner-supplied evidence, not independently reproduced in this release-preparation run.

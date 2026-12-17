@@ -33,11 +33,13 @@ The current frontend adapter is configured before React renders and sends the ve
 
 | Request | Contract and authority |
 |---|---|
-| `GET /api/onboarding/preferences` | Returns `{ "userId": string, "preferences": OnboardingPreferences }`; an account with no saved draft receives version-1 defaults. |
-| `PUT /api/onboarding/preferences` | Saves a validated version-1 draft as JSONB. Body fields mirror `OnboardingPreferences`; caller-supplied completion is ignored and cannot clear completed account state. |
-| `POST /api/onboarding/preferences/complete` | Saves the validated document, normalizes progress to `reveal`, and marks `users.onboarding_complete=true` in the same transaction. Empty preference selections support the existing skip flow. |
+| `GET /api/onboarding/preferences` | Returns `{ "userId": string, "preferences": OnboardingPreferences }` from one database snapshot. An account without saved preferences receives version-1 defaults with the authoritative completion status. |
+| `PUT /api/onboarding/preferences` | Saves a validated version-1 draft as JSONB until onboarding is complete. After completion, a valid retry returns HTTP 200 with the stored completed snapshot and performs no write. |
+| `POST /api/onboarding/preferences/complete` | Saves the first validated completion, normalizes progress to `reveal`, and marks `users.onboarding_complete=true` in the same transaction. Repeat submissions return HTTP 200 with the original completed snapshot. Empty selections support the existing skip flow. |
 
-Flyway V6 adds `member_preferences` with a user foreign key, JSON-object constraint and update timestamp. No V1–V5 migration is edited. Only active USER sessions may read or mutate their own data; administrators and unauthenticated callers are denied.
+Both writes lock the active member's user row before accessing preferences. Competing writes for that member wait for the current transaction, then check eligibility and completion against the committed state. Other members use independent rows. The request body cannot set completion by itself. Post-completion editing requires a separate contract.
+
+Flyway V6 adds `member_preferences` with a user foreign key, JSON-object constraint and update timestamp. V1–V7 are unchanged. Only active USER sessions may read or mutate their own data; administrators and unauthenticated callers are denied.
 
 The backend-branch observations below are a dated historical snapshot, not the current integration contract.
 
@@ -114,7 +116,7 @@ With missing/unauthorized configuration, catalogue panels report an error and op
 
 [OnboardingPreferenceAdapter](../frontend/src/features/onboarding/onboarding.types.ts) defines internal `load`, `saveDraft` and `complete` operations with user-scoped snapshots; these are not HTTP DTOs/endpoints. Drafts contain TMDB genre/favourite/provider IDs, language codes, SHIORI mood IDs, runtime, viewing company, region, progress and completion. `shiori.cinema-dna.preview.v1` stores only non-sensitive development-preview preferences. Production account preferences never fall back to local storage.
 
-Member identity is rechecked before and after asynchronous operations. Client durable writes are serialized per user and dispatched writes settle before completion; cancelling UI interest is not treated as a backend rollback. The production adapter/server still must enforce ownership, version/idempotency protection, durable acknowledgements and monotonic completion. Unknown write outcomes and cross-tab/distributed concurrency remain backend contract concerns. Failed loads do not trigger overwriting autosaves, and completion requires both an acknowledged completed preference snapshot and a fresh completed server session. Configure this adapter and the existing AuthAdapter before real account onboarding is operational.
+Member identity is rechecked before and after asynchronous operations. Client durable writes are serialized per user and dispatched writes settle before completion. Cancelling UI interest leaves the server transaction independent. The Spring API above enforces ownership and monotonic completion across clients. Drafts before completion still use last-write-wins semantics. Failed loads do not trigger overwriting autosaves, and completion requires both an acknowledged completed preference snapshot and a fresh completed server session.
 
 ## TMDB attribution and licensing
 
