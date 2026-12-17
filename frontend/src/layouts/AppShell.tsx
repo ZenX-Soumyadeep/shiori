@@ -25,6 +25,9 @@ import {
   type MemberProfile,
 } from "../features/app/app.services";
 import { MovieActionsProvider } from "../components/movies/MovieActions";
+import HomeBackground from "../features/home/HomeBackground";
+import { useMotion } from "../features/motion/MotionProvider";
+import PageTransition from "../features/motion/PageTransition";
 import "../styles/app-shell.css";
 const GlobalSearch = lazy(() => import("../features/search/GlobalSearch"));
 const UtilityOverlay = lazy(() => import("../features/app/UtilityOverlay"));
@@ -35,6 +38,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
     navigate = useNavigate(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
+  const { backgroundPaused, dialogOpen, setScrollPaused } = useMotion();
   const [access, setAccess] = useState<{
     path: string;
     session: ServerSession | null;
@@ -223,6 +227,10 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
       { replace: true },
     );
   }
+  useEffect(() => {
+    setScrollPaused("app-overlay", Boolean(utility || movieId));
+    return () => setScrollPaused("app-overlay", false);
+  }, [movieId, setScrollPaused, utility]);
   return (
     <ArtworkThemeProvider>
       <AppContext.Provider
@@ -237,6 +245,9 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
         }}
       >
         <div className="member-shell">
+          {(verified || isolatedPreview) && (
+            <HomeBackground paused={backgroundPaused || dialogOpen} />
+          )}
           <a className="member-skip-link" href="#member-main">
             Skip to content
           </a>
@@ -257,7 +268,9 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
           >
             <main id="member-main" className="member-main" tabIndex={-1}>
               {verified ? (
-                <Outlet />
+                <PageTransition key={location.pathname}>
+                  <Outlet />
+                </PageTransition>
               ) : (
                 <section className="member-access">
                   <h1>

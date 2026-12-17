@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { installBrowserGlobals } from "./browserGlobals";
 import {
   displacementPixels,
   displacementTexture,
@@ -46,9 +47,8 @@ describe("member optical field and palette", () => {
     expect(at(2, 50, 0) + at(p.width - 3, 50, 0)).toBe(256);
   });
   test("identical rounded geometry reuses cached texture, bounded LRU evicts old entries", () => {
-    const previous = globalThis.document;
     let encodes = 0;
-    Object.assign(globalThis, {
+    const restoreGlobals = installBrowserGlobals({
       document: {
         createElement: () => ({
           width: 0,
@@ -72,7 +72,7 @@ describe("member optical field and palette", () => {
         displacementTexture({ ...g, width: 300 + i * 8 });
       expect(displacementTexture(g)).not.toBe(first);
     } finally {
-      Object.assign(globalThis, { document: previous });
+      restoreGlobals();
     }
   });
   test("transparent/neutral artwork uses established amber fallbacks", () => {

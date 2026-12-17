@@ -1,0 +1,74 @@
+.cinema-landing .grid-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.cinema-landing .grid-motion__plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 1;
+  transform-origin: center;
+  will-change: opacity;
+}
+
+.cinema-landing .grid-motion__row {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: var(--gm-gap);
+  will-change: transform;
+}
+
+.cinema-landing .grid-motion__tile {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--gm-tile-w);
+  height: var(--gm-tile-h);
+  overflow: hidden;
+  border-radius: var(--gm-radius);
+  background: var(--gm-tile);
+  opacity: calc(1 - var(--gm-dim) * (1 - var(--spot, 0)));
+}
+
+.cinema-landing .grid-motion__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--gm-border);
+  pointer-events: none;
+}
+
+.cinema-landing .grid-motion__tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cinema-landing .grid-motion__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 34%, #030507a8 100%),
+    linear-gradient(180deg, #090d1133 0%, transparent 28%, transparent 70%, #090d11a8 100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-landing .grid-motion__plane,
+  .cinema-landing .grid-motion__row {
+    will-change: auto;
+  }
+}

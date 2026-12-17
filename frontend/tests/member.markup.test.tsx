@@ -7,6 +7,7 @@ import AppHeader from "../src/components/navigation/AppHeader";
 import LandingSections from "../src/features/landing/LandingSections";
 import OpticalGlass from "../src/components/glass/OpticalGlass";
 import { AppContext } from "../src/features/app/AppContext";
+import { MotionProvider } from "../src/features/motion/MotionProvider";
 import type { CatalogMovie } from "../src/services/movieCatalog/movieCatalog.types";
 const movie: CatalogMovie = {
   id: 123456,
@@ -115,32 +116,45 @@ describe("member static semantics, not browser acceptance", () => {
     expect(output).toContain("Readable control");
     expect(output).not.toContain("feDisplacementMap");
   });
-  test("Home provides honest feature boundaries and catalogue credits are separate", async () => {
+  test("Home renders connected catalogue content and honest member-service boundaries", async () => {
     const HomePage = (await import("../src/pages/app/HomePage")).default;
     const output = renderToStaticMarkup(
       <MemoryRouter>
-        <AppContext.Provider
-          value={{
-            preview: true,
-            userId: null,
-            profile: null,
-            preferences: null,
-            preferenceError: "",
-            openDetails: () => undefined,
-            openUtility: () => undefined,
-          }}
-        >
-          <HomePage />
-        </AppContext.Provider>
+        <MotionProvider>
+          <AppContext.Provider
+            value={{
+              preview: false,
+              userId: null,
+              profile: null,
+              preferences: null,
+              preferenceError: "",
+              openDetails: () => undefined,
+              openUtility: () => undefined,
+            }}
+          >
+            <HomePage />
+          </AppContext.Provider>
+        </MotionProvider>
       </MemoryRouter>,
     );
-    expect(output).toContain("Your next discovery");
-    expect(output).toContain("No movie nights are connected yet");
-    expect(output).toContain(
-      "Rooms and invitations will appear when collaboration is connected",
-    );
-    expect(output).toContain("Popular on TMDB");
+    expect(output).toContain("Make tonight");
+    expect(output).toContain("Welcome back.");
+    expect(output).toContain("Cinema Arena");
+    expect(output).toContain("Room activity unavailable");
+    expect(output).toContain("Friend invitations and activity need the Social service");
+    expect(output).toContain("No activity yet");
+    expect(output).toContain("No saved titles yet.");
+    expect(output).not.toContain("no fabricated counts or titles");
+    expect(output).toContain("TMDB catalogue");
+    expect(output).toContain("Movie data and images by TMDB");
+    expect(output).toContain("Open quick actions");
+    expect(output).toContain("AI Concierge is unavailable until the approved server service is connected");
+    expect(output).not.toContain("Friday movie club");
+    expect(output).not.toContain("DEMO42");
+    expect(output).not.toContain("Alex");
+    expect(output).not.toContain("Ron");
     expect(output).not.toContain("ZenX");
+    expect(output).toContain("Cinema DNA");
     expect(output).not.toContain("compatibility");
   });
 });

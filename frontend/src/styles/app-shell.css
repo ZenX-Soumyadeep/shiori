@@ -103,7 +103,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: linear-gradient(#090d11ed, #090d1199 70%, #090d1100);
+  background: transparent;
   min-width: 0;
 }
 .member-brand {
@@ -632,9 +632,6 @@
   }
   .member-main {
     padding-top: 16px;
-  }
-  .member-header {
-    background: linear-gradient(#090d11f5, #090d11d9 82%, #090d1100);
   }
 }
 @media (max-width: 600px) {

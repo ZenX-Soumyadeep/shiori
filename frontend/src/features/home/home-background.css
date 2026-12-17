@@ -1,0 +1,79 @@
+.member-shell {
+  position: relative;
+  isolation: isolate;
+}
+.member-shell > .home-background {
+  z-index: 0;
+}
+.member-shell > :not(.home-background) {
+  position: relative;
+  z-index: 1;
+}
+.member-shell > .member-main {
+  z-index: 2;
+}
+.home-background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #080c12;
+  background-image:
+    radial-gradient(ellipse at 62% 34%, rgb(255 194 71 / 10%), transparent 42%),
+    radial-gradient(ellipse at 34% 68%, rgb(122 76 35 / 13%), transparent 54%);
+}
+.home-background canvas,
+.home-background-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.home-background-fog {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 62% 26%, rgb(255 194 71 / 21%), transparent 42%),
+    radial-gradient(ellipse at 28% 68%, rgb(46 91 112 / 27%), transparent 54%),
+    linear-gradient(145deg, #111720, #080c12 72%);
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.home-background-fog::after {
+  position: absolute;
+  z-index: 1;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 28% 38%, rgb(201 154 78 / 30%), transparent 43%),
+    radial-gradient(ellipse at 70% 67%, rgb(44 73 88 / 32%), transparent 48%),
+    radial-gradient(ellipse at 78% 23%, rgb(145 91 42 / 21%), transparent 42%);
+  content: "";
+  opacity: .76;
+  pointer-events: none;
+  transform: translate3d(-8%, -5%, 0) scale(.95);
+  animation: home-fog-drift 5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.home-background-fog .vanta-canvas { opacity: .72; }
+.home-background-fog { opacity: 1; }
+.home-background[data-paused="true"] .home-background-fog::after { animation-play-state: paused; }
+.home-background-veil {
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgb(9 13 17 / 40%), rgb(9 13 17 / 6%) 66%),
+    radial-gradient(ellipse at 54% 29%, transparent 18%, rgb(9 13 17 / 16%) 70%, rgb(9 13 17 / 42%) 100%);
+}
+@media (max-width: 700px) {
+  .home-background canvas { image-rendering: auto; }
+}
+@keyframes home-fog-drift {
+  from { transform: translate3d(-8%, -5%, 0) scale(.95); }
+  to { transform: translate3d(8%, 5%, 0) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-background, .home-background * { transition: none !important; animation: none !important; }
+}

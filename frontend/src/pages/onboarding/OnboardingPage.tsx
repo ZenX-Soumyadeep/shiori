@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { Link, useNavigate } from "react-router";
 import { getAuthAdapter } from "../../features/auth/auth.service";
 import { useReducedMotion } from "../../features/auth/auth.hooks";
@@ -66,7 +67,7 @@ export default function OnboardingPage({
   const root = useRef<HTMLDivElement>(null);
   const saveController = useRef<AbortController | null>(null);
   const finishController = useRef<AbortController | null>(null);
-  const transitionTimers = useRef<number[]>([]);
+  const transitionAnimations = useRef<Array<{ kill: () => void }>>([]);
   const [ready, setReady] = useState(false),
     [unavailable, setUnavailable] = useState("");
   const [userId, setUserId] = useState("");
@@ -255,7 +256,8 @@ export default function OnboardingPage({
   ]);
   useEffect(
     () => () => {
-      transitionTimers.current.forEach(window.clearTimeout);
+      transitionAnimations.current.forEach((animation) => animation.kill());
+      transitionAnimations.current = [];
       saveController.current?.abort();
       finishController.current?.abort();
     },
@@ -303,18 +305,26 @@ export default function OnboardingPage({
       return;
     }
     setPhase("exit");
-    transitionTimers.current.push(
-      window.setTimeout(() => {
+    const transition = gsap.timeline({
+      onComplete: () => {
+        transitionAnimations.current = transitionAnimations.current.filter((item) => item !== transition);
+      },
+    });
+    transition
+      .to({}, {
+        duration: 0.17,
+        onComplete: () => {
         swap();
         setPhase("enter");
-      }, 170),
-    );
-    transitionTimers.current.push(
-      window.setTimeout(() => {
+        },
+      })
+      .to({}, {
+        duration: 0.29,
+        onComplete: () => {
         setPhase("idle");
-        transitionTimers.current = [];
-      }, 460),
-    );
+        },
+      });
+    transitionAnimations.current.push(transition);
   }
   async function finish() {
     if (busy || phase !== "idle" || finishController.current) return;
@@ -342,19 +352,15 @@ export default function OnboardingPage({
       } else await completeMemberPreferences(userId, draft, controller.signal);
       if (controller.signal.aborted) return;
       setFinishing(true);
-      transitionTimers.current.push(
-        window.setTimeout(
-          () => {
+      const completion = gsap.delayedCall(reduced ? 0 : 0.65, () => {
             if (isPreview) {
               setFinished(true);
               setFinishing(false);
               setBusy(false);
               finishController.current = null;
             } else navigate("/app/home", { replace: true });
-          },
-          reduced ? 0 : 650,
-        ),
-      );
+          });
+      transitionAnimations.current.push(completion);
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(publicPreferenceError(cause));

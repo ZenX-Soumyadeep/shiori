@@ -101,13 +101,15 @@ function EmptyDirectory() {
 interface AdminDashboardProps {
   session: AdminSession;
   capabilities: string[];
+  previewData?: { auditEvents: AdminAuditEvent[] };
 }
 
-export default function AdminDashboard({ session, capabilities }: AdminDashboardProps) {
+export default function AdminDashboard({ session, capabilities, previewData }: AdminDashboardProps) {
+  const isPreview = previewData !== undefined;
   const navigate = useNavigate();
   const [page, setPage] = useState<DashboardPage>("overview");
-  const [auditEvents, setAuditEvents] = useState<AdminAuditEvent[]>([]);
-  const [auditState, setAuditState] = useState<"loading" | "ready" | "error">("loading");
+  const [auditEvents, setAuditEvents] = useState<AdminAuditEvent[]>(() => previewData?.auditEvents ?? []);
+  const [auditState, setAuditState] = useState<"loading" | "ready" | "error">(() => previewData ? "ready" : "loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -117,7 +119,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [widgetOrder, setWidgetOrder] = useState<WidgetId[]>(() => readWidgetOrder(session.accountId));
+  const [widgetOrder, setWidgetOrder] = useState<WidgetId[]>(() => previewData ? defaultWidgetOrder : readWidgetOrder(session.accountId));
   const [draggingWidget, setDraggingWidget] = useState<WidgetId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const action = useRef<AbortController | null>(null);
@@ -125,6 +127,11 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
   const pointerDrag = useRef<{ id: WidgetId; pointerId: number; over: WidgetId | null } | null>(null);
 
   useEffect(() => {
+    if (previewData) {
+      setAuditEvents(previewData.auditEvents);
+      setAuditState("ready");
+      return;
+    }
     const controller = new AbortController();
     auditRequest.current = controller;
     setAuditState("loading");
@@ -142,7 +149,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
       controller.abort();
       if (auditRequest.current === controller) auditRequest.current = null;
     };
-  }, [session.accountId]);
+  }, [session.accountId, previewData]);
 
   useEffect(() => () => {
     action.current?.abort();
@@ -150,6 +157,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
   }, []);
 
   function refreshAudit() {
+    if (isPreview) return;
     auditRequest.current?.abort();
     const controller = new AbortController();
     auditRequest.current = controller;
@@ -167,7 +175,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
   }
 
   async function run(task: (signal: AbortSignal) => Promise<void>) {
-    if (action.current) return;
+    if (isPreview || action.current) return;
     const controller = new AbortController();
     action.current = controller;
     setBusy(true);
@@ -195,10 +203,12 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
     next.splice(toIndex, 0, from);
     setWidgetOrder(next);
     setAnnouncement(widgetLabels[from] + " moved to position " + (toIndex + 1) + " of " + next.length + ".");
-    try {
-      window.localStorage.setItem("shiori.admin.dashboard.layout.v1." + session.accountId, JSON.stringify(next));
-    } catch {
-      setNotice("This browser could not save your card arrangement.");
+    if (!isPreview) {
+      try {
+        window.localStorage.setItem("shiori.admin.dashboard.layout.v1." + session.accountId, JSON.stringify(next));
+      } catch {
+        setNotice("This browser could not save your card arrangement.");
+      }
     }
   }
 
@@ -252,7 +262,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
           metrics={activity.items}
           labels={activity.labels}
           title="Security activity"
-          caption="Last 14 days · counted within the latest 100 audit entries"
+          caption={isPreview ? "Local sample data · last 14 days" : "Last 14 days · counted within the latest 100 audit entries"}
         />
       );
     }
@@ -269,7 +279,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
     if (id === "security") {
       return (
         <>
-          <p className="admin-dashboard-status"><span aria-hidden="true" /> Server-verified session</p>
+          <p className="admin-dashboard-status"><span aria-hidden="true" />{isPreview ? "Sample profile · no active session" : "Server-verified session"}</p>
           <dl className="admin-dashboard-facts">
             <div><dt>Administrator</dt><dd>{session.displayName}</dd></div>
             <div><dt>Role</dt><dd>Super Admin</dd></div>
@@ -295,7 +305,12 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
   }
 
   return (
-    <div className="admin-dashboard" data-role="super-admin">
+    <div className="admin-dashboard" data-role="super-admin" data-preview={isPreview ? "true" : undefined}>
+      {isPreview && (
+        <aside className="admin-preview-banner" role="status">
+          Local preview · sample data only. No administrator session is active, and server actions are disabled.
+        </aside>
+      )}
       <header className="admin-dashboard-topbar">
         <a className="admin-dashboard-brand" href="/" aria-label="SHIORI home">
           <span aria-hidden="true">栞</span>
@@ -321,14 +336,14 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
           <button
             type="button"
             className="admin-signout"
-            disabled={busy}
+            disabled={busy || isPreview}
             onClick={() => void run(async (signal) => {
               await admin.logout(signal);
               signal.throwIfAborted();
               navigate("/admin/login", { replace: true });
             })}
           >
-            Logout
+            {isPreview ? "Preview" : "Logout"}
           </button>
         </div>
       </header>
@@ -338,9 +353,9 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
             <div>
               <p className="admin-page-eyebrow">ADMIN · Super Admin</p>
               <h1>{page === "overview" ? "Overview" : pages.find((item) => item.id === page)?.label}</h1>
-              <p>{page === "overview" ? "Administrator access and security activity." : page === "administrators" ? "Provision and review administrator access." : page === "security" ? "Review your active identity and recovery controls." : "Recent security events returned by the server."}</p>
+              <p>{isPreview ? "Sample overview for the Super Admin dashboard." : page === "overview" ? "Administrator access and security activity." : page === "administrators" ? "Provision and review administrator access." : page === "security" ? "Review your active identity and recovery controls." : "Recent security events returned by the server."}</p>
             </div>
-            <span className="admin-live-badge"><i aria-hidden="true" /> Server session verified</span>
+            <span className={"admin-live-badge" + (isPreview ? " is-preview" : "")}><i aria-hidden="true" />{isPreview ? "Local preview · sample data" : "Server session verified"}</span>
           </header>
 
           {error && <p className="admin-dashboard-alert" role="alert">{error}</p>}
@@ -349,11 +364,11 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
 
           {page === "overview" && (
             <>
-              <section className="admin-summary-grid" aria-label="Current administrative session">
-                <article className="admin-summary-card"><span>Audit records loaded</span><strong>{auditState === "ready" ? auditEvents.length : "—"}</strong><small>Maximum 100 recent entries</small></article>
-                <article className="admin-summary-card"><span>Event types</span><strong>{auditState === "ready" ? new Set(auditEvents.map((entry) => entry.event)).size : "—"}</strong><small>In the returned audit feed</small></article>
-                <article className="admin-summary-card"><span>Current role</span><strong>Super Admin</strong><small>Authenticator verified</small></article>
-                <article className="admin-summary-card"><span>MFA verified</span><strong>{new Date(session.mfaAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong><small>{new Date(session.mfaAt).toLocaleDateString()}</small></article>
+              <section className="admin-summary-grid" aria-label={isPreview ? "Sample administrator profile" : "Current administrative session"}>
+                <article className="admin-summary-card"><span>{isPreview ? "Sample audit records" : "Audit records loaded"}</span><strong>{auditState === "ready" ? auditEvents.length : "—"}</strong><small>{isPreview ? "Local preview events" : "Maximum 100 recent entries"}</small></article>
+                <article className="admin-summary-card"><span>{isPreview ? "Sample event types" : "Event types"}</span><strong>{auditState === "ready" ? new Set(auditEvents.map((entry) => entry.event)).size : "—"}</strong><small>{isPreview ? "In local sample data" : "In the returned audit feed"}</small></article>
+                <article className="admin-summary-card"><span>{isPreview ? "Preview role" : "Current role"}</span><strong>Super Admin</strong><small>{isPreview ? "Example profile" : "Authenticator verified"}</small></article>
+                <article className="admin-summary-card"><span>{isPreview ? "Sample MFA time" : "MFA verified"}</span><strong>{new Date(session.mfaAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong><small>{new Date(session.mfaAt).toLocaleDateString()}</small></article>
               </section>
 
               <section className="admin-widget-grid" aria-label="Dashboard cards">
@@ -364,7 +379,7 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
                     className={"admin-dashboard-card admin-widget admin-widget-" + id + (draggingWidget === id ? " is-dragging" : "")}
                   >
                     <header className="admin-widget-header">
-                      <div><h2>{widgetLabels[id]}</h2><p>{id === "activity" ? "A view of verified audit activity" : id === "directory" ? "Account inventory and actions" : id === "security" ? "Your current administrator session" : "Latest server-recorded changes"}</p></div>
+                      <div><h2>{widgetLabels[id]}</h2><p>{id === "activity" ? (isPreview ? "Sample security activity" : "A view of verified audit activity") : id === "directory" ? "Account inventory and actions" : id === "security" ? (isPreview ? "Sample administrator profile" : "Your current administrator session") : (isPreview ? "Local sample events" : "Latest server-recorded changes")}</p></div>
                       <button
                         type="button"
                         className="admin-widget-handle"
@@ -397,11 +412,11 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
                 <EmptyDirectory />
               </article>
               <article className="admin-dashboard-card admin-provision-card">
-                <header className="admin-widget-header"><div><h2>Invite an administrator</h2><p>Creates a private, time-limited enrollment invitation.</p></div></header>
+                <header className="admin-widget-header"><div><h2>Invite an administrator</h2><p>{isPreview ? "Invitation controls are disabled in this local preview." : "Creates a private, time-limited enrollment invitation."}</p></div></header>
                 <form className="admin-dashboard-form" onSubmit={(event) => void createInvitation(event)}>
-                  <label>Display name<input maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.currentTarget.value)} required /></label>
-                  <label>Role<select value={category} onChange={(event) => setCategory(event.currentTarget.value as AdminCategory)}><option value="MODERATOR">Moderator</option><option value="SUPER_ADMIN">Super Admin</option></select></label>
-                  <button type="submit" className="admin-primary-button" disabled={busy}>{busy ? "Creating invitation…" : "Create invitation"}</button>
+                  <label>Display name<input maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.currentTarget.value)} required disabled={isPreview} /></label>
+                  <label>Role<select value={category} onChange={(event) => setCategory(event.currentTarget.value as AdminCategory)} disabled={isPreview}><option value="MODERATOR">Moderator</option><option value="SUPER_ADMIN">Super Admin</option></select></label>
+                  <button type="submit" className="admin-primary-button" disabled={busy || isPreview}>{busy ? "Creating invitation…" : "Create invitation"}</button>
                 </form>
                 {invitation && <div className="admin-invitation-result" role="status">
                   <h3>Invitation created</h3>
@@ -417,19 +432,19 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
           {page === "security" && (
             <section className="admin-security-grid">
               <article className="admin-dashboard-card">
-                <header className="admin-widget-header"><div><h2>Active administrator session</h2><p>Identity details confirmed by the server</p></div></header>
+                <header className="admin-widget-header"><div><h2>{isPreview ? "Sample administrator profile" : "Active administrator session"}</h2><p>{isPreview ? "Example identity details for the local preview" : "Identity details confirmed by the server"}</p></div></header>
                 <dl className="admin-session-details">
                   <div><dt>Name</dt><dd>{session.displayName}</dd></div>
                   <div><dt>Administrator ID</dt><dd><code>{session.administratorId}</code></dd></div>
                   <div><dt>Role</dt><dd>Super Admin</dd></div>
-                  <div><dt>Authenticator verified</dt><dd>{displayTime(session.mfaAt)}</dd></div>
+                  <div><dt>{isPreview ? "Sample MFA time" : "Authenticator verified"}</dt><dd>{displayTime(session.mfaAt)}</dd></div>
                   <div><dt>Session expires</dt><dd>{displayTime(session.expiresAt)}</dd></div>
                 </dl>
                 <h3 className="admin-subheading">Authorized capabilities</h3>
                 <ul className="admin-capability-list">{capabilities.map((item) => <li key={item}>{eventName(item)}</li>)}</ul>
               </article>
               <article className="admin-dashboard-card">
-                <header className="admin-widget-header"><div><h2>Recovery codes</h2><p>Generate a replacement set after recent authenticator verification.</p></div></header>
+                <header className="admin-widget-header"><div><h2>Recovery codes</h2><p>{isPreview ? "Recovery controls are disabled in this local preview." : "Generate a replacement set after recent authenticator verification."}</p></div></header>
                 <form className="admin-dashboard-form" onSubmit={(event) => {
                   event.preventDefault();
                   void run(async (signal) => {
@@ -440,11 +455,11 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
                     setNotice("Identity reverified by the server.");
                   });
                 }}>
-                  <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.currentTarget.value)} required /></label>
-                  <label>Fresh authenticator code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 6))} required /></label>
-                  <button type="submit" className="admin-secondary-button" disabled={busy}>Verify identity</button>
+                  <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.currentTarget.value)} required disabled={isPreview} /></label>
+                  <label>Fresh authenticator code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 6))} required disabled={isPreview} /></label>
+                  <button type="submit" className="admin-secondary-button" disabled={busy || isPreview}>Verify identity</button>
                 </form>
-                <button type="button" className="admin-primary-button" disabled={busy} onClick={() => void run(async (signal) => {
+                <button type="button" className="admin-primary-button" disabled={busy || isPreview} onClick={() => void run(async (signal) => {
                   const generated = await admin.recoveryCodes(signal);
                   signal.throwIfAborted();
                   setRecoveryCodes(generated);
@@ -458,14 +473,14 @@ export default function AdminDashboard({ session, capabilities }: AdminDashboard
 
           {page === "audit" && (
             <section className="admin-dashboard-card admin-audit-card">
-              <header className="admin-widget-header"><div><h2>Security audit</h2><p>The server returns up to 100 recent records.</p></div><button type="button" className="admin-secondary-button" disabled={auditState === "loading"} onClick={refreshAudit}>Refresh</button></header>
+              <header className="admin-widget-header"><div><h2>Security audit</h2><p>{isPreview ? "Local sample entries for the dashboard preview." : "The server returns up to 100 recent records."}</p></div><button type="button" className="admin-secondary-button" disabled={isPreview || auditState === "loading"} onClick={refreshAudit}>{isPreview ? "Sample data" : "Refresh"}</button></header>
               {auditState === "loading" ? <p className="admin-dashboard-muted">Loading security events…</p> : auditState === "error" ? <p className="admin-dashboard-muted">The audit feed is unavailable. Use refresh to try again.</p> : auditEvents.length === 0 ? <p className="admin-dashboard-muted">No audit events were returned.</p> : (
                 <div className="admin-audit-table-wrap"><table className="admin-audit-table"><thead><tr><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Target</th><th scope="col">Time</th></tr></thead><tbody>{auditEvents.map((entry) => <tr key={entry.id}><td><span className="admin-audit-event">{eventName(entry.event)}</span></td><td><code>{entry.actorId ?? "System"}</code></td><td><code>{entry.targetId ?? "—"}</code></td><td>{displayTime(entry.occurredAt)}</td></tr>)}</tbody></table></div>
               )}
             </section>
           )}
 
-          <footer className="admin-dashboard-footer"><span>SHIORI 栞 · ADMIN</span><span>Session authority remains with the server.</span></footer>
+          <footer className="admin-dashboard-footer"><span>SHIORI 栞 · ADMIN</span><span>{isPreview ? "Local preview only · no server session" : "Session authority remains with the server."}</span></footer>
       </main>
     </div>
   );

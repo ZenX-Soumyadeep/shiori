@@ -12,13 +12,17 @@ The supplied files contain no separate dated copyright statement; no year or pro
 
 ## Dependencies inspected
 
-Installed package metadata declares MIT for React, React DOM, React Router, Three.js, React Three Fiber, libphonenumber-js and Vite; Apache-2.0 for TypeScript; OFL-1.1 for `@fontsource/poppins`. Versions are in [the manifest](package.json) and [Bun lock](bun.lock). Transitive notices remain relevant and must be retained in the eventual distribution; this table is not an exhaustive legal review.
+Installed package metadata declares MIT for React, React DOM, React Router, Three.js, React Three Fiber, libphonenumber-js, Lenis 1.3.30, Anime.js 5.0.1, Vanta.js 0.5.24, Vite and the Barlow Condensed/Space Grotesk Fontsource packages; Apache-2.0 for TypeScript; OFL-1.1 for Poppins, Barlow Condensed and Space Grotesk. GSAP 3.15.1 and @gsap/react 2.1.2 declare the GSAP Standard no-charge license, whose terms are published at [gsap.com/standard-license](https://gsap.com/standard-license). Versions are pinned in [the manifest](package.json) and [Bun lock](bun.lock). Transitive notices remain relevant and must be retained in the eventual distribution; this table is not an exhaustive legal review.
 
-Poppins font files are supplied by Fontsource, not copied into repository handover SVGs. The README art uses generic/system font fallbacks without downloading fonts. Verify the font licence/notice included with the installed package before redistribution.
+Poppins, Barlow Condensed and Space Grotesk font files are supplied by Fontsource. The respective OFL notices are retained in [public/fonts](public/fonts/). The README art uses generic/system font fallbacks without downloading fonts. Verify all font and transitive notices before redistribution.
 
 ## authentication reference components: unresolved
 
 frontend updates replaces AuthGlass's Vesper-derived optical presentation and its unsupported adaptation comment with an independently authored matte wrapper. This removes that code path, not the remaining historical/QR provenance obligations. No new 21st.dev, React Bits Pro, Aceternity, Louis Studios or Unicorn source/runtime is copied or installed.
+
+## Theatre projection Grid Motion
+
+**Grid Motion**, by David Haz / React Bits. The [component page](https://reactbits.dev/backgrounds/grid-motion) describes the drifting perspective tile wall and pointer spotlight. The [source](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Backgrounds/GridMotion) was adapted into `src/features/landing/cinema/GridMotionBackground.tsx` and its scoped stylesheet. SHIORI uses its existing movie catalogue backdrops; no sample images, package, or hosted service were added. The source header and complete MIT + Commons Clause notice are preserved in [public credits](public/credits/reference-components.txt). This component notice does not select a licence for the SHIORI project or establish artwork distribution rights.
 
 ## frontend updates reference review
 
@@ -36,7 +40,14 @@ The supplied Liquid Glass Tab Bar source/usage and compiled navigation reference
 
 Regional subscription/rental/purchase availability comes from **JustWatch via TMDB**. Preserve this attribution, the regional distinction and links to TMDB; listings may change and do not mean SHIORI hosts or streams films.
 
-Committed hero metadata still references four images under `public/artwork/`, but the movie images are **absent from committed bf3dee2**. Ignored local copies must not be treated as a reproducible or permission-cleared asset set. Glass/background and poster-placeholder fallback code is committed; visual/runtime equivalence was not retested in this documentation task. Resolve permitted artwork or explicitly accept the fallback presentation before publishing the artwork experience. No artwork is copied/restored by this reconciliation.
+The latest approved team submission adds the following **14 static JPEGs** to the public frontend. Their supplied folder contains no per-file attribution, source URL, copyright statement or licence record, and the JPEG files expose no rights metadata. Authorship and redistribution permission are therefore unknown; this is a publication blocker pending provenance/authorization evidence, not a finding of infringement. Preserve the files and approved design while this remains unresolved:
+
+- `public/landing/auditorium.jpg`
+- `public/landing/fallback-adventure.jpg`, `fallback-city-dark.jpg`, `fallback-city.jpg`, `fallback-drama.jpg`, `fallback-fantasy.jpg`, `fallback-group.jpg`, `fallback-landscape-dark.jpg`, `fallback-landscape.jpg`, `fallback-space.jpg`
+- `public/theatre/auditorium.jpg`
+- `public/theatre/artwork-anime.jpg`, `artwork-desert.jpg`, `artwork-space.jpg`
+
+The landing auditorium, nine fallback images and three theatre story images are referenced by the submitted frontend; both auditorium files are retained in the submitted `public/` tree. Do not infer that these are cleared just because they were included in the team submission. Runtime catalogue artwork is separate: TMDB's current FAQ says free API use is for non-commercial purposes with attribution, and commercial API/data/image licensing requires contacting TMDB. Confirm the project's use category and applicable permission before distributing a TMDB-backed service or artwork. [TMDB API FAQ](https://developer.themoviedb.org/docs/faq) records the current terms summary and attribution requirements. The project-wide SHIORI licence decision also remains pending.
 
 Official references: [TMDB attribution](https://www.themoviedb.org/about/logos-attribution), [TMDB FAQ](https://developer.themoviedb.org/docs/faq), [JustWatch attribution requirement](https://developer.themoviedb.org/reference/movie-watch-providers).
 

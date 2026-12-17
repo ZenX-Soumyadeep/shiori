@@ -6,11 +6,11 @@ The checkout contains a dedicated administrator adapter and matching Spring API 
 
 Admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, sent in `X-ADMIN-CSRF`. ID/password/category POST returns only an expiring, browser-bound MFA challenge; server TOTP validation may then issue a separate opaque HttpOnly session cookie. Category is never a grant and an ID prefix never authorizes. Protected operations resolve current status, MFA, credential version and role. Provisioning, status changes and audit access are Super Admin-only, with recent MFA for sensitive changes. Source and prior disposable-database HTTP evidence do not establish shared-database or production acceptance.
 
-Frontend presentation updates changed authentication visuals while preserving the member adapter and server authority. The custom member QR flow is retired; native WebAuthn passkeys remain a typed, unavailable boundary until backend support exists. Administrator TOTP enrollment continues to use its own backend-generated QR. Development authentication previews never issue authentication requests or create a session.
+The adopted authentication update changes the member and shared administrator login presentation. Member auth uses the configured Spring adapter; the custom member QR flow is retired. Native WebAuthn passkeys are implemented in the frontend but remain unavailable until backend challenge and verification support exists. Administrator TOTP enrollment continues to use its own backend-generated QR. Development authentication previews never issue authentication requests or create a session.
 
 ## Current member API
 
-The current frontend initializes `createSpringAuthAdapter()` before React renders. It uses same-origin `/api` requests with `credentials: "include"`, the `XSRF-TOKEN` cookie value in `X-XSRF-TOKEN` on mutations, cancellation signals, and fresh `/api/auth/me` verification before navigation. Browser authentication remains unverified; see [Acceptance](ACCEPTANCE.md).
+The current frontend initializes `createSpringAuthAdapter()` before React renders. It uses same-origin `/api` requests with `credentials: "include"`, the `XSRF-TOKEN` cookie value in `X-XSRF-TOKEN` on mutations, cancellation signals, and fresh `/api/auth/me` verification before navigation. A local Chromium journey against disposable PostgreSQL on 2026-12-17 verified registration, login, onboarding and logout; this is not production acceptance. See [Acceptance](ACCEPTANCE.md#unified-workspace-consolidation).
 
 | Request | Contract and authority |
 |---|---|
@@ -41,7 +41,7 @@ The current frontend adapter is configured before React renders and sends the ve
 
 Both writes lock the active member's user row before accessing preferences. Competing writes for that member wait for the current transaction, then check eligibility and completion against the committed state. Other members use independent rows. The request body cannot set completion by itself. Post-completion editing requires a separate contract.
 
-Flyway V6 adds `member_preferences` with a user foreign key, JSON-object constraint and update timestamp. V1–V7 are unchanged. Only active USER sessions may read or mutate their own data; administrators and unauthenticated callers are denied.
+Flyway V6 adds `member_preferences` with a user foreign key, JSON-object constraint and update timestamp. V7 adds durable member abuse-prevention state. V8 reserves canonical Gmail registration identities and preserves pre-existing collisions without merging accounts. V1–V7 remain byte-identical to their applied versions. Only active USER sessions may read or mutate their own preferences; administrators and unauthenticated callers are denied.
 
 The backend-branch observations below are a dated historical snapshot, not the current integration contract.
 
@@ -100,7 +100,9 @@ For Cinema Arena, agree room eligibility, nominations/bans, deck freeze, private
 
 ## Data and mock isolation
 
-[heroArtwork.ts](../frontend/src/features/landing/heroArtwork.ts) provides curated local artwork; it is not a trending endpoint. A future movie-data/trending boundary requires an agreed backend contract and must not expose provider credentials in the frontend. [ArenaDemo](../frontend/src/features/landing/ArenaDemo.tsx) is simulated; QR visual preview is DEV-gated. Future mock adapters must be explicitly isolated/labelled and unable to establish real authentication or authoritative room results.
+[Historical rejected variant, removed from the active application: `useLandingArtwork.ts` consumed the existing `MovieCatalogAdapter.popular()` boundary, with bounded local rotation and supplied fallback images. Its behavior is not the current landing contract; the original team implementation is restored as documented in [Frontend restoration](FRONTEND-RESTORATION.md).]
+
+The rejected Cinema Arena demonstration was removed from active source when the original team frontend was restored. Any historical mock behavior described in prior candidate evidence is not part of the current application contract. Mocks must remain explicitly isolated and unable to establish real authentication or authoritative room results.
 
 ## User Preferences catalogue: temporary development integration
 
@@ -113,6 +115,8 @@ The browser never sends a TMDB credential. Requests go to the local prefix; the 
 Create an ignored `frontend/.env.local` locally with `TMDB_API_KEY` set to the TMDB **API Read Access Token**. [The example](../frontend/.env.example) contains an empty placeholder only. Despite the requested variable name, this value is a Bearer read-access token accepted by TMDB API v3, not the short query-string API key. This avoids putting credentials in upstream URLs. Never use a VITE_ prefix, paste a credential into chat, or add one to source/docs. Restart `bun run dev` from `frontend/` after configuration. The development preview path is `/dev/onboarding` on that server.
 
 With missing/unauthorized configuration, catalogue panels report an error and optional language/mood/habit collection still works; no live movie or genre response is fabricated. On 2026-12-08, live genres, Arrival search and India provider requests through the development proxy returned HTTP 200 with valid result arrays. These transport probes do not establish browser search/animation/poster behavior. Relevant official references: [application authentication](https://developer.themoviedb.org/docs/authentication-application), [image URL guidance](https://developer.themoviedb.org/docs/image-basics), [provider catalogue](https://developer.themoviedb.org/reference/watch-providers-movie-list), [attribution](https://developer.themoviedb.org/docs/faq).
+
+The signed-in Home genre timeline uses the existing `genres()` and `discover(genreId)` adapter methods. It sends no new endpoint and shows no branch labels when saved genre IDs cannot be mapped to the current catalogue genre response.
 
 ## User Preferences persistence boundary
 
@@ -130,4 +134,20 @@ The same catalogue adapter now optionally supports preference discovery, trailer
 
 [App account boundaries](../frontend/src/features/app/app.services.ts) inject member profile, identity-scoped logout and personal movie read/set operations. No default adapter persists account actions. DEV preview actions are temporary in-memory preferences; production controls require a successful account state read and durable acknowledgement. Like/Dislike are exclusive and unrelated to Cinema Arena ballots. Remind/Rewatch remain unavailable.
 
-Member identity/completion is checked before and after operations and before publishing combined profile/preferences. A mismatch invalidates the shell immediately. Personal mutations serialize per user/movie beyond UI cancellation; reads wait for dispatched writes. Unknown outcomes disable writes until reloading server state. Dispatched logout settles independently of a dialog, requires a fresh no-session result and invalidates the shell even on failure. The future backend must enforce expected identity, ownership, revisions/idempotency, durable ordering and cross-tab/session revocation. No actual account endpoints or production authentication are configured.
+Member identity/completion is checked before and after operations and before publishing combined profile/preferences. A mismatch invalidates the shell immediately. Personal mutations serialize per user/movie beyond UI cancellation; reads wait for dispatched writes. Unknown outcomes disable writes until reloading server state. Dispatched logout settles independently of a dialog, requires a fresh no-session result and invalidates the shell even on failure. The future account/personal-action backend must enforce expected identity, ownership, revisions/idempotency, durable ordering and cross-tab/session revocation. Member authentication is configured against the local Spring source as described above; real browser and production behavior remain unverified.
+
+## Connected User Home boundaries
+
+[HomePage](../frontend/src/pages/app/HomePage.tsx) combines the existing server-confirmed member profile and saved User Preferences with `MovieCatalogAdapter` popular/genre/preference discovery. The current catalogue adapter returns movie records only; it does not provide television or anime catalogue records. Home keeps each TMDB movie ID, title and poster/backdrop together, bounds its decoded image preload map, retains layout geometry while artwork loads, and falls back to SHIORI artwork if an image fails. The development proxy and production adapter boundaries are unchanged. Mood chips describe saved preferences only because the current catalogue contract has no mood filter. TMDB attribution remains visible.
+
+The viewing-company selector and genre selection are page-local context; neither claims to save account settings. Blind Mode conceals movie identity, artwork and identifying actions until the member chooses to reveal the current title. Surprise Me chooses from the current catalogue response and does not establish a personalized recommendation or account history.
+
+Home reuses the existing `PersonalMovieAdapter` only for individual movie action reads and acknowledged writes. That contract cannot list a full wishlist, watched list, liked/disliked collection, counts or activity timeline. `/dev/app/home` uses the same service boundaries and honest unavailable/empty states as `/app/home`; it does not invent member records, profiles, rooms, plans or activity. The following capabilities need agreed backend contracts before data-backed Home panels can be enabled:
+
+- Cinema Arena room membership and invitations, active decision/voting progress, and authorized create/join/resume actions, while preserving private ballots and server-owned outcomes.
+- Social friend lists and invitations, consent and authorization for shared preferences/wishlists, and permitted taste-comparison history.
+- Planner movie nights, invitations, pending selections and event creation/updates.
+- Account activity history, movie-night memories, previous collective decisions, personal statistics and complete library listings/counts.
+- Production AI conversation generation, including identity/authorization, provider-secret handling, privacy/retention, bounded requests, cancellation, errors and retry semantics. Home's development preview replies are explicitly scripted and are never genuine AI recommendations; production input is disabled.
+
+These are missing capabilities, not approved route or schema proposals. Agree their contracts with the backend owner before implementing requests. The development preview never supplies votes, outcomes, account counts, sample profiles or server-backed room and plan state. AI Concierge's clearly labelled DEV response remains a scripted demonstration, not a real AI response.

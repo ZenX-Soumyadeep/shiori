@@ -1,0 +1,173 @@
+.cinema-landing .cinema-nav {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 4vw;
+  background: linear-gradient(#050505b5, transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition:
+    opacity 360ms var(--ease-cinematic),
+    transform 360ms var(--ease-cinematic),
+    background 500ms;
+}
+
+.cinema-landing[data-entered="true"] .cinema-nav {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 360ms var(--ease-cinematic),
+    transform 360ms var(--ease-cinematic),
+    background 500ms;
+}
+
+.cinema-landing .cinema-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f4f5f7;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 400ms, transform 400ms var(--ease-cinematic);
+}
+
+.cinema-landing .cinema-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.cinema-landing .cinema-brand:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 12px #ffc24750);
+}
+
+.cinema-landing .cinema-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: cinema-nav-item-enter 1s var(--ease-cinematic) both;
+}
+
+.cinema-landing .cinema-nav-signin,
+.cinema-landing .cinema-nav-start {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.cinema-landing .cinema-nav-signin {
+  padding: 8px 7px;
+}
+
+.cinema-landing .cinema-nav-signin::after {
+  position: absolute;
+  right: 12%;
+  bottom: 4px;
+  left: 12%;
+  height: 1px;
+  background: var(--amber);
+  content: "";
+  transform: scaleX(0);
+  transition: transform 400ms var(--ease-cinematic);
+}
+
+.cinema-landing .cinema-nav-signin:hover::after {
+  transform: scaleX(1);
+}
+
+.cinema-landing .cinema-nav-start {
+  min-height: 44px;
+  gap: 8px;
+  overflow: hidden;
+  padding: 9px 10px;
+  border-radius: 2px;
+  background: var(--amber);
+  color: #14100b;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.cinema-landing .cinema-nav-start::after {
+  position: absolute;
+  inset: -80% -20%;
+  background: linear-gradient(110deg, transparent 40%, #fff5 50%, transparent 60%);
+  content: "";
+  animation: cinema-button-light 6.5s ease-in-out infinite;
+}
+
+.cinema-landing .cinema-nav-start:hover::after {
+  animation-duration: 1.5s;
+}
+
+.cinema-landing[data-motion-paused="true"] .cinema-nav * {
+  animation-play-state: paused !important;
+}
+
+@keyframes cinema-button-light {
+  0%, 75% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (max-width: 700px) {
+  .cinema-landing .cinema-nav {
+    gap: 8px;
+    padding: 13px 4vw;
+  }
+
+  .cinema-landing .cinema-brand {
+    gap: 5px;
+    font-size: 18px;
+  }
+
+  .cinema-landing .cinema-brand img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cinema-landing .cinema-nav-actions {
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .cinema-landing .cinema-nav-signin {
+    min-height: 40px;
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+
+  .cinema-landing .cinema-nav-start {
+    min-height: 40px;
+    padding: 8px 8px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-landing .cinema-nav,
+  .cinema-landing .cinema-nav *,
+  .cinema-landing .cinema-nav *::before,
+  .cinema-landing .cinema-nav *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

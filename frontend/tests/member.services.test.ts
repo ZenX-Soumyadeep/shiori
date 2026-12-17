@@ -1,5 +1,6 @@
 /** Fixture-only adapters; never imported by the application. */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { installBrowserGlobals } from "./browserGlobals";
 import { configureAuthAdapter } from "../src/features/auth/auth.service";
 import type {
   AuthAdapter,
@@ -17,9 +18,9 @@ import {
 import { togglePersonalAction } from "../src/components/movies/movieActions.types";
 const fresh = () => new AbortController().signal;
 let session: ServerSession | null;
-const originalWindow = globalThis.window;
+let restoreGlobals: (() => void) | undefined;
 beforeEach(() => {
-  Object.assign(globalThis, {
+  restoreGlobals = installBrowserGlobals({
     window: {
       location: { origin: "http://localhost" },
       dispatchEvent: () => true,
@@ -41,7 +42,8 @@ afterEach(() => {
   session = null;
   configureAppAccountAdapter(null);
   configurePersonalMovieAdapter(null);
-  Object.assign(globalThis, { window: originalWindow });
+  restoreGlobals?.();
+  restoreGlobals = undefined;
 });
 describe("member authoritative account boundaries", () => {
   test("like/dislike are mutually exclusive personal actions and never ballots", () => {
@@ -163,10 +165,8 @@ describe("member authoritative account boundaries", () => {
     expect(durable).toBe(false);
   });
   test("UI cancellation after server logout still invalidates the shell", async () => {
-    const previousWindow = globalThis.window,
-      events: string[] = [],
-      ui = new AbortController();
-    Object.assign(globalThis, {
+    const events: string[] = [], ui = new AbortController();
+    const restore = installBrowserGlobals({
       window: {
         dispatchEvent: (event: Event) => {
           events.push(event.type);
@@ -190,7 +190,7 @@ describe("member authoritative account boundaries", () => {
       expect(events).toEqual([SESSION_CHANGED_EVENT]);
       expect(session).toBeNull();
     } finally {
-      Object.assign(globalThis, { window: previousWindow });
+      restore();
     }
   });
   test("logout cannot claim success while server still reports any session", async () => {
@@ -203,9 +203,8 @@ describe("member authoritative account boundaries", () => {
     );
   });
   test("a detected member switch invalidates any previously verified shell", async () => {
-    const previous = globalThis.window,
-      events: string[] = [];
-    Object.assign(globalThis, {
+    const events: string[] = [];
+    const restore = installBrowserGlobals({
       window: {
         dispatchEvent: (event: Event) => {
           events.push(event.type);
@@ -226,7 +225,7 @@ describe("member authoritative account boundaries", () => {
       ).rejects.toThrow();
       expect(events).toEqual([SESSION_CHANGED_EVENT]);
     } finally {
-      Object.assign(globalThis, { window: previous });
+      restore();
     }
   });
 });
