@@ -30,7 +30,7 @@ public class UserService {
         String termsVersion = request.termsVersion();
         memberTermsService.requireCurrentVersion(termsVersion);
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        if (userRepository.existsByNormalizedEmail(email)) {
+        if (userRepository.existsByRegistrationEmail(email)) {
             throw new UserAlreadyExistsException("Email is already registered");
         }
         User user = User.newMember(

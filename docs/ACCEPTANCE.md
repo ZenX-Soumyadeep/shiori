@@ -1,5 +1,11 @@
 # Acceptance and evidence
 
+## Member email identity (2026-12-17)
+
+On the unmodified 3dbfc84 backend with disposable PostgreSQL 17.12, mixed-case, uppercase, and uppercase-domain duplicates returned 409 and left one member and one terms record. Concurrent case variants returned one 201 and one 409. A login with different casing returned 204. Gmail plus, dot, and combined variants instead all returned 201, leaving four members and four terms records.
+
+With V8, the same Gmail probes returned 409 and preserved the initial account. Separate HTTP and database race probes verified uniqueness. A real V7-to-V8 upgrade with two existing colliding Gmail accounts retained their contact addresses, hashes, status, onboarding and independent exact-address logins, and refused a new alias. Registration limits grouped Gmail aliases while existing login throttles remained address-scoped. The full isolated suite passed 96 tests with zero failures or skips, including the admin, session, CSRF and Turnstile regressions. Production behavior, active build, Flyway history and existing collision counts remain unverified.
+
 ## Onboarding write ordering (2026-12-17)
 
 Three baseline checks reproduced a late draft, queued draft and competing completion replacing completed preferences. Before the fix, each write read the user without a lock, then unconditionally upserted preferences. The two controlled races used independent transactions and PostgreSQL `pg_blocking_pids` to confirm the wait before releasing the winner.

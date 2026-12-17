@@ -10,8 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -19,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.LockSupport;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -60,7 +64,22 @@ class MemberPersistencePostgresTest {
         assertTrue(url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/member_test"),
                 "Only the named loopback member_test database is allowed");
 
-        context = new SpringApplicationBuilder(ShioriApplication.class, com.shiori.auth.MemberTurnstileTestConfiguration.class)
+        context = startApplication(url);
+        userService = context.getBean(UserService.class);
+        users = context.getBean(UserRepository.class);
+        jdbc = context.getBean(JdbcTemplate.class);
+        passwordEncoder = context.getBean(PasswordEncoder.class);
+        abusePrevention = context.getBean(com.shiori.auth.MemberAbusePreventionService.class);
+        baseUri = applicationUri(context);
+        assertEquals("member_test",
+                jdbc.queryForObject("SELECT current_database()", String.class));
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8), jdbc.queryForList(
+                "SELECT version::integer FROM flyway_schema_history WHERE success ORDER BY installed_rank",
+                Integer.class));
+    }
+
+    private static ConfigurableApplicationContext startApplication(String url) {
+        return new SpringApplicationBuilder(ShioriApplication.class, com.shiori.auth.MemberTurnstileTestConfiguration.class)
                 .web(WebApplicationType.SERVLET)
                 .run(
                         "--server.address=127.0.0.1",
@@ -87,19 +106,10 @@ class MemberPersistencePostgresTest {
                         "--shiori.turnstile.allow-test-credentials=true",
                         "--shiori.admin.enabled=true",
                         "--shiori.admin.totp-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+    }
 
-        userService = context.getBean(UserService.class);
-        users = context.getBean(UserRepository.class);
-        jdbc = context.getBean(JdbcTemplate.class);
-        passwordEncoder = context.getBean(PasswordEncoder.class);
-        abusePrevention = context.getBean(com.shiori.auth.MemberAbusePreventionService.class);
-        int port = Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
-        baseUri = URI.create("http://127.0.0.1:" + port);
-        assertEquals("member_test",
-                jdbc.queryForObject("SELECT current_database()", String.class));
-        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), jdbc.queryForList(
-                "SELECT version::integer FROM flyway_schema_history WHERE success ORDER BY installed_rank",
-                Integer.class));
+    private static URI applicationUri(ConfigurableApplicationContext application) {
+        return URI.create("http://127.0.0.1:" + application.getEnvironment().getRequiredProperty("local.server.port"));
     }
 
     @BeforeEach
@@ -107,7 +117,7 @@ class MemberPersistencePostgresTest {
         assertEquals("member_test",
                 jdbc.queryForObject("SELECT current_database()", String.class));
         jdbc.execute("TRUNCATE member_auth_consumed_tokens, member_auth_rate_limits, "
-                + "member_terms_acceptance, users RESTART IDENTITY CASCADE");
+                + "member_terms_acceptance, member_gmail_registration_claims, users RESTART IDENTITY CASCADE");
     }
 
     @AfterAll
@@ -234,6 +244,207 @@ class MemberPersistencePostgresTest {
         }
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM users WHERE lower(btrim(email))='race@example.test'", Integer.class));
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class));
+    }
+
+    @Test
+    void httpCaseVariantsRejectDuplicatesAndPreserveCaseInsensitiveLogin() throws Exception {
+        var browser = browser();
+        assertEquals(201, browser.registerEmail("member@example.test", "case-original").statusCode());
+        int attempt = 0;
+        for (String variant : List.of("Member@Example.Test", "MEMBER@EXAMPLE.TEST", "member@EXAMPLE.TEST")) {
+            var duplicate = browser.registerEmail(variant, "case-duplicate-" + ++attempt);
+            assertEquals(409, duplicate.statusCode());
+            assertTrue(duplicate.body().contains("USER_ALREADY_EXISTS"));
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class));
+        assertEquals(204, browser.loginEmail("mEMbER@EXAMPLE.TEST", "case-login").statusCode());
+        assertEquals(200, browser.get("/api/auth/me").statusCode());
+    }
+
+    @Test
+    void concurrentHttpCaseVariantsStoreExactlyOneAccount() throws Exception {
+        assertConcurrentHttpRegistration("racing@example.test", "RACING@EXAMPLE.TEST");
+    }
+
+    @Test
+    void gmailPlusDotAndCombinedVariantsRejectDuplicateRegistration() throws Exception {
+        var browser = browser();
+        assertEquals(201, browser.registerEmail("r07.member+home@gmail.com", "gmail-original").statusCode());
+        List<Integer> duplicateStatuses = List.of(
+                browser.registerEmail("r07.member+second@gmail.com", "gmail-plus").statusCode(),
+                browser.registerEmail("r.07.member+home@gmail.com", "gmail-dot").statusCode(),
+                browser.registerEmail("R07MEMBER+other@GMAIL.COM", "gmail-combined").statusCode());
+        assertAll(
+                () -> assertEquals(List.of(409, 409, 409), duplicateStatuses),
+                () -> assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)),
+                () -> assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class)));
+        assertEquals("r07.member+home@gmail.com", jdbc.queryForObject("SELECT email FROM users", String.class));
+        assertEquals(401, browser.loginEmail("r07member@gmail.com", "gmail-unseen-login").statusCode());
+        assertEquals(204, browser.loginEmail("R07.Member+Home@GMAIL.COM", "gmail-original-login").statusCode());
+    }
+
+    @Test
+    void distinctGmailAndNonGmailContactsRemainIndependent() throws Exception {
+        var browser = browser();
+        int attempt = 0;
+        for (String email : List.of("r07.one@gmail.com", "r07.two@gmail.com", "r07.one@example.test",
+                "r07one@example.test", "r07.one+tag@example.test", "r07one+tag@googlemail.com",
+                "r07one@googlemail.com")) {
+            assertEquals(201, browser.registerEmail(email, "independent-" + ++attempt).statusCode());
+        }
+        assertEquals(7, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM member_gmail_registration_claims", Integer.class));
+    }
+
+    @Test
+    void concurrentHttpGmailAliasesStoreExactlyOneAccount() throws Exception {
+        assertConcurrentHttpRegistration("mail.box+first@gmail.com", "MAILBOX+second@GMAIL.COM");
+    }
+
+    @Test
+    void databaseUniquenessSerializesConcurrentGmailInsertsWithoutTheApplicationCheck() {
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var waitingPid = new CompletableFuture<Integer>();
+            var pending = transaction().execute(status -> {
+                insertFixtureMember(jdbc, "blocked.mail+first@gmail.com", "fixture-direct-hash", false);
+                var contender = executor.submit(() -> assertThrows(DataIntegrityViolationException.class,
+                        () -> transaction().execute(inner -> {
+                            waitingPid.complete(backendPid());
+                            return insertFixtureMember(jdbc, "blockedmail+second@gmail.com", "fixture-direct-hash", false);
+                        })));
+                awaitBlockedByCurrentTransaction(await(waitingPid));
+                return contender;
+            });
+            var cause = assertInstanceOf(java.sql.SQLException.class, await(pending).getMostSpecificCause());
+            assertEquals("23505", cause.getSQLState());
+            assertFalse(cause.getMessage().contains("@gmail.com"));
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_gmail_registration_claims", Integer.class));
+    }
+
+    @Test
+    void gmailReservationRollsBackWithItsAccount() throws Exception {
+        transaction().executeWithoutResult(status -> {
+            userService.registerMember(new MemberRegistrationRequest("Rollback Fixture",
+                    "roll.back+r07@gmail.com", "member-local-test-passphrase", true, "member-test-terms-v1"));
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_gmail_registration_claims", Integer.class));
+            status.setRollbackOnly();
+        });
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM member_gmail_registration_claims", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class));
+        assertEquals(201, browser().registerEmail("rollback+r07@gmail.com", "claim-after-rollback").statusCode());
+    }
+
+    @Test
+    void realV7ToV8UpgradeRetainsCollidingAccountsAndTheirExactLogins() throws Exception {
+        String schema = "gmail_v7_" + UUID.randomUUID().toString().replace("-", "");
+        String url = System.getProperty("member.test.jdbc") + "?currentSchema=" + schema;
+        var legacyJdbc = new JdbcTemplate(new DriverManagerDataSource(url, "postgres", ""));
+        try {
+            Flyway.configure().dataSource(url, "postgres", "").schemas(schema).target("7").load().migrate();
+            assertEquals(schema, legacyJdbc.queryForObject("SELECT current_schema()", String.class));
+            String first = "leg.acy+1@gmail.com";
+            String second = "legacy+2@gmail.com";
+            String firstPassword = "legacy-first-fixture-password";
+            String secondPassword = "legacy-second-fixture-password";
+            long firstId = insertFixtureMember(legacyJdbc, first, passwordEncoder.encode(firstPassword), true);
+            long secondId = insertFixtureMember(legacyJdbc, second, passwordEncoder.encode(secondPassword), false);
+            legacyJdbc.update("INSERT INTO member_terms_acceptance (user_id, terms_version) VALUES (?, ?)",
+                    firstId, "member-test-terms-v1");
+            var original = legacyJdbc.queryForList("""
+                    SELECT id, email, password_hash, onboarding_complete, status
+                    FROM users ORDER BY id
+                    """);
+            try (var upgraded = startApplication(url)) {
+                assertEquals(8, legacyJdbc.queryForObject(
+                        "SELECT max(version::integer) FROM flyway_schema_history WHERE success", Integer.class));
+                assertEquals(original, legacyJdbc.queryForList("""
+                        SELECT id, email, password_hash, onboarding_complete, status
+                        FROM users ORDER BY id
+                        """));
+                assertEquals(1, legacyJdbc.queryForObject("SELECT count(*) FROM member_gmail_registration_claims", Integer.class));
+                URI origin = applicationUri(upgraded);
+                var firstBrowser = browser(origin);
+                var secondBrowser = browser(origin);
+                assertEquals(204, firstBrowser.loginEmail("LEG.ACY+1@GMAIL.COM", firstPassword, "legacy-first-login").statusCode());
+                assertEquals(204, secondBrowser.loginEmail(second, secondPassword, "legacy-second-login").statusCode());
+                assertSession(firstBrowser, firstId, true);
+                assertSession(secondBrowser, secondId, false);
+                var unseen = browser(origin);
+                assertEquals(401, unseen.loginEmail("legacy@gmail.com", firstPassword, "legacy-unseen-alias").statusCode());
+                assertEquals(401, unseen.get("/api/auth/me").statusCode());
+                assertEquals(409, unseen.registerEmail("le.ga.cy+new@gmail.com", "legacy-third").statusCode());
+                assertEquals(2, legacyJdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+                assertEquals(1, legacyJdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class));
+            }
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    void registrationRateLimitGroupsGmailAliasesWithoutGroupingLoginFailures() throws Exception {
+        var browser = browser();
+        assertEquals(201, browser.registerEmail("hits.rate+real@gmail.com", "group-reg-start").statusCode());
+        int attempt = 0;
+        for (String alias : List.of("hits.rate+one@gmail.com", "hitsrate+two@gmail.com", "hi.ts.rate+three@gmail.com")) {
+            assertEquals(409, browser.registerEmail(alias, "group-reg-" + ++attempt).statusCode());
+        }
+        var limited = browser.registerEmail("HITSRATE+four@GMAIL.COM", "group-reg-limit");
+        assertEquals(429, limited.statusCode());
+        assertTrue(limited.headers().firstValue("Retry-After").isPresent());
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_auth_rate_limits WHERE scope = 'register_email'",
+                Integer.class));
+
+        for (int i = 0; i < 5; i++) abusePrevention.recordLoginFailure("hitsrate+unregistered@gmail.com", "192.0.2.10");
+        assertEquals(204, browser.loginEmail("hits.rate+real@gmail.com", "group-login-exact").statusCode());
+        assertEquals(200, browser.get("/api/auth/me").statusCode());
+    }
+
+    private static long insertFixtureMember(JdbcTemplate database, String email, String hash, boolean complete) {
+        return database.queryForObject("""
+                INSERT INTO users(full_name, email, password_hash, role, status, onboarding_complete)
+                VALUES ('Email Identity Fixture', ?, ?, 'USER', 'ACTIVE', ?) RETURNING id
+                """, Long.class, email, hash, complete);
+    }
+
+    private static void assertSession(Browser browser, long userId, boolean onboardingComplete) throws Exception {
+        var response = browser.get("/api/auth/me");
+        assertEquals(200, response.statusCode());
+        var session = mapper().readTree(response.body());
+        assertEquals(Long.toString(userId), session.path("userId").asString());
+        assertEquals(onboardingComplete, session.path("onboardingComplete").asBoolean());
+    }
+
+    private static void assertConcurrentHttpRegistration(String first, String second) throws Exception {
+        var ready = new CountDownLatch(2);
+        var proceed = new CountDownLatch(1);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var requests = List.of(executor.submit(concurrentRegistration(first, "race-http-first", ready, proceed)),
+                    executor.submit(concurrentRegistration(second, "race-http-second", ready, proceed)));
+            try {
+                assertTrue(ready.await(10, TimeUnit.SECONDS));
+            } finally {
+                proceed.countDown();
+            }
+            var statuses = List.of(await(requests.getFirst()), await(requests.getLast()));
+            assertEquals(List.of(201, 409), statuses.stream().sorted().toList());
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance", Integer.class));
+    }
+
+    private static Callable<Integer> concurrentRegistration(String email, String token,
+            CountDownLatch ready, CountDownLatch proceed) {
+        return () -> {
+            var browser = browser();
+            String csrf = browser.csrf();
+            ready.countDown();
+            assertTrue(proceed.await(15, TimeUnit.SECONDS));
+            return browser.registerEmail(email, token, csrf).statusCode();
+        };
     }
 
     @Test
@@ -656,11 +867,34 @@ class MemberPersistencePostgresTest {
     }
 
     private static Browser browser() {
-        var cookies = new java.net.CookieManager(null, java.net.CookiePolicy.ACCEPT_ALL);
-        return new Browser(HttpClient.newBuilder().cookieHandler(cookies).build(), cookies);
+        return browser(baseUri);
     }
 
-    private record Browser(HttpClient client, java.net.CookieManager cookies) {
+    private static Browser browser(URI origin) {
+        var cookies = new java.net.CookieManager(null, java.net.CookiePolicy.ACCEPT_ALL);
+        return new Browser(HttpClient.newBuilder().cookieHandler(cookies).build(), cookies, origin);
+    }
+
+    private record Browser(HttpClient client, java.net.CookieManager cookies, URI baseUri) {
+        HttpResponse<String> registerEmail(String email, String token) throws Exception {
+            return registerEmail(email, token, csrf());
+        }
+
+        HttpResponse<String> registerEmail(String email, String token, String csrf) throws Exception {
+            return post("/api/auth/register", csrf, Map.of("fullName", "Email Identity Fixture",
+                    "email", email, "password", "member-local-test-passphrase", "acceptedTerms", true,
+                    "termsVersion", "member-test-terms-v1", "turnstileToken", token));
+        }
+
+        HttpResponse<String> loginEmail(String email, String token) throws Exception {
+            return loginEmail(email, "member-local-test-passphrase", token);
+        }
+
+        HttpResponse<String> loginEmail(String email, String password, String token) throws Exception {
+            return post("/api/auth/login", csrf(), Map.of("email", email,
+                    "password", password, "turnstileToken", token));
+        }
+
         HttpResponse<String> get(String path) throws Exception {
             return client.send(HttpRequest.newBuilder(baseUri.resolve(path))
                     .header("Accept", "application/json")

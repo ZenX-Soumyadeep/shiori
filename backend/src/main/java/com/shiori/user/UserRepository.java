@@ -21,6 +21,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    @Query(value = "SELECT EXISTS (SELECT 1 FROM users WHERE lower(btrim(email)) = :email)", nativeQuery = true)
-    boolean existsByNormalizedEmail(@Param("email") String email);
+    @Query(value = """
+            SELECT EXISTS (SELECT 1 FROM users WHERE lower(btrim(email)) = :email)
+                OR EXISTS (SELECT 1 FROM member_gmail_registration_claims
+                           WHERE mailbox = member_gmail_mailbox(:email))
+            """, nativeQuery = true)
+    boolean existsByRegistrationEmail(@Param("email") String email);
 }
