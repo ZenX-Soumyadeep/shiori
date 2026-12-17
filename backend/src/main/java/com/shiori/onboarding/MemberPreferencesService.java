@@ -1,12 +1,7 @@
 package com.shiori.onboarding;
 
-import java.util.List;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.shiori.user.AccountStatus;
-import com.shiori.user.Role;
-import com.shiori.user.User;
-import com.shiori.user.UserRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,38 +9,49 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MemberPreferencesService {
     private final JdbcTemplate jdbc;
-    private final UserRepository users;
     private final ObjectMapper mapper;
 
-    public MemberPreferencesService(JdbcTemplate jdbc, UserRepository users, ObjectMapper mapper) {
+    public MemberPreferencesService(JdbcTemplate jdbc, ObjectMapper mapper) {
         this.jdbc = jdbc;
-        this.users = users;
         this.mapper = mapper;
     }
 
     @Transactional(readOnly = true)
     public MemberPreferencesSnapshot load(long userId) {
-        User user = activeMember(userId);
-        List<String> rows = jdbc.queryForList(
-                "SELECT preferences::text FROM member_preferences WHERE user_id = ?",
-                String.class, userId);
-        MemberPreferences preferences = rows.isEmpty() ? MemberPreferences.empty() : read(rows.getFirst());
-        return new MemberPreferencesSnapshot(Long.toString(userId),
-                preferences.withCompletion(user.isOnboardingComplete()));
+        return jdbc.query("""
+                SELECT u.onboarding_complete, p.preferences::text AS preferences
+                FROM users u LEFT JOIN member_preferences p ON p.user_id = u.id
+                WHERE u.id = ? AND u.role = 'USER' AND u.status = 'ACTIVE'
+                """, (row, index) -> snapshot(userId, row.getString("preferences"),
+                        row.getBoolean("onboarding_complete")), userId)
+                .stream().findFirst().orElseThrow(MemberPreferenceAccessException::new);
     }
 
     @Transactional
     public MemberPreferencesSnapshot saveDraft(long userId, MemberPreferences input) {
-        return save(userId, input.withCompletion(false), false);
+        return save(userId, input, false);
     }
 
     @Transactional
     public MemberPreferencesSnapshot complete(long userId, MemberPreferences input) {
-        return save(userId, input.withCompletion(true), true);
+        return save(userId, input, true);
     }
 
-    private MemberPreferencesSnapshot save(long userId, MemberPreferences value, boolean complete) {
-        User user = activeMember(userId);
+    private MemberPreferencesSnapshot save(long userId, MemberPreferences input, boolean complete) {
+        // Both write paths lock the user first and recheck account state after any wait.
+        boolean alreadyComplete = jdbc.queryForList("""
+                SELECT onboarding_complete FROM users
+                WHERE id = ? AND role = 'USER' AND status = 'ACTIVE'
+                FOR NO KEY UPDATE
+                """, Boolean.class, userId).stream().findFirst().orElseThrow(MemberPreferenceAccessException::new);
+        if (alreadyComplete) {
+            String stored = jdbc.queryForList(
+                    "SELECT preferences::text FROM member_preferences WHERE user_id = ?",
+                    String.class, userId).stream().findFirst().orElse(null);
+            return snapshot(userId, stored, true);
+        }
+
+        MemberPreferences value = input.withCompletion(complete);
         String json;
         try {
             json = mapper.writeValueAsString(value);
@@ -65,14 +71,12 @@ public class MemberPreferencesService {
                     """, userId);
             if (updated != 1) throw new MemberPreferenceAccessException();
         }
-        boolean completed = complete || user.isOnboardingComplete();
-        return new MemberPreferencesSnapshot(Long.toString(userId), value.withCompletion(completed));
+        return new MemberPreferencesSnapshot(Long.toString(userId), value);
     }
 
-    private User activeMember(long userId) {
-        return users.findById(userId)
-                .filter(user -> user.getRole() == Role.USER && user.getStatus() == AccountStatus.ACTIVE)
-                .orElseThrow(MemberPreferenceAccessException::new);
+    private MemberPreferencesSnapshot snapshot(long userId, String json, boolean complete) {
+        MemberPreferences preferences = json == null ? MemberPreferences.empty() : read(json);
+        return new MemberPreferencesSnapshot(Long.toString(userId), preferences.withCompletion(complete));
     }
 
     private MemberPreferences read(String json) {
