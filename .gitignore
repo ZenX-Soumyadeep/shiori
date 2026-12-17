@@ -67,15 +67,17 @@ Thumbs.db
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
-.neon
 node_modules/
 frontend/public/artwork/arrival.jpg
 frontend/public/artwork/grand-budapest-hotel.jpg
 frontend/public/artwork/spider-verse.jpg
 frontend/public/artwork/spirited-away.jpg
-
+!frontend/public/landing/auditorium.jpg
+!frontend/public/landing/fallback-*.jpg
 # Local authentication browser evidence
 /docs/assets/eclipse-r02/
 /docs/assets/eclipse-r021/
 /docs/assets/eclipse-r022/
 /docs/assets/prism-r01/
+/frontend/.recovery/
+/backend-release/

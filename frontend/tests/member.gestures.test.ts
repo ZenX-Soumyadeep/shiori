@@ -1,6 +1,7 @@
 /** Deterministic handler harness; not a browser, paint, native-ordering or touch acceptance test. */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { installBrowserGlobals } from "./browserGlobals";
 import * as physics from "../src/components/navigation/lensPhysics";
 const source = readFileSync(
   new URL(
@@ -16,16 +17,6 @@ const source = readFileSync(
   );
 const js = new Bun.Transpiler({ loader: "ts" }).transformSync(source);
 function harness() {
-  const saved = Object.fromEntries(
-    [
-      "window",
-      "document",
-      "matchMedia",
-      "ResizeObserver",
-      "requestAnimationFrame",
-      "cancelAnimationFrame",
-    ].map((key) => [key, (globalThis as Record<string, unknown>)[key]]),
-  );
   const effects: (() => void | (() => void))[] = [],
     frames = new Map<number, FrameRequestCallback>(),
     listeners = new Map<string, () => void>(),
@@ -69,7 +60,7 @@ function harness() {
     },
     removeEventListener: () => {},
   };
-  Object.assign(globalThis, {
+  const restoreGlobals = installBrowserGlobals({
     window: {
       addEventListener: (key: string, fn: () => void) => listeners.set(key, fn),
       removeEventListener: (key: string) => listeners.delete(key),
@@ -163,7 +154,7 @@ function harness() {
     },
     cleanup: () => {
       cleanups.forEach((fn) => fn?.());
-      Object.assign(globalThis, saved);
+      restoreGlobals();
     },
   };
 }

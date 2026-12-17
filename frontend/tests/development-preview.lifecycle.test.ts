@@ -1,6 +1,7 @@
 /** Current-source hook/handler harness. No browser, native ordering or paint claim. */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { installBrowserGlobals } from "./browserGlobals";
 
 type Node = { type: unknown; props: Record<string, any>; children: any[] };
 function compiled(path: string, name: string) {
@@ -17,16 +18,6 @@ function compiled(path: string, name: string) {
 }
 
 function harness(kind: "auth" | "hero" = "auth", reduced = false) {
-  const saved = Object.fromEntries(
-    [
-      "window",
-      "document",
-      "HTMLElement",
-      "IntersectionObserver",
-      "requestAnimationFrame",
-      "cancelAnimationFrame",
-    ].map((key) => [key, (globalThis as any)[key]]),
-  );
   let activeElement: any = null,
     dirty = true,
     cursor = 0,
@@ -72,7 +63,7 @@ function harness(kind: "auth" | "hero" = "auth", reduced = false) {
     timers.set(id, { at: clock + delay, callback });
     return id;
   };
-  Object.assign(globalThis, {
+  const restoreGlobals = installBrowserGlobals({
     HTMLElement: ElementStub,
     window: {
       setTimeout: schedule,
@@ -286,10 +277,7 @@ function harness(kind: "auth" | "hero" = "auth", reduced = false) {
       effects.forEach((effect) => effect?.cleanup?.());
       // Focus restoration intentionally survives modal closure; flush its RAF.
       for (const timer of timers.values()) timer.callback();
-      for (const [key, value] of Object.entries(saved)) {
-        if (value === undefined) delete (globalThis as any)[key];
-        else (globalThis as any)[key] = value;
-      }
+      restoreGlobals();
     },
   };
 }

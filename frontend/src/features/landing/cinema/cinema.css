@@ -1,0 +1,64 @@
+.cinema-landing {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: #090d11;
+  color: #f4f5f7;
+  font-family: var(--cinema-body), sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cinema-landing *,
+.cinema-landing *::before,
+.cinema-landing *::after {
+  box-sizing: border-box;
+}
+
+.cinema-landing .cinema-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.cinema-landing button,
+.cinema-landing a {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cinema-landing button {
+  cursor: pointer;
+}
+
+html:has(.cinema-page) {
+  scroll-behavior: smooth;
+}
+
+.cinema-landing :is(button, a, input):focus-visible {
+  outline: 2px solid #ffc247;
+  outline-offset: 5px;
+}
+
+.cinema-landing ::selection {
+  background: #ffc247;
+  color: #090d11;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.cinema-page) {
+    scroll-behavior: auto;
+  }
+
+  .cinema-landing *,
+  .cinema-landing *::before,
+  .cinema-landing *::after {
+    scroll-behavior: auto !important;
+  }
+}

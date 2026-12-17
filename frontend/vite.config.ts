@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import wgslVitePlugin from "@vgpu/wgsl/loader-vite";
 import { fileURLToPath } from "node:url";
 import { createCatalogProxy } from "./dev/tmdbProxy";
 
@@ -42,15 +43,17 @@ function catalogue(credential: string): Plugin {
 }
 export default defineConfig(({ command, mode }) => ({
   // Only the server-side serve path loads this unprefixed variable.
-  plugins:
-    command === "serve"
+  plugins: [
+    wgslVitePlugin(),
+    ...(command === "serve"
       ? [
           catalogue(
             loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "TMDB_")
               .TMDB_API_KEY ?? "",
           ),
         ]
-      : [],
+      : []),
+  ],
   envPrefix: "VITE_",
   server: {
     host: "127.0.0.1",

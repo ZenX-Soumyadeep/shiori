@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import AuthDialog from "../../features/auth/AuthDialog";
 import type { AuthFormMode } from "../../features/auth/auth.types";
+import { useMotion } from "../../features/motion/MotionProvider";
 import LandingPage from "./LandingPage";
 
 const AUTH_ROUTES: Record<string, AuthFormMode> = {
@@ -17,10 +19,15 @@ const AUTH_ROUTES: Record<string, AuthFormMode> = {
  * from the application and onboarding route bundles. */
 export default function PublicShell() {
   const location = useLocation();
+  const { setScrollPaused } = useMotion();
   const path =
     location.pathname.length > 1
       ? location.pathname.replace(/\/+$/, "")
       : location.pathname;
+  useEffect(() => {
+    setScrollPaused("public-auth", Boolean(AUTH_ROUTES[path]));
+    return () => setScrollPaused("public-auth", false);
+  }, [path, setScrollPaused]);
   return (
     <>
       <LandingPage authOpen={Boolean(AUTH_ROUTES[path])} />

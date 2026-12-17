@@ -107,7 +107,7 @@ The local checkout was compared against the team's live main ref at `f929a27`; i
 - DBeaver Community was proposed for database inspection; Neon Console/VS Code were also used. No completed DBeaver setup is proven.
 - The Neon project was created with PostgreSQL and object storage. A storage bucket named `uploads` was configured in the shared setup details.
 - Other Neon services such as Better Auth, Functions, Realtime and AI Gateway appeared in the console. Their presence in the UI did not mean the Spring backend used them.
-- Neon CLI/root files such as `neon.ts`, `package.json` and `package-lock.json` appeared during setup. They are not proof of an operational Java storage or serverless integration.
+- Historical Neon CLI/root files such as `neon.ts`, `package.json` and `package-lock.json` appeared during setup. The sample is retained in the existing local recovery archive and removed from the active publication candidate; it was never an operational Java storage or serverless integration.
 - Database and object-storage secrets were pasted into chat/screenshots. The owner declined rotation at that time. Rotation has not been verified completed; treat the historical exposure as unresolved and transfer replacements privately.
 - The VS Code Neon extension could inspect/query the database but did not automatically inject credentials into a Spring process. An extension connection and an application connection are separate.
 

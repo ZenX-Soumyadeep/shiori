@@ -4,6 +4,8 @@ milestone: admin security administrative identity and mandatory MFA
 ---
 # SHIORI: Movie Preferences and Member app foundation
 
+R02 release remediation retains the approved theatre, Home, and authentication surfaces. The integration candidate must pass the complete frontend suite in one process, preserve the pinned backend and migrations, and report matched before/after route measurements. Registration, preference persistence, protected Home and session invalidation require a real browser probe. Unused reference artwork must stay out of the production build; rights for active artwork are a release gate. See [Acceptance](docs/ACCEPTANCE.md#r02-targeted-release-remediation).
+
 ## Ideal State
 ### L3
 Members discover their cinema preferences and enter a continuous cinematic application with responsive optical navigation, honest catalogue data and server authority.
@@ -251,3 +253,80 @@ ONB04 passed in isolated Chromium 159 with the R02 build, the real Spring backen
 This scope excludes alias login and recovery, automatic account merging, frontend changes and production access.
 
 EMAIL01 passed before any implementation change. The V7 HTTP baseline rejected all case variants and accepted all three additional Gmail variants. On V8, EMAIL02–EMAIL04 passed, including the raw database lock race, Gmail reservation rollback, legacy collisions upgraded from V7, and registration-versus-login throttling. The complete disposable PostgreSQL 17.12 suite passed 96 tests, including the 87 existing tests. Production diagnosis remains separate.
+## R04 release preparation
+
+| ID | Criterion | Falsifying probe |
+|---|---|---|
+| RC01 | The release branch preserves both verified histories and protected source. | Check both merge parents, compare backend and frontend trees to their verified commits, and fingerprint migrations V1–V7. |
+| RC02 | The merged member flow and stale-draft protection pass against PostgreSQL 17.12. | Full backend and frontend suites and isolated Chromium and Firefox registration through logout. |
+| RC03 | Local artifacts identify their source commits and the documented release gates. | Hash both JARs and the frontend tree, record configuration and rollback, and verify which uncleared artwork is still in the tree and history. |
+
+This scope is local. Production deployment, public distribution of uncleared artwork, and new product features are excluded.
+
+RC01 and RC02 passed in the dedicated release branch. The backend tree and migration checksums match the verified onboarding checkpoint. The frontend tree matches the cinematic integration. PostgreSQL 17.12 passed 87 backend tests, Bun passed 304 frontend tests, and both desktop browser engines retained the completed snapshot through a late draft and reload before logout.
+
+RC03 is local release preparation only. The two independently built JARs are byte-identical, and the test-key frontend has a separate asset manifest. Active artwork clearance, reachable history, production-equivalent staging and physical-device verification still gate public release.
+
+## R10 backend release preflight
+
+| ID | Requirement | Probe |
+|---|---|---|
+| R10-01 | VM diagnostics verify the exact running backend and Flyway state read-only, with no package installation or security-gate bypass. | JDBC helper rehearsal against disposable PostgreSQL; Azure Run Command diagnose/preflight outputs and exact success markers. |
+| R10-02 | The production activation gate remains closed until the operator confirms a restorable Neon recovery point and separately authorizes deployment. | Operator confirmation and guarded deployment invocation; no deployment in this milestone. |
+
+R10-01 passes: the compiled Java 17 diagnostic uses the existing Java runtime and PostgreSQL JDBC bundled in the pinned V3 JAR, confirms read-only mode, and returns only database/Flyway metadata. Disposable PostgreSQL 18.7 rehearsal and read-only Azure diagnosis/preflight pass; the VM is V3/V7 and the release checksum, disk, Worker health and guest connectivity gates pass. The owner separately reports a reviewed Neon SQL Editor check of PostgreSQL 17.12 V1-V7. R10-02 remains open: Neon recovery-point availability has not been confirmed and production activation is not authorized. No production service restart, JAR activation, V8 migration or database write occurred.
+
+## Unified workspace consolidation
+
+| ID | Requirement | Probe |
+|---|---|---|
+| CONS01 | Every legitimate source workspace and Git state is preserved before consolidation, with a verified archive and recoverable history. | Path/worktree/ignored-file inventory; archive manifest and checksum; Git object and checkpoint reachability. |
+| CONS02 | One canonical `~/Projects/shiori` workspace contains the provenance-verified latest frontend and backend without losing approved interactions or source history. | Source/commit comparison against pinned submissions; exact file reconciliation; route/API checks and final local `main` tree. |
+| CONS03 | V1-V7 remain byte-identical; V8 migrates safely on isolated PostgreSQL 17.12 and preserves existing mailbox collisions while preventing new aliases. | Migration checksums, fresh and V7-to-V8 runs, constraints/transaction tests, V3-on-V8 compatibility, proof test DB is not Neon. |
+| CONS04 | The consolidated application passes complete backend/frontend/doc checks and real local Chromium/Firefox member journeys without exposing demo auth or secrets. | Full suites/build/typecheck/docs/secret scan and browser run against isolated PostgreSQL; responsive/reduced-motion evidence. |
+| CONS05 | Relocated R09/R10 operations remain self-contained, checksum-gated, replayable and production-safe; no remote branch, release, database or service is changed. | Relocation rehearsal, remote-ref comparison, mutation record, checksum/rollback gate tests and final Git status. |
+
+No criterion closes from source presence alone. Unavailable browser/device, dependency/network, migration-version or asset-rights evidence remains explicitly open rather than being inferred.
+
+Consolidation evidence, 2026-12-17: source commits and ancestry were verified locally; canonical `main` is the merge of official b72 and candidate 450. The full backend tree was restored from b72 after comparison showed the cinematic candidate was based on V7 and would remove V8; no backend file remains changed against b72. Disposable PostgreSQL 17.12 passed fresh V1–V8, V7→V8 collision backfill, full 96-test suite and V3-binary-on-V8 compatibility. Frontend frozen install, 304 tests / 15,917 assertions, typecheck/build and documentation checks passed. Real local Chromium registration/login/retry/session/onboarding draft+completion/Home refresh/admin denial/logout passed; viewport width had no horizontal overflow at 320–1920px, and reduced-motion media emulation was observed. CONS01–CONS03 and CONS05 source/automated portions pass. CONS04 remains partial: Firefox tooling is unavailable, physical-device and real WebGL acceptance is unverified, and public asset rights are unresolved. Production legal terms and production runtime were not exercised. Do not publish or deploy on this evidence alone.
+
+## Publication candidate continuation
+
+The following publication-candidate criteria are historical from the prior request and are superseded for this run by the explicit instruction not to proceed to publication. Do not close them as this restoration's completion criteria; FR01–FR04 govern the current work.
+
+| ID | Requirement | Probe |
+|---|---|---|
+| PUB01 | The local candidate is a single commit directly based on the current official main, with `aa3d1fb` recoverable outside candidate ancestry. | Live `git ls-remote`; parent count/hash; archive bundle verification; reachable-ancestry comparison. |
+| PUB02 | No image without documented redistribution permission remains in active local landing assets, and the four inactive V4 JPEGs are absent from the candidate tree. | Exact asset-path inventory, direct import/reference search, SVG safety/docs check and production asset manifest. |
+| PUB03 | Root Neon samples and dependencies are absent from the active project after their lack of app/test/operations use is verified. | Repository-wide reference search, root package/lock inspection and candidate tree check. |
+| PUB04 | The official backend, V1–V8 migration source and application deployment configuration remain intact; production-specific R09 operator files stay only in the recovery archive, and V8 is not applied. | Tree comparison to official b72, migration checksums/source inspection, deployment-file review and targeted frontend/docs checks only. |
+| PUB05 | Repeated LifeOS hook failure is diagnosed to the exact missing path without unrelated LifeOS changes. | Hook bridge/path inspection plus recorded failure output. |
+
+Candidate commit and verification are recorded in Acceptance. Publication remains blocked by the independently listed third-party/legal and browser/device gates; local source preparation does not authorize push or deployment.
+
+Hook diagnosis evidence: this Codex session's LifeOS event entries list the registered bridge hooks with zero recorded fault events, and the configured bridge source file exists. The inspected event log contains no missing-path error, so no exact missing path can be attributed to the reported repeated failures. No LifeOS files were modified. A specific failing event/log is still needed to identify a different path.
+
+## Latest frontend team submission integration (2026-12-17)
+
+Principal direction: the latest frontend folder explicitly provided in this conversation is the sole authoritative implementation. The prior ZIP/checkpoint-based restoration is rejected and superseded. Integrate that exact current React frontend into the canonical repo, preserving its visual and behavioral implementation. Retain only specific auth/Turnstile/terms/session/onboarding/API/security compatibility changes when justified by source and tests, and do not bring the team's backend or unsafe/generated/private files. Keep the canonical Spring Boot backend, migrations V1–V8, security fixes and operations untouched. No redesign, image generation, publication, remote/production access or database migration is in scope.
+
+| ID | Requirement | Probe |
+|---|---|---|
+| FR01 | The exact frontend folder provided by the principal is inventoried and its distinctive implementation is source/hash verified; no archive or HTML prototype substitutes for it. | Tree/manifests, content hashes and direct file comparison to the provided source folder, excluding embedded Git, environment/session/secret data, generated outputs and dependencies. |
+| FR02 | The canonical frontend implements the team's current component tree, art, layout, animation, Home and navigation, with each retained delta functionally justified. | Exact path-level final diff against the named source and review of every difference for API/auth/security/test purpose. |
+| FR03 | Current uncommitted canonical changes are recoverable before replacement; the Spring backend, migrations V1–V8, security repairs and release tooling remain intact. | Verified archive manifest and hashes; backend/migration/tooling tree comparison against the pre-integration baseline. |
+| FR04 | Frontend regression tests, typecheck, build and relevant local adapter tests pass; preview on 5174 is confirmed to serve this canonical frontend tree. | Bun suite/typecheck/build and isolated local adapter probes; process command, port and source-root verification. |
+| FR05 | The principal has reviewed and approved the integrated frontend's visual appearance. | Principal's explicit manual visual-acceptance statement in this conversation. |
+
+Latest submission integration evidence, 2026-12-17: FR01 source identity is recorded with seven distinguishing SHA-256 hashes; 219 team frontend files compared directly. FR02 has 213 byte-identical files, five test-only fixture differences with per-file reasons, one rights-documentation difference, two test-only helpers and no application-code/asset deltas. FR03 current backend is identical to approved `b72e830`; V1–V8 remain present. Pre-replacement uncommitted work is recoverable in the verified local archive. FR04 full Bun suite passes 304 tests / 15,914 assertions, focused Spring/admin adapter tests pass 36 / 94 assertions, typecheck/build/docs check pass, and port 5174 serves the canonical tree with the obsolete 5173 listener stopped. The complete backend Maven suite also passes 96 tests on disposable PostgreSQL 18.7 using isolated `member_test` and `admin_test` databases; the container was removed afterward. FR05 is approved: the principal reports manually inspecting the current preview and confirming it matches the frontend team's intended submission. No additional Interceptor capture or reachable preview is required for that acceptance.
+
+## Frozen local publication candidate
+
+| ID | Requirement | Probe |
+|---|---|---|
+| FC01 | One local `main` commit contains the frozen integrated tree as a direct child of the latest live-verified official `main`; unwanted ancestry is excluded. | Live `git ls-remote`, parent/tree identity and ancestry inspection after commit. |
+| FC02 | Existing recovery archives, prior candidate checkpoint and private production/rollback artifacts remain accessible locally, outside the publication tree. | Archive checksums/bundle verification; deployment artifact checksum and readability checks; final tracked-tree audit. |
+| FC03 | The exact distribution-rights gaps in the approved frontend are documented without changing frontend implementation or artwork. | Frontend diff is implementation/test-only as intended; source/notice inventory and exact outstanding asset list. |
+| FC04 | Safe, explicit synchronization commands identify the monorepo's `main` push and the frontend/backend subtree checks, with no remote changes made in this run. | Handoff commands use a non-force update and verify the official parent/subtree scope; final `git ls-remote` comparison. |
+
+No push, deployment, V8 migration, remote branch modification or production service action is authorized by this local-candidate milestone.

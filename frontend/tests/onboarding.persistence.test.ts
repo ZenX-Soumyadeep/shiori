@@ -1,5 +1,6 @@
 /** Isolated service fixtures only. Never imported into browser application code. */
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { installBrowserGlobals } from "./browserGlobals";
 import {
   configureAuthAdapter,
   finishAuthentication,
@@ -18,7 +19,7 @@ import {
 } from "../src/features/onboarding/onboarding.service";
 import type { OnboardingPreferenceAdapter } from "../src/features/onboarding/onboarding.types";
 
-const originalWindow = globalThis.window;
+let restoreGlobals: (() => void) | undefined;
 let session: ServerSession | null = null,
   redirected = "",
   writes = 0,
@@ -61,9 +62,8 @@ const persistence = (): OnboardingPreferenceAdapter => ({
   },
 });
 beforeEach(() => {
-  Object.defineProperty(globalThis, "window", {
-    configurable: true,
-    value: {
+  restoreGlobals = installBrowserGlobals({
+    window: {
       location: {
         origin: "http://localhost",
         href: "http://localhost/onboarding",
@@ -84,11 +84,9 @@ beforeEach(() => {
   configureAuthAdapter(auth);
   configureOnboardingPreferences(null);
 });
-afterAll(() => {
-  Object.defineProperty(globalThis, "window", {
-    configurable: true,
-    value: originalWindow,
-  });
+afterEach(() => {
+  restoreGlobals?.();
+  restoreGlobals = undefined;
 });
 
 describe("authoritative preference service boundaries", () => {

@@ -38,6 +38,8 @@ The Java backend is authoritative for eligibility, room state, ballot constraint
 
 - User Preferences' four-act specification and the User Dashboard shell/Home specification were supplied and approved on 2026-12-08. Their frontend implementations keep real account persistence behind injected boundaries. The User Dashboard provides catalogue discovery and personal-action interfaces, not fabricated activity or operational authentication. Full non-Home modules still need acceptance, specifications and coordinated contracts; navigation labels do not authorize their implementation.
 
+- The current Home opens viewing-context choices only after “Start a movie night.” Its genre timeline is generated from saved User Preferences and uses the existing catalogue discovery adapter. Empty rooms, invitations, plans and activity are not fabricated. Home has no Blind Mode, shared-preference comparison, group-taste history or compatibility metrics; personal movie actions such as an individual wishlist remain separate.
+
 - Membership plans, prices and limits remain pending. The legacy academic scope uses simulated payments, not real financial transactions.
 
 - No movie hosting/distribution, integrated streaming, synchronized watch parties or native mobile application is in the current academic scope. Regional availability is discovery information.
