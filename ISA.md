@@ -238,3 +238,16 @@ The first committed completion fixes the member's onboarding snapshot. Drafts re
 ONB01–ONB03 passed against disposable PostgreSQL 17.12. The baseline failed three overwrite checks. The fixed backend passed 87 tests with zero failures or skips, including queued writes, rollback, cross-member isolation and denial after a concurrent suspension.
 
 ONB04 passed in isolated Chromium 159 with the R02 build, the real Spring backend, development terms, and official Turnstile test credentials. Registration, login, draft save and refresh, completion, late retry, Home refresh and logout passed. The database confirmed the completed short-runtime snapshot. Production infrastructure was outside this run.
+
+## R07 member email identity
+
+| ID | Criterion | Falsifying probe |
+|---|---|---|
+| EMAIL01 | HTTP registration rejects case variants and existing login accepts case variants. | Exercise original, mixed-case, uppercase, domain-only and concurrent variants on the unmodified PostgreSQL baseline. |
+| EMAIL02 | Gmail plus and dot variants share one registration identity across app instances. | Exercise Gmail and non-Gmail addresses over HTTP and a concurrent pair that races on database uniqueness. |
+| EMAIL03 | Existing Gmail collisions retain their own contact addresses, credentials and account state. | Migrate a disposable V7 database with colliding users and verify both existing logins and rejection of another variant. |
+| EMAIL04 | Gmail registration throttling groups mailbox aliases while login retains the existing address scope. | Verify shared registration buckets and independent login outcomes for existing contact addresses. |
+
+This scope excludes alias login and recovery, automatic account merging, frontend changes and production access.
+
+EMAIL01 passed before any implementation change. The V7 HTTP baseline rejected all case variants and accepted all three additional Gmail variants. On V8, EMAIL02–EMAIL04 passed, including the raw database lock race, Gmail reservation rollback, legacy collisions upgraded from V7, and registration-versus-login throttling. The complete disposable PostgreSQL 17.12 suite passed 96 tests, including the 87 existing tests. Production diagnosis remains separate.

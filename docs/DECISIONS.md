@@ -1,5 +1,9 @@
 # Decisions
 
+## R07 Gmail registration identity
+
+The canonical mailbox is a registration key and does not replace the account's login or contact address. PostgreSQL reserves each occupied personal Gmail mailbox once, even if it already has multiple legacy accounts. A unique claim written in the account transaction covers races and rollback. Rewriting contacts or assigning a mailbox to one legacy account would change login behavior, while an application-only lookup would leave races. Claims survive contact changes or removal pending an explicit account deletion and mailbox release policy. V8 makes no historical identity decisions on behalf of members.
+
 ## Admin security: approved administrator access
 
 The supplied admin security specification explicitly authorizes relevant backend/security/migration source, superseding earlier frontend-only/admin security-deferred boundaries for this milestone. Shared Neon access, shared account provisioning, deployment and Git writes remain prohibited. Preserve ordinary member identity/contracts and all approved product surfaces.

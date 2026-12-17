@@ -367,6 +367,7 @@ These local paths are present in this integration checkout. Java 25 / Spring Boo
 | [TurnstileServiceTest.java](../backend/src/test/java/com/shiori/auth/TurnstileServiceTest.java) | Siteverify success/rejection/replay/hostname/action/provider failure and dummy-secret policy |
 | [MemberTurnstileTestConfiguration.java](../backend/src/test/java/com/shiori/auth/MemberTurnstileTestConfiguration.java) | Test-only verifier that isolates HTTP flow tests from Cloudflare |
 | [V7__MemberAuthAbuseProtection.sql](../backend/src/main/resources/db/migration/V7__MemberAuthAbuseProtection.sql) | Forward-only HMAC rate-limit and consumed-token persistence; V1–V6 unchanged |
+| [V8__MemberGmailRegistrationIdentity.sql](../backend/src/main/resources/db/migration/V8__MemberGmailRegistrationIdentity.sql) | Canonical personal Gmail registration claims and legacy backfill; V1–V7 unchanged |
 
 The frontend adapter is configured, but source presence and isolated tests do not establish an actual browser journey, shared-database connectivity or production security.
 

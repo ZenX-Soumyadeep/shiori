@@ -41,7 +41,10 @@ public class MemberAbusePreventionService {
 
     /** Called after CAPTCHA validation, so failed challenges cannot reserve a victim's email bucket. */
     public void checkRegistrationEmail(String email) {
-        enforceFixed("register_email", normalizeEmail(email), Duration.ofHours(1), 4);
+        String contact = normalizeEmail(email);
+        String registrationIdentity = jdbc.queryForObject(
+                "SELECT COALESCE(member_gmail_mailbox(?), ?)", String.class, contact, contact);
+        enforceFixed("register_email", registrationIdentity, Duration.ofHours(1), 4);
     }
 
     public void checkLogin(String email, String clientIp) {

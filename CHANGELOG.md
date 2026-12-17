@@ -16,6 +16,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Fixed
 
+- Registration now rejects additional personal Gmail dot and plus variants for an occupied mailbox, including during concurrent requests. Existing logins and stored contact addresses are preserved.
+
 - Onboarding now preserves the first committed completion across concurrent writes. Late drafts and repeat completions return the saved preferences without modifying them.
 
 - Fixed member Turnstile integration for official development dummy credentials without weakening production token replay checks; preserve registration/login values until the server response, reset consumed widget tokens afterward, and align widget/form ordering and field widths.
